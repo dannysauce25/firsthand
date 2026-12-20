@@ -27,7 +27,7 @@
   /** Storage key for the current chat. */
   function currentKey() {
     if (chatId) return `${siteId}:${chatId}`;
-    if (!pendingKey) pendingKey = `${siteId}:pending-${Date.now()}`;
+    if (!pendingKey) pendingKey = `${siteId}:pending-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`; // unique per tab
     return pendingKey;
   }
 
@@ -121,12 +121,14 @@
   }
 
   // ---- What happens when you send a message ------------------------------
-  function handleSend(composer) {
+  function handleSend(composer, savedText, via = "send") {
     const now = Date.now();
     if (now - lastSendHandledAt < 800) return; // same send, seen twice
-    const text = composerText(composer);
+    const text = savedText || composerText(composer);
     if (!text) return;
     lastSendHandledAt = now;
+    lastText = ""; // this text is accounted for
+    closeNudgeIfIdle();
 
     const isFirstSendOfNewChat = sentInThisChat === 0 && !chatId;
     sentInThisChat += 1;
@@ -149,40 +151,81 @@
     }
     pasteSinceLastSend = 0;
     report(update);
-    reportHealth(true, "captured a send");
+    reportHealth(true, `captured a send (${via})`);
   }
 
-  // Enter (without Shift) inside the message box. We listen in the "capture"
-  // phase so we read the text before the site clears the box.
-  document.addEventListener("keydown", (e) => {
-    if (!e.isTrusted || e.key !== "Enter" || e.shiftKey || e.isComposing) return; // only real key presses
+  // All listeners sit on `window` in the capture phase, and this script runs
+  // at document_start, so they fire before any of the page's own listeners.
+  // (A page that stops the event early can't hide a send from us, and we read
+  // the text before the site clears the box.)
+
+  // Enter (without Shift) inside the message box.
+  window.addEventListener("keydown", (e) => {
+    if (!e.isTrusted) return; // only real key presses
     const box = composerFor(e.target);
     if (!box) return;
-    handleSend(box);
+    // Deleting, cutting, undoing or a shortcut (e.g. "new chat") can empty the box without a send.
+    if (e.key === "Backspace" || e.key === "Delete" || ((e.metaKey || e.ctrlKey) && e.key !== "Enter")) lastUserClearAt = Date.now();
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    handleSend(box, null, "enter");
   }, true);
 
   // Some pages send by submitting a form (e.g. signed-out ChatGPT).
-  document.addEventListener("submit", (e) => {
-    if (!e.isTrusted) return;
+  window.addEventListener("submit", (e) => {
+    if (!e.isTrusted || !e.target.querySelectorAll) return;
     const box = [...e.target.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && composerFor(b));
-    if (box) handleSend(box);
+    if (box) handleSend(box, null, "form");
   }, true);
 
-  // Clicking the send button.
-  document.addEventListener("click", (e) => {
+  // Pressing or clicking the send button. Pressing is checked too, because
+  // some pages swap the send button for a "stop" button before the click lands.
+  function onSendButton(e) {
     if (!e.isTrusted) return;
     const button = e.target.closest && e.target.closest("button");
-    if (!Sites.looksLikeSendButton(button)) return;
-    const composer = findComposer(button);
-    if (!composer) {
-      reportHealth(false, "send button clicked but no message box found");
+    if (!Sites.looksLikeSendButton(button)) {
+      // Any other button or link (e.g. "New chat", another chat) may empty the box.
+      if (button || (e.target.closest && e.target.closest("a[href]"))) lastOtherClickAt = Date.now();
       return;
     }
-    handleSend(composer);
+    const composer = findComposer(button);
+    if (!composer) {
+      if (e.type === "click") reportHealth(false, "send button clicked but no message box found");
+      return;
+    }
+    handleSend(composer, null, "button");
+  }
+  window.addEventListener("pointerdown", onSendButton, true);
+  window.addEventListener("click", onSendButton, true);
+
+  // A backup for pages that send in a way none of the above sees: if the
+  // message box empties by itself (you didn't delete, cut or undo, and didn't
+  // just click another button or link), the site took the text, so it was
+  // sent. The text is only held in memory, the same text read at a send.
+  let lastText = "";            // what was in the message box a moment ago
+  let lastUserClearAt = 0;      // you deleted/cut/undid in the box
+  let lastOtherClickAt = 0;     // you clicked another button or a link
+  window.addEventListener("cut", (e) => { if (isComposer(e.target)) lastUserClearAt = Date.now(); }, true);
+  // Only text you typed yourself counts (a script filling the box doesn't).
+  window.addEventListener("input", (e) => {
+    if (!e.isTrusted) return;
+    const box = composerFor(e.target);
+    if (!box) return;
+    if (e.inputType && /^delete|^historyUndo/.test(e.inputType)) lastUserClearAt = Date.now();
+    lastText = composerText(box);
   }, true);
+  setInterval(() => {
+    if (!lastText) return;
+    const box = findComposer();
+    if (box && composerText(box)) return;
+    const saved = lastText;
+    lastText = "";
+    const now = Date.now();
+    if (!box || now - lastUserClearAt < 1500 || now - lastOtherClickAt < 1500 || now - lastSendHandledAt < 2000) return;
+    handleSend(box, saved, "box emptied");
+  }, 400);
 
   // Pasting into the message box.
-  document.addEventListener("paste", (e) => {
+  window.addEventListener("paste", (e) => {
     if (!isComposer(e.target) && !isComposer(document.activeElement)) return;
     const pasted = (e.clipboardData && e.clipboardData.getData("text")) || "";
     pasteSinceLastSend += pasted.length;
@@ -190,7 +233,7 @@
 
   // Copying text out of the page (usually the AI's answer). We count
   // characters only; we don't keep what was copied.
-  document.addEventListener("copy", () => {
+  window.addEventListener("copy", () => {
     const copied = String(window.getSelection() || "");
     if (copied.length > 0) report({ inc: { copyChars: copied.length } });
   }, true);
@@ -222,7 +265,9 @@
         sentInThisChat = 0;
         pasteSinceLastSend = 0;
         lastTitle = null;
+        lastText = "";
         nudgedThisChat = false;
+        if (nudge) { nudge.close(); nudge = null; }
       }
     }
 
@@ -236,25 +281,49 @@
   // ---- "Try first?" (optional, off by default) ---------------------------
   // While you type the first message of a new chat, check it against your
   // keep-list once you pause typing. At most one note per chat, never blocks.
+  // The note goes away again if you delete the text, or edit it so it no
+  // longer looks like a keep-list skill (unless you started the 2 minutes).
   let nudgedThisChat = false;
   let nudgeTimer = null;
-  document.addEventListener("input", (e) => {
-    if (!e.isTrusted || nudgedThisChat || chatId || sentInThisChat > 0 || !isComposer(e.target)) return;
+  let nudge = null;             // the note on screen, if any
+  function closeNudgeIfIdle() {
+    if (nudge && !nudge.busy()) { nudge.close(); nudge = null; }
+  }
+  // Settings are read once and kept up to date, so checking a keystroke is
+  // instant (a word lookup, like a spell checker). The note appears a moment
+  // after you pause typing.
+  let liveSettings = null;
+  try {
+    chrome.storage.local.get("settings").then((r) => { liveSettings = r.settings || {}; }, () => {});
+    chrome.storage.onChanged.addListener((changes) => { if (changes.settings) liveSettings = changes.settings.newValue || {}; });
+  } catch (e) {}
+
+  function checkNudge() {
+    if (chatId || sentInThisChat > 0) return;
+    const text = composerText(findComposer());
+    const s = liveSettings;
+    const on = s && s.tryFirst && Date.now() >= (s.pausedUntil || 0);
+    const skill = on && text.length >= 8 ? globalThis.FirsthandNudge.matchSkill(text, s.keepList) : null;
+    if (nudge) {
+      if (!skill) { closeNudgeIfIdle(); nudgedThisChat = !!nudge; }
+      return;
+    }
+    if (!skill || nudgedThisChat) return;
+    nudgedThisChat = true;
+    const keyAtShow = currentKey();
+    nudge = globalThis.FirsthandNudge.show(skill, (choice) => {
+      if (choice === "dismissed") nudge = null; // closed for good in this chat
+      try { chrome.runtime.sendMessage({ type: "chat-update", key: keyAtShow, site: siteId, setOnce: { nudge: choice } }); } catch (err) {}
+    });
+  }
+
+  window.addEventListener("input", (e) => {
+    if (!e.isTrusted || chatId || sentInThisChat > 0 || !isComposer(e.target)) return;
+    if (!nudge && nudgedThisChat) return; // you already answered it for this chat
     clearTimeout(nudgeTimer);
-    nudgeTimer = setTimeout(async () => {
-      const text = composerText(findComposer());
-      if (text.length < 12 || nudgedThisChat || chatId || sentInThisChat > 0) return;
-      let settings;
-      try { ({ settings } = await chrome.storage.local.get("settings")); } catch { return; }
-      if (!settings || !settings.tryFirst || Date.now() < (settings.pausedUntil || 0)) return;
-      const skill = globalThis.FirsthandNudge.matchSkill(text, settings.keepList);
-      if (!skill) return;
-      nudgedThisChat = true;
-      const keyAtShow = currentKey();
-      globalThis.FirsthandNudge.show(skill, (choice) => {
-        try { chrome.runtime.sendMessage({ type: "chat-update", key: keyAtShow, site: siteId, setOnce: { nudge: choice } }); } catch (err) {}
-      });
-    }, 1200);
+    // Emptied or no longer matching: hide right away. Showing waits for a short pause.
+    if (nudge) checkNudge();
+    else nudgeTimer = setTimeout(checkNudge, 350);
   }, true);
 
   // ---- Active time ------------------------------------------------------
@@ -281,7 +350,7 @@
 
   // Capture health: a few seconds after the page loads, make sure the message
   // box can be found. If not, the popup shows a red warning for this site.
-  setTimeout(() => {
+  const checkHealth = () => setTimeout(() => {
     if (findComposer()) reportHealth(true, "message box found");
     else {
       const box = [...document.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && b.offsetParent && composerFor(b));
@@ -289,4 +358,6 @@
       else if (!location.pathname.match(/login|signin|auth/i)) reportHealth(false, "can't find the message box");
     }
   }, 6000);
+  if (document.readyState === "complete") checkHealth();
+  else window.addEventListener("load", checkHealth, { once: true });
 })();
