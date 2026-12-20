@@ -78,9 +78,33 @@ function renderSkills() {
   }));
 }
 
+/** The yes/no on the welcome card. Until you say yes, nothing is recorded. */
+function renderConsent() {
+  const on = !!settings.consentAt;
+  $("consent-box").hidden = on;
+  $("consent-done").hidden = !on;
+  $("consent-done").textContent = on ? `Firsthand is on (since ${new Date(settings.consentAt).toLocaleDateString()}). You can turn it off at the bottom of this page.` : "";
+  $("pick-first").hidden = !on || settings.keepList.length > 0;
+  $("turn-off").hidden = !on;
+}
+
 async function init() {
   settings = await getSettings();
-  $("welcome").hidden = !(location.hash === "#welcome" || !settings.onboarded);
+  $("welcome").hidden = !(location.hash === "#welcome" || !settings.onboarded || !settings.consentAt);
+  renderConsent();
+  $("consent").addEventListener("click", async () => {
+    settings.consentAt = Date.now();
+    await save();
+    renderConsent();
+    $("presets").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("turn-off").addEventListener("click", async () => {
+    settings.consentAt = 0;
+    await save();
+    renderConsent();
+    $("welcome").hidden = false;
+    $("welcome").scrollIntoView({ behavior: "smooth" });
+  });
   renderSkills();
 
   $("add-custom").addEventListener("click", () => {

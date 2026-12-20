@@ -6,7 +6,7 @@
 //   3. Show how many check-in questions are waiting on the toolbar icon.
 //   4. Open the setup page the first time the extension is installed.
 
-import { applyUpdate, mergeChats, isPaused, getSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
+import { applyUpdate, mergeChats, isRecording, getSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
 import { dayKey, previousDay, morningNotice, pickCheckinChats } from "./temperature.js";
 
 // ---- 1. Saving --------------------------------------------------------------
@@ -34,7 +34,7 @@ async function handleMessage(msg) {
       const clean = sanitizeUpdate(msg);
       if (!clean) return { error: "bad update" };
       const settings = await getSettings();
-      if (isPaused(settings)) return { ok: true, paused: true }; // paused: record nothing
+      if (!isRecording(settings)) return { ok: true, off: true }; // not turned on yet, or paused: record nothing
       await updateChats((chats) => {
         const existing = chats[msg.key] || { key: msg.key, site: msg.site };
         return { ...chats, [msg.key]: applyUpdate(existing, clean, settings) };
@@ -170,8 +170,11 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await scheduleMorningAlarm();
   await refreshBadge();
   const settings = await getSettings();
-  if (details.reason === "install" || !settings.onboarded) {
+  if (details.reason === "install") {
     chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html?tour=1") });
+  } else if (!settings.consentAt) {
+    // An update from a version without the welcome page's yes/no: ask once.
+    chrome.tabs.create({ url: chrome.runtime.getURL("options/options.html#welcome") });
   }
 });
 

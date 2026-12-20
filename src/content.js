@@ -351,9 +351,9 @@
     const text = composerText(findComposer());
     if (!text) snoozed = false; // an empty box ends the snooze
     const s = liveSettings;
-    const on = s && s.tryFirst && Date.now() >= (s.pausedUntil || 0);
+    const on = s && s.consentAt && s.tryFirst && Date.now() >= (s.pausedUntil || 0);
     const skill = on && text.length >= 8 ? globalThis.FirsthandNudge.matchSkill(text, s.keepList) : null;
-    lastNudgeReason = !s ? "settings not loaded" : !s.tryFirst ? "off in settings" : !on ? "paused" : !text ? "box empty" : snoozed ? "you closed it; clear the box to reset" : text.length < 8 ? "too short" : skill ? `matched ${skill}` : "no keep-list match";
+    lastNudgeReason = !s ? "settings not loaded" : !s.consentAt ? "Firsthand not turned on yet" : !s.tryFirst ? "off in settings" : !on ? "paused" : !text ? "box empty" : snoozed ? "you closed it; clear the box to reset" : text.length < 8 ? "too short" : skill ? `matched ${skill}` : "no keep-list match";
     debug("try first:", lastNudgeReason);
     if (nudge) {
       if (!skill) closeNudgeIfIdle();

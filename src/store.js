@@ -2,7 +2,7 @@
 //
 // Everything stays on this computer. chrome.storage.local holds two keys:
 //   "chats":    { "<site>:<chatId>": chat, ... }
-//   "settings": { keepList, noticeTime, storeFirstMsg, deferEnabled, onboarded }
+//   "settings": { keepList, noticeTime, storeFirstMsg, deferEnabled, onboarded, consentAt, ... }
 //   "health":   { "<site>": { ok, detail, at } }   (is capture working?)
 //
 // A saved chat looks like:
@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS = {
   onboarded: false,
   pausedUntil: 0,   // while Date.now() < this, nothing is recorded
   tryFirst: false,  // the optional "Try first?" note
+  consentAt: 0,     // when you said yes on the welcome page; nothing is recorded before that
 };
 
 /** Midnight tonight, local time: "pause for today" lasts until then. */
@@ -31,6 +32,11 @@ export function endOfToday(now = Date.now()) {
 
 export function isPaused(settings, now = Date.now()) {
   return now < (settings.pausedUntil || 0);
+}
+
+/** Recording happens only after you've said yes, and not while paused. */
+export function isRecording(settings, now = Date.now()) {
+  return !!settings.consentAt && !isPaused(settings, now);
 }
 
 /**
