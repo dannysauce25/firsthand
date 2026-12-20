@@ -88,5 +88,5 @@ test("pause lasts until midnight tonight", () => {
 
 test("every tag has a plain-word label people see", () => {
   for (const info of Object.values(TAGS)) assert.ok(PLAIN[info.outcome].label);
-  assert.deepEqual(Object.values(PLAIN).map((p) => p.label), ["Kept", "Handed over", "Chore"]);
+  assert.deepEqual(Object.values(PLAIN).map((p) => p.label), ["My thinking", "AI's thinking", "Chore"]);
 });

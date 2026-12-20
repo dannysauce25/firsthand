@@ -8,7 +8,7 @@
 // A saved chat looks like:
 //   { key, site, url, title, openedAt, firstSendAt, lastSendAt, thinkMs,
 //     firstMsg, firstMsgLen, firstPasteChars, msgCount, pasteChars, copyChars,
-//     activeMs, wordsTyped,
+//     activeMs, nudge,
 //     self: { skill, triedFirst, glad, at } | undefined, checkinSkipped }
 
 export const DEFAULT_SETTINGS = {
@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS = {
   deferEnabled: false,
   onboarded: false,
   pausedUntil: 0,   // while Date.now() < this, nothing is recorded
+  tryFirst: false,  // the optional "Try first?" note
 };
 
 /** Midnight tonight, local time: "pause for today" lasts until then. */
@@ -52,7 +53,7 @@ export function applyUpdate(chat, update, { storeFirstMsg = true } = {}) {
 export function mergeChats(older, newer) {
   const merged = { ...newer };
   for (const [k, v] of Object.entries(older)) {
-    if (typeof v === "number" && ["msgCount", "pasteChars", "copyChars", "activeMs", "wordsTyped"].includes(k)) merged[k] = (merged[k] || 0) + v;
+    if (typeof v === "number" && ["msgCount", "pasteChars", "copyChars", "activeMs"].includes(k)) merged[k] = (merged[k] || 0) + v;
     else if (merged[k] === undefined || merged[k] === null) merged[k] = v;
   }
   return merged;
@@ -119,10 +120,11 @@ const FIELDS = {
   setOnce: {
     openedAt: (v) => isNum(v), firstSendAt: (v) => isNum(v), thinkMs: (v) => v === null || isNum(v, 864e5),
     firstMsg: (v) => isStr(v, 500), firstMsgLen: (v) => isNum(v, 1e7), firstPasteChars: (v) => isNum(v, 1e8),
+    nudge: (v) => v === "accepted" || v === "dismissed",
   },
   inc: {
     msgCount: (v) => isNum(v, 100), pasteChars: (v) => isNum(v, 1e8), copyChars: (v) => isNum(v, 1e8),
-    activeMs: (v) => isNum(v, 864e5), wordsTyped: (v) => isNum(v, 1e6),
+    activeMs: (v) => isNum(v, 864e5),
   },
 };
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chatMinutes, chatWords, usage, formatMinutes, conversationEquivalent, waterMood, skillTally } from "../src/quantity.js";
+import { chatMinutes, usage, formatMinutes, conversationEquivalent, waterMood, skillTally } from "../src/quantity.js";
 
 const MIN = 60000;
 
@@ -12,18 +12,12 @@ test("active time wins; older chats get a capped estimate", () => {
   assert.equal(chatMinutes({}), 0);
 });
 
-test("words typed are counted, or estimated from length", () => {
-  assert.equal(chatWords({ wordsTyped: 42, firstMsgLen: 1000 }), 42);
-  assert.equal(chatWords({ firstMsgLen: 55 }), 10);
-  assert.equal(chatWords({}), 0);
-});
-
 test("usage adds up a week", () => {
   const u = usage([
-    { activeMs: 20 * MIN, msgCount: 6, wordsTyped: 300 },
-    { activeMs: 40 * MIN, msgCount: 2, wordsTyped: 220 },
+    { activeMs: 20 * MIN, msgCount: 6 },
+    { activeMs: 40 * MIN, msgCount: 2 },
   ]);
-  assert.deepEqual(u, { chats: 2, minutes: 60, turns: 8, words: 520, perChat: 4, spokenMinutes: 4, pages: 2.1 });
+  assert.deepEqual(u, { chats: 2, minutes: 60, turns: 8, perChat: 4 });
   assert.equal(usage([]).perChat, 0);
 });
 

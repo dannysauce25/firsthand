@@ -10,7 +10,7 @@ test("only known, well-typed fields from a chat tab are kept", () => {
     type: "chat-update", key: "claude:abc-1", site: "claude",
     set: { title: "Hi", url: "https://claude.ai/chat/abc-1", self: { skill: "Math", triedFirst: true, glad: "yes" } },
     setOnce: { firstMsg: "x".repeat(501), firstMsgLen: 501, thinkMs: null },
-    inc: { msgCount: 1, activeMs: -5, wordsTyped: Infinity, evil: 1 },
+    inc: { msgCount: 1, activeMs: -5, copyChars: Infinity, wordsTyped: 3, evil: 1 },
   });
   assert.deepEqual(clean, { set: { title: "Hi", url: "https://claude.ai/chat/abc-1" }, setOnce: { firstMsgLen: 501, thinkMs: null }, inc: { msgCount: 1 } });
 });
@@ -84,7 +84,7 @@ test("the manifest stays minimal: no network hosts, no incognito, strict page po
 test("the shareable card escapes user text and never includes chat titles", () => {
   const markup = summaryCardMarkup({
     range: "Dec 14 – 20", temp: { temp: 40 }, mood: "Lukewarm", minutesText: "1 h", equivalent: "about 2 coffee chats",
-    usage: { chats: 1, turns: 2, words: 3 }, skills: [{ name: '<img src=x onerror="alert(1)">', chats: 1, kept: 1 }], other: 0,
+    usage: { chats: 1, turns: 2 }, busiest: "Monday", skills: [{ name: '<img src=x onerror="alert(1)">', chats: 1, kept: 1 }], other: 0,
   });
   assert.ok(!markup.includes("<img"));
   assert.ok(markup.includes("&lt;img"));

@@ -248,6 +248,45 @@ test("pause for today: nothing is recorded until resumed", async () => {
   await page.close();
 });
 
+test("Try first?: off by default; when on, shows for a keep-list chat and never blocks sending", async () => {
+  await new Promise((r) => setTimeout(r, 800));
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, pausedUntil: 0, tryFirst: false } });
+  });
+  let page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(400);
+  await page.click("#prompt-textarea");
+  await page.keyboard.type("help me with my essay intro");
+  await page.waitForTimeout(1800);
+  assert.equal(await page.$("[data-firsthand=try-first]"), null, "off by default");
+  await page.close();
+
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, tryFirst: true } });
+  });
+  page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(400);
+  await page.click("#prompt-textarea");
+  await page.keyboard.type("what is the capital of peru");
+  await page.waitForTimeout(1800);
+  assert.equal(await page.$("[data-firsthand=try-first]"), null, "not for chats outside the keep-list");
+  await page.fill("#prompt-textarea", "");
+  await page.keyboard.type("help me with my essay intro");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 4000 });
+  await page.keyboard.press("Enter"); // sending still works with the note open
+  const chat = await waitFor(async () => (await storage()).chats["chatgpt:abc-123"] || null);
+  assert.equal(chat.msgCount, 1);
+  await page.close();
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
+  });
+});
+
 test("popup, report and settings render without errors", async () => {
   // Seed a week of chats so every section has something to draw.
   await worker.evaluate(() => {
@@ -302,7 +341,7 @@ test("first-time tour: opens on install, steps through, saves nothing, can be sk
     await page.waitForTimeout(150);
     if (steps > 20) break;
   }
-  assert.equal(steps, 8);
+  assert.equal(steps, 9);
   await page.waitForURL(/report\/report\.html$|options\.html/);
   assert.equal(JSON.stringify((await storage()).chats), before, "the example week was never saved");
 

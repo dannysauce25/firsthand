@@ -77,6 +77,9 @@ async function init() {
   $("store-msg").checked = settings.storeFirstMsg;
   $("store-msg").addEventListener("change", () => { settings.storeFirstMsg = $("store-msg").checked; save("saved-privacy"); });
 
+  $("try-first").checked = !!settings.tryFirst;
+  $("try-first").addEventListener("change", () => { settings.tryFirst = $("try-first").checked; save("saved-try"); });
+
   const chats = await getChats();
   $("data-count").textContent = `${Object.keys(chats).length} chats saved so far.`;
 

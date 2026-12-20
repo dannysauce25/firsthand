@@ -4,14 +4,11 @@
 //   minutes  time the chat tab was in front of you and in use (content.js
 //            counts it; older chats without it get a rough estimate)
 //   turns    messages you sent: each one is a back-and-forth with the AI
-//   words    words you typed into the message box
 //
 // The "real life" comparisons are deliberately round and labelled "about".
 
 const MIN = 60 * 1000;
-export const SPEAKING_WPM = 130;      // a relaxed speaking pace
 export const COFFEE_CHAT_MIN = 30;    // one coffee with a friend
-export const TYPED_PAGE_WORDS = 250;  // one double-spaced page
 
 /** Active minutes for one chat; estimates for chats saved before timing existed. */
 export function chatMinutes(chat) {
@@ -20,28 +17,18 @@ export function chatMinutes(chat) {
   return chat.msgCount ? chat.msgCount : 0; // about a minute a message
 }
 
-/** Words typed for one chat; estimated from the first message's length if not counted. */
-export function chatWords(chat) {
-  if (chat.wordsTyped != null) return chat.wordsTyped;
-  return Math.round((chat.firstMsgLen || 0) / 5.5);
-}
-
 /** Totals for a list of chats. */
 export function usage(chats) {
-  let minutes = 0, turns = 0, words = 0;
+  let minutes = 0, turns = 0;
   for (const c of chats) {
     minutes += chatMinutes(c);
     turns += c.msgCount || 0;
-    words += chatWords(c);
   }
   return {
     chats: chats.length,
     minutes: Math.round(minutes),
     turns,
-    words,
     perChat: chats.length ? Math.round((turns / chats.length) * 10) / 10 : 0,
-    spokenMinutes: Math.round(words / SPEAKING_WPM),
-    pages: Math.round((words / TYPED_PAGE_WORDS) * 10) / 10,
   };
 }
 

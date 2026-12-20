@@ -2,6 +2,7 @@
 // an image, yesterday's check-in, then the details. Works from day one.
 import { getChats, getSettings } from "../src/store.js";
 import { TAGS, PLAIN } from "../src/classify.js";
+const pill = (outcome) => el("span", { class: "tag", style: `background:${PLAIN[outcome].color}` }, PLAIN[outcome].label);
 import { dayKey, previousDay, summarizeWeek, pickCheckinChats, classifyAll, formatTemp, tempChange } from "../src/temperature.js";
 import { usage, formatMinutes, conversationEquivalent, waterMood, skillTally } from "../src/quantity.js";
 import { renderCheckin, el, tagPill } from "../shared/checkin.js";
@@ -52,6 +53,10 @@ function renderHero(week, lastWeek, settings, range) {
     minutesText: formatMinutes(u.minutes),
     equivalent: conversationEquivalent(u.minutes),
     usage: u,
+    busiest: (() => {
+      const best = [...week.days].sort((a, b) => usage(b.chats).minutes - usage(a.chats).minutes)[0];
+      return best && best.count ? dayName(best.day, { weekday: "long" }) : null;
+    })(),
     skills: tally.skills,
     other: tally.other,
   };
@@ -152,6 +157,7 @@ async function runTour() {
     { target: "#story", title: "How much, in real life", body: "Time with AI, how many back-and-forths, and what that would be as a real conversation." },
     { target: "#save", title: "Share it if you like", body: "Save the card as an image for your story. It shows totals only, never your chats." },
     { target: "#checkin-section", title: "Three taps each morning", body: "Firsthand guesses how each chat went. For a few of yesterday's chats it asks you, and your answer always wins." },
+    { title: "Three kinds of chats", body: ["kept", "handover", "none"].map((o) => el("span", { style: "display:block;text-align:left" }, pill(o), " ", PLAIN[o].example)) },
     { target: "#skills", title: "Your keep-list", body: "Up to 3 skills you want to keep doing yourself. One circle a day shows whether you handed it over." },
     { title: "Everything stays here", body: ["Firsthand reads only what you type into ChatGPT or Claude, never the AI's replies.", "Nothing is sent anywhere. Message text is deleted after 60 days."] },
     { title: "Pick your keep-list", body: "Choose up to 3 skills, then use AI as you normally would. Tip: pin the frog to your toolbar (puzzle-piece menu → pin).", next: "Choose my skills" },

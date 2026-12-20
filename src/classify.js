@@ -13,9 +13,9 @@
  */
 // `label` is the research name (fine print); `plain` is what people see.
 export const PLAIN = {
-  kept: { label: "Kept", color: "#9dbb84" },
-  handover: { label: "Handed over", color: "#e8603c" },
-  none: { label: "Chore", color: "#9cc5d6" },
+  kept: { label: "My thinking", color: "#9dbb84", example: "\"Why is my proof wrong?\" You did the thinking; AI helped." },
+  handover: { label: "AI's thinking", color: "#e8603c", example: "\"Write my essay intro.\" A skill you want to keep, handed over without a try." },
+  none: { label: "Chore", color: "#9cc5d6", example: "\"Format my references.\" Fine to hand off. Doesn't change your water." },
 };
 
 export const TAGS = {

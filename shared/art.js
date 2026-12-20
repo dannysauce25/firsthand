@@ -131,7 +131,7 @@ export function frogPot(temp, { title = "A frog in a pot of water" } = {}) {
 /**
  * The weekly card as SVG markup, 360 × 640 (a phone-story shape).
  * data: { range, temp (temperature() result or null), mood, minutesText,
- *         equivalent, usage: {chats, turns, words}, skills: [{name, chats, kept}], other }
+ *         equivalent, busiest, usage: {chats, turns}, skills: [{name, chats, kept}], other }
  * fontCss: optional @font-face rules, inlined so the saved image keeps the fonts.
  */
 export function summaryCardMarkup(data, fontCss = "") {
@@ -163,7 +163,7 @@ ${skillRows.join("\n")}
 <text x="196" y="362" class="c-label">YOUR WEEK</text>
 <text x="196" y="383">${n(data.usage.chats)} chats</text>
 <text x="196" y="405">${n(data.usage.turns)} back-and-forths</text>
-<text x="196" y="427">${n(data.usage.words)} words typed</text>
+<text x="196" y="427">${data.busiest ? `busiest on ${esc(data.busiest)}` : "no chats yet"}</text>
 <text x="28" y="488" class="c-label">TIME WITH AI</text>
 <text x="28" y="524" class="c-hand" style="font-size:${fit(data.minutesText, 160, 36)}px">${esc(data.minutesText)}</text>
 <text x="196" y="488" class="c-label">WATER</text>

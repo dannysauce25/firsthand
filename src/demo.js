@@ -32,7 +32,7 @@ export function demoChats(now) {
     chats[key] = {
       key, site: i % 3 ? "chatgpt" : "claude", title, firstMsg, firstMsgLen: firstMsg.length,
       firstSendAt: t, lastSendAt: t + 9 * 60e3, thinkMs: think, firstPasteChars: paste,
-      msgCount: 2 + ((i * 5) % 9), activeMs: (4 + ((i * 7) % 22)) * 60e3, wordsTyped: 60 + ((i * 41) % 260),
+      msgCount: 2 + ((i * 5) % 9), activeMs: (4 + ((i * 7) % 22)) * 60e3,
     };
   }
   return chats;

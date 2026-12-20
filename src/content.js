@@ -81,8 +81,7 @@
     const isFirstSendOfNewChat = sentInThisChat === 0 && !chatId;
     sentInThisChat += 1;
 
-    const words = text.split(/\s+/).filter(Boolean).length;
-    const update = { inc: { msgCount: 1, pasteChars: pasteSinceLastSend, wordsTyped: words }, set: { lastSendAt: now, url: location.href } };
+    const update = { inc: { msgCount: 1, pasteChars: pasteSinceLastSend }, set: { lastSendAt: now, url: location.href } };
     if (isFirstSendOfNewChat) {
       const thinkMs = now - openedAt;
       update.setOnce = {
@@ -166,6 +165,7 @@
         sentInThisChat = 0;
         pasteSinceLastSend = 0;
         lastTitle = null;
+        nudgedThisChat = false;
       }
     }
 
@@ -175,6 +175,30 @@
       report({ set: { title } });
     }
   }, 1000);
+
+  // ---- "Try first?" (optional, off by default) ---------------------------
+  // While you type the first message of a new chat, check it against your
+  // keep-list once you pause typing. At most one note per chat, never blocks.
+  let nudgedThisChat = false;
+  let nudgeTimer = null;
+  document.addEventListener("input", (e) => {
+    if (!e.isTrusted || nudgedThisChat || chatId || sentInThisChat > 0 || !isComposer(e.target)) return;
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(async () => {
+      const text = composerText(findComposer());
+      if (text.length < 12 || nudgedThisChat || chatId || sentInThisChat > 0) return;
+      let settings;
+      try { ({ settings } = await chrome.storage.local.get("settings")); } catch { return; }
+      if (!settings || !settings.tryFirst || Date.now() < (settings.pausedUntil || 0)) return;
+      const skill = globalThis.FirsthandNudge.matchSkill(text, settings.keepList);
+      if (!skill) return;
+      nudgedThisChat = true;
+      const keyAtShow = currentKey();
+      globalThis.FirsthandNudge.show(skill, (choice) => {
+        try { chrome.runtime.sendMessage({ type: "chat-update", key: keyAtShow, site: siteId, setOnce: { nudge: choice } }); } catch (err) {}
+      });
+    }, 1200);
+  }, true);
 
   // ---- Active time ------------------------------------------------------
   // A second counts when this tab is visible, the window is focused, and you
