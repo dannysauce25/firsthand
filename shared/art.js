@@ -170,7 +170,7 @@ ${skillRows.join("\n")}
 <text x="196" y="524" class="c-hand" style="font-size:${fit(data.mood, 140, 36)}px">${esc(data.mood)}</text>
 <text x="28" y="560" class="c-dim" font-style="italic">That's ${esc(data.equivalent)}.</text>
 <path d="M28 584 Q180 579 332 583" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
-<text x="28" y="610" class="c-hand" style="font-size:24px">firsthand</text>
+<text x="28" y="610" class="c-hand" style="font-size:24px">firsthand<tspan class="c-dim" style="font-size:16px;font-weight:400">, by daniel</tspan></text>
 <text x="332" y="608" class="c-label" text-anchor="end">cooler is better</text>
 </svg>`;
 }

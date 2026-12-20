@@ -19,6 +19,7 @@ p{margin:0 0 .8em;max-width:64ch}
 a{color:inherit;text-decoration-color:var(--heat);text-underline-offset:3px}
 .note{font-size:14px;color:var(--mute)}
 .hand{font-family:var(--hand);font-weight:700}
+.byline{font-weight:400;font-size:.62em;color:var(--mute)}
 .label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 
 /* A card: soft paper panel with a wobbly ink outline drawn behind the text. */
@@ -54,6 +55,7 @@ details[open]>summary::before{content:"↓ "}
 @media (prefers-reduced-motion:reduce){button{transition:none}button:hover{transform:none}}
 
 /* ---- First-time tour ---- */
+html.touring,html.touring body{overflow:hidden;overscroll-behavior:none}
 .tour-shade{position:fixed;inset:0;z-index:50;pointer-events:auto}
 .tour-shade.dim{background:rgba(43,33,24,.5)}
 .tour-spot{position:fixed;z-index:51;border-radius:22px 16px 24px 14px/16px 24px 14px 22px;box-shadow:0 0 0 9999px rgba(43,33,24,.5);pointer-events:none;transition:all .25s ease}

@@ -347,6 +347,12 @@ test("first-time tour: opens on install, steps through, saves nothing, can be sk
   await page.goto(`chrome-extension://${extId}/report/report.html?tour=1`);
   await page.waitForSelector(".tour-note");
   assert.match(await page.textContent(".tour-note"), /quick tour/);
+  // The page can't be scrolled by hand during the tour.
+  const y0 = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 800);
+  await page.keyboard.press("PageDown");
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => scrollY), y0);
   let steps = 0;
   while (await page.$(".tour-note")) {
     await page.click(".tour-note .primary");

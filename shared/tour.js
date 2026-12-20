@@ -15,11 +15,23 @@ export function startTour(steps, onDone) {
   const spot = el("div", { class: "tour-spot", hidden: "" });
   const note = el("div", { class: "tour-note card", role: "dialog", "aria-modal": "true", "aria-labelledby": "tour-title" });
   document.body.append(shade, spot, note);
+  // The page stays put during the tour: only Back / Next move it.
+  document.documentElement.classList.add("touring");
+  const block = (e) => { if (!note.contains(e.target)) e.preventDefault(); };
+  const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
+  const blockKeys = (e) => { if (SCROLL_KEYS.has(e.key) && !(e.key === " " && e.target.closest && e.target.closest("button"))) e.preventDefault(); };
+  window.addEventListener("wheel", block, { passive: false });
+  window.addEventListener("touchmove", block, { passive: false });
+  window.addEventListener("keydown", blockKeys);
   let i = 0;
 
   function end(skipped) {
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("resize", place);
+    window.removeEventListener("wheel", block);
+    window.removeEventListener("touchmove", block);
+    window.removeEventListener("keydown", blockKeys);
+    document.documentElement.classList.remove("touring");
     shade.remove(); spot.remove(); note.remove();
     onDone(skipped);
   }
@@ -59,7 +71,8 @@ export function startTour(steps, onDone) {
     let left, top;
     if (r.right + pad + 20 + w < vw) { left = r.right + pad + 20; top = Math.min(Math.max(16, r.top), vh - h - 16); }
     else if (r.bottom + pad + 16 + h < vh) { left = Math.min(Math.max(16, r.left), vw - w - 16); top = r.bottom + pad + 16; }
-    else { left = Math.min(Math.max(16, r.left), vw - w - 16); top = Math.max(16, r.top - pad - 16 - h); }
+    else if (r.top - pad - 16 - h > 16) { left = Math.min(Math.max(16, r.left), vw - w - 16); top = r.top - pad - 16 - h; }
+    else { left = vw - w - 24; top = vh - h - 24; } // tall target: bottom-right corner, clear of its heading
     note.style.left = `${left}px`;
     note.style.top = `${top}px`;
   }
