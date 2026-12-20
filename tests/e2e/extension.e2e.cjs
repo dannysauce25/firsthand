@@ -752,7 +752,9 @@ test("popup: first-week card and feedback link; settings: delete asks first, the
   const before = (await storage()).settings;
   await worker.evaluate(async () => {
     const { settings } = await chrome.storage.local.get("settings");
-    await chrome.storage.local.set({ settings: { ...settings, startedAt: Date.now() - 2 * 86400000 } });
+    const { chats = {} } = await chrome.storage.local.get("chats");
+    await chrome.storage.local.set({ settings: { ...settings, startedAt: Date.now() - 2 * 86400000 },
+      chats: { ...chats, "claude:delete-me": { site: "claude", openedAt: Date.now(), msgCount: 1 } } });
   });
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extId}/popup/popup.html`);
@@ -765,10 +767,13 @@ test("popup: first-week card and feedback link; settings: delete asks first, the
   const opts = await context.newPage();
   await opts.goto(`chrome-extension://${extId}/options/options.html`);
   assert.match(await opts.textContent("#your-data"), /stays on this computer/);
+  assert.ok(await opts.isHidden("#delete-yes"), "the confirm button shows only after the first press");
   await opts.click("#delete");
   await opts.waitForSelector("#delete-confirm:not([hidden])");
+  assert.ok(await opts.isHidden("#delete"), "one delete button at a time");
   await opts.click("#delete-no");
   assert.ok(await opts.isHidden("#delete-confirm"));
+  assert.ok(await opts.isVisible("#delete"));
   assert.ok(Object.keys((await storage()).chats || {}).length > 0, "cancel keeps everything");
   await opts.click("#delete");
   await opts.click("#delete-yes");

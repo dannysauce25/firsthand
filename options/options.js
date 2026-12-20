@@ -150,8 +150,9 @@ async function init() {
   });
 
   // Delete asks once, in words, before anything is erased.
-  $("delete").addEventListener("click", () => { $("delete-confirm").hidden = false; $("delete-no").focus(); });
-  $("delete-no").addEventListener("click", () => { $("delete-confirm").hidden = true; });
+  // Only one delete button shows at a time: the first opens the confirm, which replaces it.
+  $("delete").addEventListener("click", () => { $("delete").hidden = true; $("delete-confirm").hidden = false; $("delete-no").focus(); });
+  $("delete-no").addEventListener("click", () => { $("delete-confirm").hidden = true; $("delete").hidden = false; $("delete").focus(); });
   $("delete-yes").addEventListener("click", async () => {
     await chrome.runtime.sendMessage({ type: "delete-everything" });
     location.hash = "welcome";
