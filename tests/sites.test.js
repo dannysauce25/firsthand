@@ -1,0 +1,31 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+// sites.js is a classic script (content scripts can't be modules), so load it in a sandbox.
+const sandbox = { globalThis: {} };
+sandbox.globalThis = sandbox;
+vm.runInNewContext(readFileSync(new URL("../src/sites.js", import.meta.url), "utf8"), sandbox);
+const S = sandbox.FirsthandSites;
+
+test("recognises the sites", () => {
+  assert.equal(S.siteForHost("chatgpt.com"), "chatgpt");
+  assert.equal(S.siteForHost("claude.ai"), "claude");
+  assert.equal(S.siteForHost("example.com"), null);
+});
+
+test("reads chat ids from addresses", () => {
+  assert.equal(S.chatIdFromPath("chatgpt", "/c/6760a1b2-1234-8000-abcd-0123456789ab"), "6760a1b2-1234-8000-abcd-0123456789ab");
+  assert.equal(S.chatIdFromPath("chatgpt", "/g/g-abc-tutor/c/xyz-1"), "xyz-1");
+  assert.equal(S.chatIdFromPath("chatgpt", "/"), null);
+  assert.equal(S.chatIdFromPath("claude", "/chat/0f3e9a2c-aaaa-bbbb-cccc-111122223333"), "0f3e9a2c-aaaa-bbbb-cccc-111122223333");
+  assert.equal(S.chatIdFromPath("claude", "/new"), null);
+});
+
+test("cleans titles", () => {
+  assert.equal(S.SITES.chatgpt.cleanTitle("ChatGPT"), null);
+  assert.equal(S.SITES.chatgpt.cleanTitle("Essay intro help"), "Essay intro help");
+  assert.equal(S.SITES.claude.cleanTitle("Lemma vs theorem - Claude"), "Lemma vs theorem");
+  assert.equal(S.SITES.claude.cleanTitle("Claude"), null);
+});

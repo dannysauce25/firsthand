@@ -1,0 +1,173 @@
+// content.js — runs inside ChatGPT and Claude.ai tabs.
+//
+// It watches YOUR side of the conversation only:
+//   - the message you type, at the moment you press send
+//   - how much you paste into the message box, and how much you copy out
+//   - the chat's title and address
+//   - how long you spent on a new chat before your first send ("think time")
+//
+// It never reads the AI's replies, and it never sends anything over the
+// network. Every observation goes to background.js, which saves it locally.
+
+(function () {
+  const Sites = globalThis.FirsthandSites;
+  const siteId = Sites.siteForHost(location.hostname);
+  if (!siteId) return;
+  const site = Sites.SITES[siteId];
+
+  // ---- State for the chat that is open in this tab ----------------------
+  let chatId = Sites.chatIdFromPath(siteId, location.pathname);
+  let pendingKey = null;          // used for a new chat until it gets an id
+  let openedAt = Date.now();      // when this (new) chat page was opened
+  let sentInThisChat = 0;         // sends since this chat was opened in this tab
+  let pasteSinceLastSend = 0;     // characters pasted into the box before sending
+  let lastSendHandledAt = 0;      // so Enter + button click don't count twice
+
+  /** Storage key for the current chat. */
+  function currentKey() {
+    if (chatId) return `${siteId}:${chatId}`;
+    if (!pendingKey) pendingKey = `${siteId}:pending-${Date.now()}`;
+    return pendingKey;
+  }
+
+  /** Send an update to background.js. It merges updates into the saved chat. */
+  function report(update) {
+    try {
+      chrome.runtime.sendMessage({ type: "chat-update", key: currentKey(), site: siteId, ...update });
+    } catch (e) {
+      // The extension was reloaded while this tab stayed open. Nothing to do.
+    }
+  }
+
+  function reportHealth(ok, detail) {
+    try {
+      chrome.runtime.sendMessage({ type: "health", site: siteId, ok, detail, at: Date.now() });
+    } catch (e) {}
+  }
+
+  // ---- Finding the message box -------------------------------------------
+  function isComposer(el) {
+    if (!el) return false;
+    return el.tagName === "TEXTAREA" || el.isContentEditable === true;
+  }
+
+  function findComposer() {
+    const active = document.activeElement;
+    if (isComposer(active)) return active;
+    for (const sel of site.composerSelectors) {
+      const el = document.querySelector(sel);
+      if (el) return el;
+    }
+    return null;
+  }
+
+  function composerText(el) {
+    if (!el) return "";
+    return (el.tagName === "TEXTAREA" ? el.value : el.innerText || "").trim();
+  }
+
+  // ---- What happens when you send a message ------------------------------
+  function handleSend(composer) {
+    const now = Date.now();
+    if (now - lastSendHandledAt < 800) return; // same send, seen twice
+    const text = composerText(composer);
+    if (!text) return;
+    lastSendHandledAt = now;
+
+    const isFirstSendOfNewChat = sentInThisChat === 0 && !chatId;
+    sentInThisChat += 1;
+
+    const update = { inc: { msgCount: 1, pasteChars: pasteSinceLastSend }, set: { lastSendAt: now, url: location.href } };
+    if (isFirstSendOfNewChat) {
+      const thinkMs = now - openedAt;
+      update.setOnce = {
+        openedAt,
+        firstSendAt: now,
+        // Over 30 minutes means the tab was just left open; don't trust it.
+        thinkMs: thinkMs <= 30 * 60 * 1000 ? thinkMs : null,
+        firstMsg: text.slice(0, 500),
+        firstMsgLen: text.length,
+        firstPasteChars: pasteSinceLastSend,
+      };
+    } else {
+      // An existing chat: only fill these if this is the first send we've seen.
+      update.setOnce = { firstSendAt: now, firstMsg: text.slice(0, 500), firstMsgLen: text.length, firstPasteChars: pasteSinceLastSend };
+    }
+    pasteSinceLastSend = 0;
+    report(update);
+    reportHealth(true, "captured a send");
+  }
+
+  // Enter (without Shift) inside the message box. We listen in the "capture"
+  // phase so we read the text before the site clears the box.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+    const target = e.target;
+    if (!isComposer(target)) return;
+    handleSend(target);
+  }, true);
+
+  // Clicking the send button.
+  document.addEventListener("click", (e) => {
+    const button = e.target.closest && e.target.closest("button");
+    if (!Sites.looksLikeSendButton(button)) return;
+    const composer = findComposer();
+    if (!composer) {
+      reportHealth(false, "send button clicked but no message box found");
+      return;
+    }
+    handleSend(composer);
+  }, true);
+
+  // Pasting into the message box.
+  document.addEventListener("paste", (e) => {
+    if (!isComposer(e.target) && !isComposer(document.activeElement)) return;
+    const pasted = (e.clipboardData && e.clipboardData.getData("text")) || "";
+    pasteSinceLastSend += pasted.length;
+  }, true);
+
+  // Copying text out of the page (usually the AI's answer). We count
+  // characters only; we don't keep what was copied.
+  document.addEventListener("copy", () => {
+    const copied = String(window.getSelection() || "");
+    if (copied.length > 0) report({ inc: { copyChars: copied.length } });
+  }, true);
+
+  // ---- Watching the address and title ------------------------------------
+  // Both sites are single-page apps: the URL changes without a page load.
+  // Checking once a second is simple and survives site redesigns.
+  let lastPath = location.pathname;
+  let lastTitle = null;
+
+  setInterval(() => {
+    if (location.pathname !== lastPath) {
+      lastPath = location.pathname;
+      const newId = Sites.chatIdFromPath(siteId, location.pathname);
+
+      if (newId && !chatId && pendingKey) {
+        // The new chat we were typing in just got its real id.
+        const oldKey = pendingKey;
+        chatId = newId;
+        pendingKey = null;
+        chrome.runtime.sendMessage({ type: "chat-rename", from: oldKey, to: currentKey() });
+        report({ set: { url: location.href } });
+      } else if (newId !== chatId) {
+        // You switched to another chat (or to "new chat").
+        chatId = newId;
+        pendingKey = null;
+        openedAt = Date.now();
+        sentInThisChat = 0;
+        pasteSinceLastSend = 0;
+        lastTitle = null;
+      }
+    }
+
+    const title = site.cleanTitle(document.title);
+    if (title && title !== lastTitle && sentInThisChat > 0) {
+      lastTitle = title;
+      report({ set: { title } });
+    }
+  }, 1000);
+
+  reportHealth(true, "page loaded");
+})();

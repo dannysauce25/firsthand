@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firsthand · weekly report</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.hero{background:var(--pond);color:var(--lily)}
+.hero .note{color:#8fb09e}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.big{font:700 clamp(64px,10vw,110px)/.9 var(--display);color:var(--heat)}
+.figs{display:flex;flex-wrap:wrap;gap:12px 32px;margin:18px 0 0}
+.figs div{font-size:14px;color:#b9d0bf}.figs b{display:block;font:700 26px var(--display);color:var(--lily)}
+svg.pot{width:100%;height:auto;max-height:300px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,40px)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin:22px 0 4px}
+.bars div{flex:1;background:var(--heat);border-radius:3px 3px 0 0;position:relative;min-height:2px}
+.bars div.empty{background:var(--rule)}
+.bars span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px;color:var(--ink)}
+.bl{display:flex;gap:8px;font-size:12px;color:var(--mute)}.bl span{flex:1;text-align:center}
+.split{display:flex;height:20px;border-radius:4px;overflow:hidden;margin:10px 0 8px;background:var(--rule)}
+.split span{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--rule);align-items:center}
+.dots{display:flex;gap:4px}.dots i{width:14px;height:14px;border-radius:3px;background:var(--rule)}
+.day h3{font-size:16px;margin:22px 0 6px;color:var(--mute)}
+.chat{display:grid;grid-template-columns:70px 84px minmax(0,1fr);gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.chat time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.chat .t{font-weight:600}.chat .w{grid-column:3;font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
+@media(max-width:760px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}.chat{grid-template-columns:60px minmax(0,1fr)}.chat .tag,.chat .t,.chat .w{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <p class="note" id="range"></p>
+   <h1 style="font-size:clamp(28px,4vw,44px)">This week's water</h1>
+   <div class="big" id="temp">–</div>
+   <p id="change" style="margin-top:10px"></p>
+   <div class="figs" id="figs"></div>
+  </div>
+  <svg class="pot" viewBox="0 0 300 240" role="img" aria-labelledby="pot-title">
+   <title id="pot-title">A frog sitting in a pot of water. The water level shows this week's temperature.</title>
+   <rect x="40" y="60" width="220" height="160" rx="18" fill="#1b4236"/>
+   <clipPath id="potclip"><rect x="40" y="60" width="220" height="160" rx="18"/></clipPath>
+   <rect id="water" clip-path="url(#potclip)" x="40" y="220" width="220" height="0" fill="#ff6b2c" opacity=".85"/>
+   <g transform="translate(150 120)">
+    <ellipse cx="0" cy="18" rx="44" ry="30" fill="#7abe6e"/>
+    <circle cx="-20" cy="-8" r="15" fill="#7abe6e"/><circle cx="20" cy="-8" r="15" fill="#7abe6e"/>
+    <circle cx="-20" cy="-8" r="7" fill="#0f2a22"/><circle cx="20" cy="-8" r="7" fill="#0f2a22"/>
+    <path d="M-16 24 Q0 34 16 24" stroke="#0f2a22" stroke-width="3" fill="none"/>
+   </g>
+   <rect x="28" y="52" width="244" height="14" rx="7" fill="#24453a"/>
+  </svg>
+ </div>
+</header>
+
+<main>
+ <section class="band" id="checkin-section" hidden>
+  <div class="wrap">
+   <h2 id="checkin">Yesterday, a few quick questions</h2>
+   <p class="note">Your answer replaces Firsthand's guess. Each takes three taps.</p>
+   <div class="card" id="checkin-box" style="max-width:720px"></div>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap grid2">
+   <div>
+    <h2>Day by day</h2>
+    <div class="bars" id="bars"></div>
+    <div class="bl" id="bar-labels"></div>
+    <h3 style="margin-top:28px">What kind of use</h3>
+    <div class="split" id="split"></div>
+    <div class="keys" id="keys"></div>
+   </div>
+   <div>
+    <h2>Your keep-list</h2>
+    <p class="note">Each square is a day. Orange means you handed this skill over that day; green means you used AI with it but did your own thinking.</p>
+    <div id="skills"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap">
+   <h2>Every chat this week</h2>
+   <p class="note">"You" means you labelled it in a check-in. "Guess" means Firsthand's rules did, and they can be wrong.</p>
+   <div id="days"></div>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap">
+   <h2>How the temperature works</h2>
+   <p>Water temperature = 100 × sum of (tag weight × confidence) ÷ number of chats. Cooler is better. The weights below are first guesses, not research findings.</p>
+   <div style="overflow-x:auto"><table id="rubric"><thead><tr><th>Tag</th><th>Weight</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
+   <p class="note" style="margin-top:16px">Everything on this page was computed on your computer from data that never left it.</p>
+  </div>
+ </section>
+</main>
+<script type="module" src="report.js"></script>
+</body>
+</html>

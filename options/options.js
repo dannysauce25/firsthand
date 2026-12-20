@@ -1,0 +1,103 @@
+// options.js — settings: keep-list, notice time, privacy, export and delete.
+import { getSettings, saveSettings, getChats } from "../src/store.js";
+import { SKILL_PRESETS } from "../src/classify.js";
+import { el } from "../shared/checkin.js";
+
+const $ = (id) => document.getElementById(id);
+const MAX_SKILLS = 3;
+let settings;
+
+function flash(id, text = "Saved") {
+  $(id).textContent = text;
+  setTimeout(() => ($(id).textContent = ""), 1500);
+}
+
+async function save(flashId) {
+  settings.onboarded = settings.keepList.length > 0;
+  await saveSettings(settings);
+  await chrome.runtime.sendMessage({ type: "settings-changed" });
+  if (flashId) flash(flashId);
+}
+
+function renderSkills() {
+  const chosenNames = settings.keepList.map((s) => s.name);
+  $("presets").replaceChildren(...SKILL_PRESETS.map((p) => {
+    const on = chosenNames.includes(p.name);
+    const b = el("button", { type: "button", "aria-pressed": String(on) }, p.name);
+    b.addEventListener("click", () => {
+      if (on) settings.keepList = settings.keepList.filter((s) => s.name !== p.name);
+      else if (settings.keepList.length < MAX_SKILLS) settings.keepList.push({ name: p.name, keywords: [...p.keywords] });
+      else return flash("saved-skills", `Three is the limit. Remove one first.`);
+      renderSkills();
+      save("saved-skills");
+    });
+    return b;
+  }));
+
+  $("chosen").replaceChildren(...settings.keepList.map((skill) => {
+    const area = el("textarea", { "aria-label": `Keywords for ${skill.name}` });
+    area.value = skill.keywords.join(", ");
+    area.addEventListener("change", () => {
+      skill.keywords = area.value.split(",").map((k) => k.trim()).filter(Boolean);
+      save("saved-skills");
+    });
+    const remove = el("button", { type: "button" }, "Remove");
+    remove.addEventListener("click", () => {
+      settings.keepList = settings.keepList.filter((s) => s !== skill);
+      renderSkills();
+      save("saved-skills");
+    });
+    return el("div", { class: "skillcard" }, el("div", { class: "row", style: "justify-content:space-between" }, el("b", {}, skill.name), remove), el("div", { class: "note" }, "Keywords, separated by commas"), area);
+  }));
+}
+
+async function init() {
+  settings = await getSettings();
+  $("welcome").hidden = !(location.hash === "#welcome" || !settings.onboarded);
+  renderSkills();
+
+  $("add-custom").addEventListener("click", () => {
+    const name = $("custom-name").value.trim();
+    if (!name) return;
+    if (settings.keepList.length >= MAX_SKILLS) return flash("saved-skills", "Three is the limit. Remove one first.");
+    settings.keepList.push({ name, keywords: [name.toLowerCase()] });
+    $("custom-name").value = "";
+    renderSkills();
+    save("saved-skills");
+  });
+
+  $("notice-time").value = settings.noticeTime;
+  $("notice-time").addEventListener("change", () => { settings.noticeTime = $("notice-time").value || "09:00"; save(); });
+  $("test-notice").addEventListener("click", () => chrome.runtime.sendMessage({ type: "test-notice" }));
+
+  $("store-msg").checked = settings.storeFirstMsg;
+  $("store-msg").addEventListener("change", () => { settings.storeFirstMsg = $("store-msg").checked; save("saved-privacy"); });
+  $("defer").checked = settings.deferEnabled;
+  $("defer").addEventListener("change", () => { settings.deferEnabled = $("defer").checked; save("saved-privacy"); });
+
+  const chats = await getChats();
+  $("data-count").textContent = `${Object.keys(chats).length} chats saved so far.`;
+
+  $("export").addEventListener("click", async () => {
+    const data = { exportedAt: new Date().toISOString(), version: chrome.runtime.getManifest().version, settings: await getSettings(), chats: await getChats() };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    el("a", { href: url, download: `firsthand-export-${new Date().toISOString().slice(0, 10)}.json` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  });
+
+  // Two clicks to delete, so one stray click can't wipe your data.
+  let armed = false;
+  $("delete").addEventListener("click", async () => {
+    if (!armed) {
+      armed = true;
+      $("delete").textContent = "Click again to delete all chats";
+      setTimeout(() => { armed = false; $("delete").textContent = "Delete everything"; }, 4000);
+      return;
+    }
+    await chrome.runtime.sendMessage({ type: "delete-everything" });
+    $("delete").textContent = "Deleted";
+    $("data-count").textContent = "0 chats saved so far.";
+  });
+}
+
+init();
