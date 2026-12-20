@@ -125,7 +125,8 @@ test.before(async () => {
     r.fulfill({ contentType: "text/html", body: u.includes("layout=stopper") ? STOPPER_PAGE : u.includes("layout=silent") ? SILENT_PAGE : CHATGPT_PAGE });
   });
   await context.route(/^https:\/\/chat\.openai\.com\//, (r) => r.fulfill({ contentType: "text/html", body: CHATGPT_SIGNED_OUT_PAGE }));
-  await context.route(/^https:\/\/gemini\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", body: GEMINI_PAGE }));
+  // Like the real Gemini (and Claude.ai), this page enforces Trusted Types.
+  await context.route(/^https:\/\/gemini\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", headers: { "content-security-policy": "require-trusted-types-for 'script'" }, body: GEMINI_PAGE }));
   await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: r.request().url().includes("layout=unknown") ? UNKNOWN_LAYOUT_PAGE : CLAUDE_PAGE }));
   worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
   extId = new URL(worker.url()).host;
@@ -487,6 +488,48 @@ test("Try first?: hides when you delete the text, comes back if you retype; stay
   });
   const nudgeChoice = Object.values(accepted).map((c) => c.nudge).find(Boolean);
   if (nudgeChoice === "accepted") assert.ok(kept, "the note stays while the timer runs");
+});
+
+test("Try first? works on pages that enforce Trusted Types (Gemini, Claude.ai)", async () => {
+  await new Promise((r) => setTimeout(r, 500));
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, pausedUntil: 0, tryFirst: true } });
+  });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("console", (m) => { if (/TrustedHTML/.test(m.text())) pageErrors.push(m.text()); });
+  await page.goto("https://gemini.google.com/app");
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => { try { document.body.innerHTML += ""; return "allowed"; } catch { return "blocked"; } }), "blocked", "the stand-in really enforces Trusted Types");
+  await page.waitForTimeout(100);
+  pageErrors.length = 0;
+  await page.click(".ql-editor");
+  await page.keyboard.type("my essay intro");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
+  assert.deepEqual(pageErrors, []);
+  await page.close();
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
+  });
+});
+
+test("the popup can ask a chat tab whether Firsthand is watching it", async () => {
+  const page = await context.newPage();
+  await page.goto("https://claude.ai/new");
+  await page.waitForTimeout(500);
+  const answer = await worker.evaluate(async () => {
+    for (const t of await chrome.tabs.query({})) {
+      const a = await chrome.tabs.sendMessage(t.id, { type: "ping" }).catch(() => null);
+      if (a && a.site === "claude") return a;
+    }
+    return "no tab answered";
+  });
+  assert.equal(answer.site, "claude");
+  assert.equal(answer.box, true);
+  assert.match(answer.how, /message box/);
+  await page.close();
 });
 
 test("popup, report and settings render without errors", async () => {

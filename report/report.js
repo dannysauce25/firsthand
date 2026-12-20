@@ -123,7 +123,13 @@ function renderBody(week, settings) {
   )) : [el("p", { class: "note" }, "No chats this week yet.")]));
 
   // ---- Rubric
-  $("rubric").tBodies[0].replaceChildren(...Object.entries(TAGS).filter(([t]) => t !== "defer" || settings.deferEnabled).map(([t, info]) => el("tr", {}, el("td", {}, tagPill(t)), el("td", {}, info.label), el("td", {}, info.meaning))));
+  // One row per label you see; research terms that share a label share a row.
+  const shown = Object.entries(TAGS).filter(([t]) => t !== "defer" || settings.deferEnabled);
+  $("rubric").tBodies[0].replaceChildren(...["kept", "none", "handover"].map((outcome) => {
+    const tags = shown.filter(([, info]) => info.outcome === outcome);
+    return el("tr", {}, el("td", {}, tagPill(tags[0][0])), el("td", {}, tags.map(([, i]) => i.label).join(" / ")),
+      el("td", {}, ...tags.map(([, i], n) => (tags.length > 1 ? el("div", {}, el("b", {}, `${i.label}: `), i.meaning) : i.meaning))));
+  }));
 }
 
 /** A chat's label as a button: tap it to choose I did it / Outsourced / Chore. */

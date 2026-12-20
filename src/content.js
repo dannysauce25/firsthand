@@ -16,6 +16,15 @@
   if (!siteId) return;
   const site = Sites.SITES[siteId];
 
+  // Troubleshooting: type  localStorage.firsthandDebug = 1  in this page's
+  // DevTools console and reload. Firsthand then logs what it sees (which box,
+  // how it was recognised, what it decided). It never logs what you type.
+  let DEBUG = false;
+  try { DEBUG = localStorage.getItem("firsthandDebug") === "1"; } catch (e) {}
+  const debug = (...a) => { if (DEBUG) console.log("[firsthand]", ...a); };
+  const describe = (el) => el ? `<${el.tagName.toLowerCase()}${el.id ? " #" + el.id : ""}${el.className && typeof el.className === "string" ? " ." + el.className.trim().split(/\s+/).slice(0, 3).join(".") : ""} contenteditable=${el.getAttribute("contenteditable")}>` : "nothing";
+  debug("running on", siteId, location.pathname);
+
   // ---- State for the chat that is open in this tab ----------------------
   let chatId = Sites.chatIdFromPath(siteId, location.pathname);
   let pendingKey = null;          // used for a new chat until it gets an id
@@ -58,16 +67,19 @@
   //      within a few levels of the page), and not inside a pop-up dialog.
 
   /** The text box an element belongs to: a <textarea> or a rich-text editor. */
-  function editableRoot(el) {
-    if (!el || !el.closest) return null;
-    if (el.tagName === "TEXTAREA") return el;
-    let root = el.closest("[contenteditable='true'], [contenteditable='']");
-    if (!root) return null;
-    // Rich-text editors nest editable parts; the outermost is the box.
-    while (root.parentElement && root.parentElement.closest("[contenteditable='true'], [contenteditable='']")) {
-      root = root.parentElement.closest("[contenteditable='true'], [contenteditable='']");
+  // Any editable element counts (contenteditable="true", "", "plaintext-only"...).
+  const editableAncestor = (el) => {
+    for (let a = el; a && a.nodeType === 1; a = a.parentElement) {
+      if (a.isContentEditable && (!a.parentElement || !a.parentElement.isContentEditable)) return a;
     }
-    return root;
+    return null;
+  };
+  function editableRoot(el) {
+    if (!el || el.nodeType !== 1) el = el && el.parentElement;
+    if (!el) return null;
+    if (el.tagName === "TEXTAREA") return el;
+    // Rich-text editors nest editable parts; the outermost is the box.
+    return el.isContentEditable ? editableAncestor(el) : null;
   }
 
   /** A "send" button near this box: same form, or a close ancestor (not <body>). */
@@ -91,6 +103,16 @@
     return sendButtonNear(box) ? box : null;
   }
 
+  /** For troubleshooting only: why a text box was or wasn't taken as the message box. */
+  function explainBox(el) {
+    const box = editableRoot(el);
+    if (!box) return `not a text box: ${describe(el)}`;
+    if (site.composerSelectors.some((sel) => box.matches(sel) || box.closest(sel))) return `message box (known selector): ${describe(box)}`;
+    if (box.closest("[role='dialog'], dialog")) return `ignored, inside a dialog: ${describe(box)}`;
+    const b = sendButtonNear(box);
+    return b ? `message box (send button nearby, aria-label="${b.getAttribute("aria-label")}"): ${describe(box)}` : `ignored, no send button nearby: ${describe(box)}`;
+  }
+
   function isComposer(el) {
     return !!composerFor(el);
   }
@@ -107,7 +129,7 @@
     if (nearButton) {
       let a = nearButton.closest("form") || nearButton.parentElement;
       for (let i = 0; i < 7 && a && a !== document.body; i++, a = a.parentElement) {
-        const box = [...a.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && composerFor(b));
+        const box = [...a.querySelectorAll("textarea, [contenteditable]")].map(editableRoot).find((b) => b && composerFor(b));
         if (box) return box;
       }
     }
@@ -152,6 +174,7 @@
     pasteSinceLastSend = 0;
     report(update);
     reportHealth(true, `captured a send (${via})`);
+    debug("send recorded via", via, "chat", currentKey());
   }
 
   // All listeners sit on `window` in the capture phase, and this script runs
@@ -173,7 +196,7 @@
   // Some pages send by submitting a form (e.g. signed-out ChatGPT).
   window.addEventListener("submit", (e) => {
     if (!e.isTrusted || !e.target.querySelectorAll) return;
-    const box = [...e.target.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && composerFor(b));
+    const box = [...e.target.querySelectorAll("textarea, [contenteditable]")].map(editableRoot).find((b) => b && composerFor(b));
     if (box) handleSend(box, null, "form");
   }, true);
 
@@ -304,6 +327,8 @@
     const s = liveSettings;
     const on = s && s.tryFirst && Date.now() >= (s.pausedUntil || 0);
     const skill = on && text.length >= 8 ? globalThis.FirsthandNudge.matchSkill(text, s.keepList) : null;
+    lastNudgeReason = !s ? "settings not loaded" : !s.tryFirst ? "off in settings" : !on ? "paused" : text.length < 8 ? "too short" : skill ? `matched ${skill}` : "no keep-list match";
+    debug("try first:", !s ? "settings not loaded" : !s.tryFirst ? "turned off in settings" : !on ? "paused" : text.length < 8 ? "too short" : skill ? `matches ${skill}` : `no keep-list match (keep-list: ${(s.keepList || []).map((k) => k.name).join(", ") || "empty"})`);
     if (nudge) {
       if (!skill) { closeNudgeIfIdle(); nudgedThisChat = !!nudge; }
       return;
@@ -317,7 +342,13 @@
     });
   }
 
+  let explained = null;
+  let lastNudgeReason = "nothing typed yet";
   window.addEventListener("input", (e) => {
+    if (DEBUG && e.isTrusted) {
+      const why = explainBox(e.target);
+      if (why !== explained) { explained = why; debug("typing in", why, "| new chat:", !chatId && sentInThisChat === 0); }
+    }
     if (!e.isTrusted || chatId || sentInThisChat > 0 || !isComposer(e.target)) return;
     if (!nudge && nudgedThisChat) return; // you already answered it for this chat
     clearTimeout(nudgeTimer);
@@ -348,12 +379,22 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushActive(); });
   window.addEventListener("pagehide", flushActive);
 
+  // The popup asks "are you running in this tab?" so it can say so in one line.
+  try {
+    chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+      if (!msg || msg.type !== "ping" || sender.id !== chrome.runtime.id || sender.tab) return;
+      const box = findComposer();
+      reply({ site: siteId, box: !!box, how: box ? explainBox(box).split(":")[0] : "no message box", tryFirst: lastNudgeReason });
+    });
+  } catch (e) {}
+
   // Capture health: a few seconds after the page loads, make sure the message
   // box can be found. If not, the popup shows a red warning for this site.
   const checkHealth = () => setTimeout(() => {
+    debug("health check:", findComposer() ? "message box found " + describe(findComposer()) : "no message box found");
     if (findComposer()) reportHealth(true, "message box found");
     else {
-      const box = [...document.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && b.offsetParent && composerFor(b));
+      const box = [...document.querySelectorAll("textarea, [contenteditable]")].map(editableRoot).find((b) => b && b.offsetParent && composerFor(b));
       if (box) reportHealth(true, "message box found");
       else if (!location.pathname.match(/login|signin|auth/i)) reportHealth(false, "can't find the message box");
     }

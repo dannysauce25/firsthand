@@ -74,7 +74,8 @@ test("store.js and sites.js agree on which sites are watched", () => {
 
 test("the manifest stays minimal: no network hosts, no incognito, strict page policy", () => {
   const m = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
-  assert.deepEqual(m.permissions.sort(), ["alarms", "notifications", "storage"]);
+  // activeTab only lets the popup see the tab you're on when you click the icon (no install warning).
+  assert.deepEqual(m.permissions.sort(), ["activeTab", "alarms", "notifications", "storage"]);
   assert.equal(m.host_permissions, undefined);
   assert.equal(m.incognito, "not_allowed");
   assert.match(m.content_security_policy.extension_pages, /connect-src 'self'/);
