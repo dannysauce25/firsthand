@@ -577,6 +577,39 @@ test("an editor that fires no input events: box found while empty, Try first? st
   });
 });
 
+test("Try first?: after ✕ it comes back once you clear the box and type a match again; works in existing chats", async () => {
+  await new Promise((r) => setTimeout(r, 500));
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, pausedUntil: 0, tryFirst: true } });
+  });
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/c/existing-chat-1"); // an existing chat
+  await page.waitForTimeout(400);
+  await page.click("#prompt-textarea");
+  await page.keyboard.type("fix my essay intro");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
+  // ✕ is inside a closed shadow root: press Escape-free route, click by position.
+  const vp = page.viewportSize();
+  await page.mouse.click(vp.width - 24 - 18, vp.height - 132 - 150);
+  await page.waitForTimeout(200);
+  const closedByX = !(await page.$("[data-firsthand=try-first]"));
+  await page.click("#prompt-textarea");
+  await page.keyboard.type(" again");
+  await page.waitForTimeout(600);
+  if (closedByX) assert.equal(await page.$("[data-firsthand=try-first]"), null, "stays away while the same text is there");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("my essay intro");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
+  await page.close();
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
+  });
+  assert.ok(closedByX, "the ✕ click closed the note");
+});
+
 test("popup, report and settings render without errors", async () => {
   // Seed a week of chats so every section has something to draw.
   await worker.evaluate(() => {

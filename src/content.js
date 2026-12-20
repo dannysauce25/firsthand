@@ -168,6 +168,7 @@
     lastSendHandledAt = now;
     lastText = ""; // this text is accounted for
     closeNudgeIfIdle();
+    snoozed = false; // sent: the next message gets a fresh look
 
     const isFirstSendOfNewChat = sentInThisChat === 0 && !chatId;
     sentInThisChat += 1;
@@ -312,7 +313,7 @@
         pasteSinceLastSend = 0;
         lastTitle = null;
         lastText = "";
-        nudgedThisChat = false;
+        snoozed = false;
         if (nudge) { nudge.close(); nudge = null; }
       }
     }
@@ -325,19 +326,20 @@
   }, 1000);
 
   // ---- "Try first?" (optional, off by default) ---------------------------
-  // While you type the first message of a new chat, check it against your
-  // keep-list once you pause typing. At most one note per chat, never blocks.
-  // The note goes away again if you delete the text, or edit it so it no
-  // longer looks like a keep-list skill (unless you started the 2 minutes).
-  let nudgedThisChat = false;
+  // While you type a message (in a new chat or an existing one), check it
+  // against your keep-list once you pause typing. It never blocks sending.
+  // - Deleting the text, or editing it so it no longer matches, hides it
+  //   (unless you started the 2 minutes).
+  // - ✕ or "Not now" hides it until the box is empty again (you cleared it,
+  //   or sent), so retyping a match later brings it back.
+  let snoozed = false;
   let nudgeTimer = null;
   let nudge = null;             // the note on screen, if any
   function closeNudgeIfIdle() {
     if (nudge && !nudge.busy()) { nudge.close(); nudge = null; }
   }
   // Settings are read once and kept up to date, so checking a keystroke is
-  // instant (a word lookup, like a spell checker). The note appears a moment
-  // after you pause typing.
+  // instant (a word lookup, like a spell checker).
   let liveSettings = null;
   try {
     chrome.storage.local.get("settings").then((r) => { liveSettings = r.settings || {}; }, () => {});
@@ -345,22 +347,22 @@
   } catch (e) {}
 
   function checkNudge() {
-    if (chatId || sentInThisChat > 0) return;
+    if (nudge && !nudge.open()) nudge = null;
     const text = composerText(findComposer());
+    if (!text) snoozed = false; // an empty box ends the snooze
     const s = liveSettings;
     const on = s && s.tryFirst && Date.now() >= (s.pausedUntil || 0);
     const skill = on && text.length >= 8 ? globalThis.FirsthandNudge.matchSkill(text, s.keepList) : null;
-    lastNudgeReason = !s ? "settings not loaded" : !s.tryFirst ? "off in settings" : !on ? "paused" : text.length < 8 ? "too short" : skill ? `matched ${skill}` : "no keep-list match";
-    debug("try first:", !s ? "settings not loaded" : !s.tryFirst ? "turned off in settings" : !on ? "paused" : text.length < 8 ? "too short" : skill ? `matches ${skill}` : `no keep-list match (keep-list: ${(s.keepList || []).map((k) => k.name).join(", ") || "empty"})`);
+    lastNudgeReason = !s ? "settings not loaded" : !s.tryFirst ? "off in settings" : !on ? "paused" : !text ? "box empty" : snoozed ? "you closed it; clear the box to reset" : text.length < 8 ? "too short" : skill ? `matched ${skill}` : "no keep-list match";
+    debug("try first:", lastNudgeReason);
     if (nudge) {
-      if (!skill) { closeNudgeIfIdle(); nudgedThisChat = !!nudge; }
+      if (!skill) closeNudgeIfIdle();
       return;
     }
-    if (!skill || nudgedThisChat) return;
-    nudgedThisChat = true;
+    if (!skill || snoozed) return;
     const keyAtShow = currentKey();
     nudge = globalThis.FirsthandNudge.show(skill, (choice) => {
-      if (choice === "dismissed") nudge = null; // closed for good in this chat
+      if (choice === "dismissed") { nudge = null; snoozed = true; }
       try { chrome.runtime.sendMessage({ type: "chat-update", key: keyAtShow, site: siteId, setOnce: { nudge: choice } }); } catch (err) {}
     });
   }
@@ -370,13 +372,11 @@
   function typedInComposer(e, box) {
     if (DEBUG) {
       const why = explainBox(box);
-      if (why !== explained) { explained = why; debug("typing in", why, "| new chat:", !chatId && sentInThisChat === 0); }
+      if (why !== explained) { explained = why; debug("typing in", why); }
     }
-    if (chatId || sentInThisChat > 0) return;
-    if (!nudge && nudgedThisChat) return; // you already answered it for this chat
     clearTimeout(nudgeTimer);
     // Emptied or no longer matching: hide right away. Showing waits for a short pause.
-    if (nudge) checkNudge();
+    if (nudge || !composerText(box)) checkNudge();
     else nudgeTimer = setTimeout(checkNudge, 350);
   }
 

@@ -132,7 +132,7 @@
     });
     document.documentElement.append(host);
     // busy: you started the 2 minutes, so the note stays until you close it.
-    return { close, busy: () => timer !== null };
+    return { close, busy: () => timer !== null, open: () => host.isConnected };
   }
 
   globalThis.FirsthandNudge = { matchSkill, show };

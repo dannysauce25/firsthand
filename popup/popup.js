@@ -65,9 +65,11 @@ async function checkThisTab() {
   if (!answer) line.textContent = `Firsthand isn't running in this ${label} tab yet. Refresh the page.`;
   else if (!answer.box) line.textContent = `Firsthand can't find the message box on this ${label} page.`;
   else line.textContent = `✓ Watching this ${label} tab.`;
-  const chats = Object.values(await getChats());
-  const last = Math.max(0, ...chats.map((c) => c.lastSendAt || 0));
-  line.title = `${answer ? `Message box: ${answer.how}. Try first: ${answer.tryFirst}. ` : ""}Saved chats: ${chats.length}${last ? `, last send ${ago(last)}` : ""}.`;
+  // Tooltip, for troubleshooting: what this tab sees, and what's saved for this site.
+  const mine = Object.values(await getChats()).filter((c) => c.site === site);
+  const last = Math.max(0, ...mine.map((c) => c.lastSendAt || 0));
+  const today = mine.filter((c) => dayKey(c.lastSendAt || 0) === dayKey(Date.now())).length;
+  line.title = `${answer ? `Message box: ${answer.how}. Try first: ${answer.tryFirst}. ` : ""}${label} chats saved: ${mine.length} (${today} today)${last ? `, last send ${ago(last)}` : ""}.`;
 }
 
 let timer;
