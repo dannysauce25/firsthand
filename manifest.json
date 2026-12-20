@@ -5,6 +5,7 @@
   "description": "Notice how you use AI chat (ChatGPT, Claude, Gemini). Keep the skills you care about firsthand. Everything stays on your computer.",
   "permissions": [
     "storage",
+    "activeTab",
     "alarms",
     "notifications"
   ],

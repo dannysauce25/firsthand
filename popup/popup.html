@@ -14,6 +14,7 @@ header h1{font-size:30px;margin:0}
 .temp.small{font-size:26px}
 .amount{font-size:14px;color:var(--mute);margin-top:4px}
 .problem{font-size:14px;color:#a3402a;margin:0 0 10px}
+.tab-ok{font-size:14px;color:var(--mute);margin:0 0 8px}.tab-ok.bad{color:#a3402a}
 nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
 .pause{text-align:center;margin:10px 0 0}
 .paused-banner{font:700 18px var(--hand);background:var(--teal);padding:4px 12px;border-radius:var(--wobble);margin:0 0 10px;text-align:center}
@@ -21,7 +22,7 @@ nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
 </head>
 <body>
 <header><h1>firsthand, <span class="byline">by daniel</span></h1><span class="note" id="today-label"></span></header>
-<p class="problem" id="problem" hidden></p>
+<p class="tab-ok" id="tab-status" hidden></p>
 <p class="paused-banner" id="paused" hidden>Paused until tomorrow. Nothing is being recorded.</p>
 <div class="card">
   <div class="today">

@@ -30,12 +30,43 @@
   }
   const tokens = (s) => (String(s || "").toLowerCase().match(/[a-z0-9]+/g) || []).map(stem);
 
+  /**
+   * Typos count as a match when the word is close enough: same first letter,
+   * and at most 1 letter off for words of 5-7 letters, 2 for 8 or more
+   * ("summahrase" -> "summarise"). Words of 4 letters or fewer must be exact,
+   * so "math" never matches "path". A swap of two letters counts as one.
+   */
+  function typoDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        let d = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2] + 1);
+        cur.push(d);
+        best = Math.min(best, d);
+      }
+      if (best > max) return max + 1; // already too far
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  function sameWord(word, key) {
+    if (word === key) return true;
+    const a = word.replace(/z/g, "s"), b = key.replace(/z/g, "s");
+    const shorter = Math.min(a.length, b.length);
+    const max = shorter >= 8 ? 2 : shorter >= 5 ? 1 : 0;
+    return max > 0 && a[0] === b[0] && typoDistance(a, b, max) <= max;
+  }
+
   /** True if the keyword (a word or a phrase) appears in the text's words. */
   function hasKeyword(words, keyword) {
     const k = tokens(keyword);
     if (!k.length) return false;
     outer: for (let i = 0; i + k.length <= words.length; i++) {
-      for (let j = 0; j < k.length; j++) if (words[i + j] !== k[j]) continue outer;
+      for (let j = 0; j < k.length; j++) if (!sameWord(words[i + j], k[j])) continue outer;
       return true;
     }
     return false;
@@ -67,6 +98,25 @@
     .t{font:700 34px/1 "Comic Sans MS","Chalkboard SE",cursive;margin:4px 0 8px}
     button:focus-visible{outline:2.5px dashed #e8603c;outline-offset:2px}`;
 
+  // Built with createElement, never innerHTML: Gemini and Claude.ai enforce
+  // "Trusted Types", which blocks innerHTML even from extensions.
+  function h(tag, attrs = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    for (const kid of kids) el.append(kid);
+    return el;
+  }
+  function waterFilter() {
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
+    const svg = mk("svg", { width: "0", height: "0", style: "position:absolute" });
+    const filter = mk("filter", { id: "w" });
+    filter.append(mk("feTurbulence", { type: "fractalNoise", baseFrequency: "0.03", numOctaves: "2", seed: "5" }),
+      mk("feDisplacementMap", { in: "SourceGraphic", scale: "3.5", xChannelSelector: "R", yChannelSelector: "G" }));
+    svg.append(filter);
+    return svg;
+  }
+
   /**
    * Show the note. `skill` is the keep-list skill's name (the person's own
    * text, set with textContent). `onChoice(choice)` gets "accepted" or "dismissed".
@@ -75,44 +125,45 @@
     const host = document.createElement("div");
     host.setAttribute("data-firsthand", "try-first");
     const root = host.attachShadow({ mode: "closed" });
-    root.innerHTML = `<style>${STYLE}</style>
-      <svg width="0" height="0" style="position:absolute"><filter id="w"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-      <div class="n" role="dialog" aria-label="Try first?">
-        <div class="bg"></div>
-        <button class="x" aria-label="Close">✕</button>
-        <h2>Try first?</h2>
-        <p>This looks like <b class="s"></b>, one of the skills you want to keep. Give it 2 minutes on your own first?</p>
-        <div class="row"><button class="p go">Start 2 minutes</button><button class="no">Not now</button></div>
-      </div>`;
-    root.querySelector(".s").textContent = skill;
-    const box = root.querySelector(".n");
+    const style = document.createElement("style");
+    style.textContent = STYLE;
+    const xBtn = h("button", { class: "x", "aria-label": "Close" }, "✕");
+    const go = h("button", { class: "p go" }, "Start 2 minutes");
+    const no = h("button", { class: "no" }, "Not now");
+    const box = h("div", { class: "n", role: "dialog", "aria-label": "Try first?" },
+      h("div", { class: "bg" }), xBtn, h("h2", {}, "Try first?"),
+      h("p", {}, "This looks like ", h("b", {}, skill), ", one of the skills you want to keep. Give it 2 minutes on your own first?"),
+      h("div", { class: "row" }, go, no));
+    root.append(style, waterFilter(), box);
+
     const close = () => { clearInterval(timer); timer = null; host.remove(); };
     let timer = null, chose = false;
     const choose = (c) => { if (!chose) { chose = true; onChoice(c); } };
 
-    root.querySelector(".x").addEventListener("click", () => { choose("dismissed"); close(); });
-    root.querySelector(".no").addEventListener("click", () => { choose("dismissed"); close(); });
-    root.querySelector(".go").addEventListener("click", () => {
+    xBtn.addEventListener("click", () => { choose("dismissed"); close(); });
+    no.addEventListener("click", () => { choose("dismissed"); close(); });
+    go.addEventListener("click", () => {
       choose("accepted");
       let left = 120;
-      box.innerHTML = `<div class="bg"></div><button class="x" aria-label="Close">✕</button><h2>Your 2 minutes</h2>
-        <div class="t" aria-live="polite">2:00</div><p>Jot your own first attempt. You can send whenever you like.</p>`;
-      box.querySelector(".x").addEventListener("click", close);
-      const t = box.querySelector(".t");
+      const x2 = h("button", { class: "x", "aria-label": "Close" }, "✕");
+      const t = h("div", { class: "t", "aria-live": "polite" }, "2:00");
+      const note = h("p", {}, "Jot your own first attempt. You can send whenever you like.");
+      box.replaceChildren(h("div", { class: "bg" }), x2, h("h2", {}, "Your 2 minutes"), t, note);
+      x2.addEventListener("click", close);
       timer = setInterval(() => {
         left -= 1;
         t.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
         if (left <= 0) {
           clearInterval(timer);
           t.textContent = "Time's up";
-          box.querySelector("p").textContent = "Nice. If you still want help, send it. Asking after a try is how you keep the skill.";
+          note.textContent = "Nice. If you still want help, send it. Asking after a try is how you keep the skill.";
           setTimeout(close, 12000);
         }
       }, 1000);
     });
     document.documentElement.append(host);
     // busy: you started the 2 minutes, so the note stays until you close it.
-    return { close, busy: () => timer !== null };
+    return { close, busy: () => timer !== null, open: () => host.isConnected };
   }
 
   globalThis.FirsthandNudge = { matchSkill, show };

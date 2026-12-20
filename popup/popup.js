@@ -1,5 +1,5 @@
 // popup.js — what you see when you click the Firsthand icon.
-import { getChats, getSettings, getHealth, saveSettings, isPaused, endOfToday } from "../src/store.js";
+import { getChats, getSettings, saveSettings, isPaused, endOfToday, SITE_HOSTS } from "../src/store.js";
 import { dayKey, previousDay, summarizeDay, pickCheckinChats, formatTemp } from "../src/temperature.js";
 import { usage, formatMinutes } from "../src/quantity.js";
 import { renderCheckin } from "../shared/checkin.js";
@@ -7,17 +7,15 @@ import { installFilters, frogPot } from "../shared/art.js";
 import { SITES_FOR_UI, ago } from "../shared/format.js";
 
 installFilters();
+checkThisTab();
 
 async function render() {
-  const [chats, settings, health] = await Promise.all([getChats(), getSettings(), getHealth()]);
+  const [chats, settings] = await Promise.all([getChats(), getSettings()]);
   const today = dayKey(Date.now());
   const yesterday = previousDay(today);
 
-  // Capture problems only show up when there is one.
-  const broken = SITES_FOR_UI.filter(([id]) => health[id] && !health[id].ok);
-  const problem = document.getElementById("problem");
-  problem.hidden = broken.length === 0;
-  problem.textContent = broken.map(([id, label]) => `Firsthand can't read ${label} right now (${health[id].detail}, ${ago(health[id].at)}).`).join(" ");
+  // Capture problems are shown for the tab you're on (checkThisTab), live,
+  // rather than from an old note that may be about another tab.
 
   // Today so far.
   const s = summarizeDay(chats, settings, today);
@@ -46,6 +44,32 @@ function showTemp(t) {
   node.classList.toggle("small", !t || t.warmingUp);
   node.title = !t ? "" : t.warmingUp ? "Firsthand needs a few more chats before it can read your temperature." : `Likely between ${t.low}° and ${t.high}°.`;
   document.getElementById("pot").replaceChildren(frogPot(t && !t.warmingUp ? t.temp : null, { title: `Your water: ${formatTemp(t)}` }));
+}
+
+// One line about the tab you're on: is Firsthand watching it?
+async function checkThisTab() {
+  const line = document.getElementById("tab-status");
+  let tab;
+  try { [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); } catch { return; }
+  let host = "";
+  try { host = new URL(tab.url).hostname; } catch { return; }
+  const site = Object.keys(SITE_HOSTS).find((id) => SITE_HOSTS[id].includes(host));
+  if (!site) return; // not an AI chat tab: say nothing
+  const label = (SITES_FOR_UI.find(([id]) => id === site) || [site, site])[1];
+  const answer = await Promise.race([
+    chrome.tabs.sendMessage(tab.id, { type: "ping" }).catch(() => null),
+    new Promise((r) => setTimeout(() => r(null), 800)),
+  ]);
+  line.hidden = false;
+  line.classList.toggle("bad", !answer || !answer.box);
+  if (!answer) line.textContent = `Firsthand isn't running in this ${label} tab yet. Refresh the page.`;
+  else if (!answer.box) line.textContent = `Firsthand can't find the message box on this ${label} page.`;
+  else line.textContent = `✓ Watching this ${label} tab.`;
+  // Tooltip, for troubleshooting: what this tab sees, and what's saved for this site.
+  const mine = Object.values(await getChats()).filter((c) => c.site === site);
+  const last = Math.max(0, ...mine.map((c) => c.lastSendAt || 0));
+  const today = mine.filter((c) => dayKey(c.lastSendAt || 0) === dayKey(Date.now())).length;
+  line.title = `${answer ? `Message box: ${answer.how}. Try first: ${answer.tryFirst}. ` : ""}${label} chats saved: ${mine.length} (${today} today)${last ? `, last send ${ago(last)}` : ""}.`;
 }
 
 let timer;

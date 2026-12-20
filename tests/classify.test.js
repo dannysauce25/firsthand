@@ -121,6 +121,12 @@ test("the Try first? note matches exactly like the classifier", async () => {
   const sandbox = { globalThis: {}, document: {} };
   sandbox.globalThis = sandbox;
   vm.runInNewContext(readFileSync(new URL("../src/nudge.js", import.meta.url), "utf8"), sandbox);
-  const texts = ["summarise this for me?", "debugging my loop", "write my essay intro", "translating korean grammar", "capital of peru", "tl;dr this chapter", "explain the stack trace", "reply to this email"];
+  const texts = ["summahrase this", "theorm", "essya help", "path finding", "summarise this for me?", "debugging my loop", "write my essay intro", "translating korean grammar", "capital of peru", "tl;dr this chapter", "explain the stack trace", "reply to this email"];
   for (const t of texts) assert.equal(sandbox.FirsthandNudge.matchSkill(t, SKILL_PRESETS), matchSkill(t, SKILL_PRESETS), t);
+});
+
+test("typos still match, but short words and look-alikes don't", () => {
+  const kl = SKILL_PRESETS;
+  for (const t of ["summahrase this", "sumarise this", "summarsie it", "debuging", "theorm", "essya help", "grammer", "messsage"]) assert.ok(matchSkill(t, kl), t);
+  for (const t of ["the codex", "augmented reality", "a recipe for dinner", "path finding", "prof"]) assert.equal(matchSkill(t, kl), null, t);
 });

@@ -16,6 +16,15 @@
   if (!siteId) return;
   const site = Sites.SITES[siteId];
 
+  // Troubleshooting: type  localStorage.firsthandDebug = 1  in this page's
+  // DevTools console and reload. Firsthand then logs what it sees (which box,
+  // how it was recognised, what it decided). It never logs what you type.
+  let DEBUG = false;
+  try { DEBUG = localStorage.getItem("firsthandDebug") === "1"; } catch (e) {}
+  const debug = (...a) => { if (DEBUG) console.log("[firsthand]", ...a); };
+  const describe = (el) => el ? `<${el.tagName.toLowerCase()}${el.id ? " #" + el.id : ""}${el.className && typeof el.className === "string" ? " ." + el.className.trim().split(/\s+/).slice(0, 3).join(".") : ""} contenteditable=${el.getAttribute("contenteditable")}>` : "nothing";
+  debug("running on", siteId, location.pathname);
+
   // ---- State for the chat that is open in this tab ----------------------
   let chatId = Sites.chatIdFromPath(siteId, location.pathname);
   let pendingKey = null;          // used for a new chat until it gets an id
@@ -58,16 +67,19 @@
   //      within a few levels of the page), and not inside a pop-up dialog.
 
   /** The text box an element belongs to: a <textarea> or a rich-text editor. */
-  function editableRoot(el) {
-    if (!el || !el.closest) return null;
-    if (el.tagName === "TEXTAREA") return el;
-    let root = el.closest("[contenteditable='true'], [contenteditable='']");
-    if (!root) return null;
-    // Rich-text editors nest editable parts; the outermost is the box.
-    while (root.parentElement && root.parentElement.closest("[contenteditable='true'], [contenteditable='']")) {
-      root = root.parentElement.closest("[contenteditable='true'], [contenteditable='']");
+  // Any editable element counts (contenteditable="true", "", "plaintext-only"...).
+  const editableAncestor = (el) => {
+    for (let a = el; a && a.nodeType === 1; a = a.parentElement) {
+      if (a.isContentEditable && (!a.parentElement || !a.parentElement.isContentEditable)) return a;
     }
-    return root;
+    return null;
+  };
+  function editableRoot(el) {
+    if (!el || el.nodeType !== 1) el = el && el.parentElement;
+    if (!el) return null;
+    if (el.tagName === "TEXTAREA") return el;
+    // Rich-text editors nest editable parts; the outermost is the box.
+    return el.isContentEditable ? editableAncestor(el) : null;
   }
 
   /** A "send" button near this box: same form, or a close ancestor (not <body>). */
@@ -83,12 +95,35 @@
     return null;
   }
 
+  // Once a box has been recognised, it's remembered for as long as it's on
+  // the page (some sites only show their send button after you start typing).
+  let knownBox = null;
   function composerFor(el) {
     const box = editableRoot(el);
     if (!box) return null;
-    if (site.composerSelectors.some((sel) => box.matches(sel) || box.closest(sel))) return box;
-    if (box.closest("[role='dialog'], dialog")) return null; // settings pop-ups, never the chat box
-    return sendButtonNear(box) ? box : null;
+    if (box === knownBox) return box;
+    let ok = site.composerSelectors.some((sel) => box.matches(sel) || box.closest(sel));
+    if (!ok && box.closest("[role='dialog'], dialog")) return null; // settings pop-ups, never the chat box
+    ok = ok || !!sendButtonNear(box) || looksLikeChatBox(box);
+    if (ok) knownBox = box;
+    return ok ? box : null;
+  }
+
+  /** A box labelled like a chat prompt ("Ask ChatGPT", "How can I help you today?", "Enter a prompt"). */
+  function looksLikeChatBox(box) {
+    const label = [box.getAttribute("aria-label"), box.getAttribute("placeholder"), box.getAttribute("data-placeholder"),
+      box.querySelector && (box.querySelector("[data-placeholder]") || {}).getAttribute?.("data-placeholder")].filter(Boolean).join(" ");
+    return /\b(ask|message|prompt|help you|chat with|reply to)\b/i.test(label) && !/\bsearch\b/i.test(label);
+  }
+
+  /** For troubleshooting only: why a text box was or wasn't taken as the message box. */
+  function explainBox(el) {
+    const box = editableRoot(el);
+    if (!box) return `not a text box: ${describe(el)}`;
+    if (site.composerSelectors.some((sel) => box.matches(sel) || box.closest(sel))) return `message box (known selector): ${describe(box)}`;
+    if (box.closest("[role='dialog'], dialog")) return `ignored, inside a dialog: ${describe(box)}`;
+    const b = sendButtonNear(box);
+    return b ? `message box (send button nearby, aria-label="${b.getAttribute("aria-label")}"): ${describe(box)}` : `ignored, no send button nearby: ${describe(box)}`;
   }
 
   function isComposer(el) {
@@ -98,16 +133,20 @@
   function findComposer(nearButton) {
     const active = composerFor(document.activeElement);
     if (active) return active;
+    if (knownBox && knownBox.isConnected) return knownBox;
     for (const sel of site.composerSelectors) {
       const el = document.querySelector(sel);
       if (el) return editableRoot(el) || el;
     }
-    // No known selector matched: look for a text box sharing a form or a
-    // close ancestor with the button that was clicked.
+    // No known selector matched: a visible box labelled like a chat prompt.
+    const labelled = [...document.querySelectorAll("textarea, [contenteditable]")].map(editableRoot)
+      .find((b) => b && b.getClientRects().length && !b.closest("[role='dialog'], dialog") && looksLikeChatBox(b));
+    if (labelled) return (knownBox = labelled);
+    // Or a text box sharing a form or a close ancestor with the button that was clicked.
     if (nearButton) {
       let a = nearButton.closest("form") || nearButton.parentElement;
       for (let i = 0; i < 7 && a && a !== document.body; i++, a = a.parentElement) {
-        const box = [...a.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && composerFor(b));
+        const box = [...a.querySelectorAll("textarea, [contenteditable]")].map(editableRoot).find((b) => b && composerFor(b));
         if (box) return box;
       }
     }
@@ -129,6 +168,7 @@
     lastSendHandledAt = now;
     lastText = ""; // this text is accounted for
     closeNudgeIfIdle();
+    snoozed = false; // sent: the next message gets a fresh look
 
     const isFirstSendOfNewChat = sentInThisChat === 0 && !chatId;
     sentInThisChat += 1;
@@ -152,6 +192,7 @@
     pasteSinceLastSend = 0;
     report(update);
     reportHealth(true, `captured a send (${via})`);
+    debug("send recorded via", via, "chat", currentKey());
   }
 
   // All listeners sit on `window` in the capture phase, and this script runs
@@ -173,7 +214,7 @@
   // Some pages send by submitting a form (e.g. signed-out ChatGPT).
   window.addEventListener("submit", (e) => {
     if (!e.isTrusted || !e.target.querySelectorAll) return;
-    const box = [...e.target.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && composerFor(b));
+    const box = [...e.target.querySelectorAll("textarea, [contenteditable]")].map(editableRoot).find((b) => b && composerFor(b));
     if (box) handleSend(box, null, "form");
   }, true);
 
@@ -206,13 +247,19 @@
   let lastOtherClickAt = 0;     // you clicked another button or a link
   window.addEventListener("cut", (e) => { if (isComposer(e.target)) lastUserClearAt = Date.now(); }, true);
   // Only text you typed yourself counts (a script filling the box doesn't).
-  window.addEventListener("input", (e) => {
+  // "You typed something": seen through input, keyup and paste, because some
+  // editors handle typing themselves and never fire a normal "input" event.
+  function onTyped(e) {
     if (!e.isTrusted) return;
-    const box = composerFor(e.target);
+    const box = composerFor(e.target) || (e.type !== "input" && composerFor(document.activeElement));
     if (!box) return;
     if (e.inputType && /^delete|^historyUndo/.test(e.inputType)) lastUserClearAt = Date.now();
     lastText = composerText(box);
-  }, true);
+    typedInComposer(e, box);
+  }
+  window.addEventListener("input", onTyped, true);
+  window.addEventListener("keyup", (e) => { if (!["Shift", "Control", "Alt", "Meta", "Enter"].includes(e.key)) onTyped(e); }, true);
+  window.addEventListener("paste", (e) => setTimeout(() => onTyped(e), 0), true);
   setInterval(() => {
     if (!lastText) return;
     const box = findComposer();
@@ -266,7 +313,7 @@
         pasteSinceLastSend = 0;
         lastTitle = null;
         lastText = "";
-        nudgedThisChat = false;
+        snoozed = false;
         if (nudge) { nudge.close(); nudge = null; }
       }
     }
@@ -279,19 +326,20 @@
   }, 1000);
 
   // ---- "Try first?" (optional, off by default) ---------------------------
-  // While you type the first message of a new chat, check it against your
-  // keep-list once you pause typing. At most one note per chat, never blocks.
-  // The note goes away again if you delete the text, or edit it so it no
-  // longer looks like a keep-list skill (unless you started the 2 minutes).
-  let nudgedThisChat = false;
+  // While you type a message (in a new chat or an existing one), check it
+  // against your keep-list once you pause typing. It never blocks sending.
+  // - Deleting the text, or editing it so it no longer matches, hides it
+  //   (unless you started the 2 minutes).
+  // - ✕ or "Not now" hides it until the box is empty again (you cleared it,
+  //   or sent), so retyping a match later brings it back.
+  let snoozed = false;
   let nudgeTimer = null;
   let nudge = null;             // the note on screen, if any
   function closeNudgeIfIdle() {
     if (nudge && !nudge.busy()) { nudge.close(); nudge = null; }
   }
   // Settings are read once and kept up to date, so checking a keystroke is
-  // instant (a word lookup, like a spell checker). The note appears a moment
-  // after you pause typing.
+  // instant (a word lookup, like a spell checker).
   let liveSettings = null;
   try {
     chrome.storage.local.get("settings").then((r) => { liveSettings = r.settings || {}; }, () => {});
@@ -299,32 +347,38 @@
   } catch (e) {}
 
   function checkNudge() {
-    if (chatId || sentInThisChat > 0) return;
+    if (nudge && !nudge.open()) nudge = null;
     const text = composerText(findComposer());
+    if (!text) snoozed = false; // an empty box ends the snooze
     const s = liveSettings;
     const on = s && s.tryFirst && Date.now() >= (s.pausedUntil || 0);
     const skill = on && text.length >= 8 ? globalThis.FirsthandNudge.matchSkill(text, s.keepList) : null;
+    lastNudgeReason = !s ? "settings not loaded" : !s.tryFirst ? "off in settings" : !on ? "paused" : !text ? "box empty" : snoozed ? "you closed it; clear the box to reset" : text.length < 8 ? "too short" : skill ? `matched ${skill}` : "no keep-list match";
+    debug("try first:", lastNudgeReason);
     if (nudge) {
-      if (!skill) { closeNudgeIfIdle(); nudgedThisChat = !!nudge; }
+      if (!skill) closeNudgeIfIdle();
       return;
     }
-    if (!skill || nudgedThisChat) return;
-    nudgedThisChat = true;
+    if (!skill || snoozed) return;
     const keyAtShow = currentKey();
     nudge = globalThis.FirsthandNudge.show(skill, (choice) => {
-      if (choice === "dismissed") nudge = null; // closed for good in this chat
+      if (choice === "dismissed") { nudge = null; snoozed = true; }
       try { chrome.runtime.sendMessage({ type: "chat-update", key: keyAtShow, site: siteId, setOnce: { nudge: choice } }); } catch (err) {}
     });
   }
 
-  window.addEventListener("input", (e) => {
-    if (!e.isTrusted || chatId || sentInThisChat > 0 || !isComposer(e.target)) return;
-    if (!nudge && nudgedThisChat) return; // you already answered it for this chat
+  let explained = null;
+  let lastNudgeReason = "nothing typed yet";
+  function typedInComposer(e, box) {
+    if (DEBUG) {
+      const why = explainBox(box);
+      if (why !== explained) { explained = why; debug("typing in", why); }
+    }
     clearTimeout(nudgeTimer);
     // Emptied or no longer matching: hide right away. Showing waits for a short pause.
-    if (nudge) checkNudge();
+    if (nudge || !composerText(box)) checkNudge();
     else nudgeTimer = setTimeout(checkNudge, 350);
-  }, true);
+  }
 
   // ---- Active time ------------------------------------------------------
   // A second counts when this tab is visible, the window is focused, and you
@@ -348,12 +402,22 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushActive(); });
   window.addEventListener("pagehide", flushActive);
 
+  // The popup asks "are you running in this tab?" so it can say so in one line.
+  try {
+    chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+      if (!msg || msg.type !== "ping" || sender.id !== chrome.runtime.id || sender.tab) return;
+      const box = findComposer();
+      reply({ site: siteId, box: !!box, how: box ? explainBox(box).split(":")[0] : "no message box", tryFirst: lastNudgeReason });
+    });
+  } catch (e) {}
+
   // Capture health: a few seconds after the page loads, make sure the message
   // box can be found. If not, the popup shows a red warning for this site.
   const checkHealth = () => setTimeout(() => {
+    debug("health check:", findComposer() ? "message box found " + describe(findComposer()) : "no message box found");
     if (findComposer()) reportHealth(true, "message box found");
     else {
-      const box = [...document.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && b.offsetParent && composerFor(b));
+      const box = [...document.querySelectorAll("textarea, [contenteditable]")].map(editableRoot).find((b) => b && b.offsetParent && composerFor(b));
       if (box) reportHealth(true, "message box found");
       else if (!location.pathname.match(/login|signin|auth/i)) reportHealth(false, "can't find the message box");
     }

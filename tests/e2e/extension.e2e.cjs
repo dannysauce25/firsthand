@@ -96,6 +96,21 @@ const SILENT_PAGE = `<!doctype html><title>ChatGPT</title>
     if(!location.pathname.startsWith("/c/")) setTimeout(()=>history.pushState({}, "", "/c/silent-1"), 200); });
 </script>`;
 
+// An editor that handles typing itself, so no normal "input" event fires
+// (like Lexical-style editors), and whose send button only appears once
+// there's text.
+const SELF_TYPING_PAGE = `<!doctype html><title>Claude</title>
+<div class="composer"><div contenteditable="true" aria-label="Write your prompt to Claude" class="editor" style="min-height:40px;border:1px solid"></div><span id="slot"></span></div>
+<script>
+  const box = document.querySelector(".editor"), slot = document.getElementById("slot");
+  box.addEventListener("beforeinput", e => { e.preventDefault();
+    if (e.inputType === "insertText") box.textContent += e.data;
+    if (e.inputType === "deleteContentBackward") box.textContent = box.textContent.slice(0, -1);
+    slot.innerHTML = box.textContent ? '<button aria-label="Send message" id="send">↑</button>' : ""; });
+  box.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); if(!box.textContent.trim()) return; box.textContent=""; slot.innerHTML="";
+    setTimeout(()=>history.pushState({}, "", "/chat/self-typing-1"), 200); }});
+</script>`;
+
 let context, worker, extId, userDir, tourOpenedOnInstall;
 const errors = [];
 
@@ -125,8 +140,9 @@ test.before(async () => {
     r.fulfill({ contentType: "text/html", body: u.includes("layout=stopper") ? STOPPER_PAGE : u.includes("layout=silent") ? SILENT_PAGE : CHATGPT_PAGE });
   });
   await context.route(/^https:\/\/chat\.openai\.com\//, (r) => r.fulfill({ contentType: "text/html", body: CHATGPT_SIGNED_OUT_PAGE }));
-  await context.route(/^https:\/\/gemini\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", body: GEMINI_PAGE }));
-  await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: r.request().url().includes("layout=unknown") ? UNKNOWN_LAYOUT_PAGE : CLAUDE_PAGE }));
+  // Like the real Gemini (and Claude.ai), this page enforces Trusted Types.
+  await context.route(/^https:\/\/gemini\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", headers: { "content-security-policy": "require-trusted-types-for 'script'" }, body: GEMINI_PAGE }));
+  await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: r.request().url().includes("layout=unknown") ? UNKNOWN_LAYOUT_PAGE : r.request().url().includes("layout=selftyping") ? SELF_TYPING_PAGE : CLAUDE_PAGE }));
   worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
   extId = new URL(worker.url()).host;
   // The first-time tour opens by itself on install.
@@ -487,6 +503,111 @@ test("Try first?: hides when you delete the text, comes back if you retype; stay
   });
   const nudgeChoice = Object.values(accepted).map((c) => c.nudge).find(Boolean);
   if (nudgeChoice === "accepted") assert.ok(kept, "the note stays while the timer runs");
+});
+
+test("Try first? works on pages that enforce Trusted Types (Gemini, Claude.ai)", async () => {
+  await new Promise((r) => setTimeout(r, 500));
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, pausedUntil: 0, tryFirst: true } });
+  });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("console", (m) => { if (/TrustedHTML/.test(m.text())) pageErrors.push(m.text()); });
+  await page.goto("https://gemini.google.com/app");
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => { try { document.body.innerHTML += ""; return "allowed"; } catch { return "blocked"; } }), "blocked", "the stand-in really enforces Trusted Types");
+  await page.waitForTimeout(100);
+  pageErrors.length = 0;
+  await page.click(".ql-editor");
+  await page.keyboard.type("my essay intro");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
+  assert.deepEqual(pageErrors, []);
+  await page.close();
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
+  });
+});
+
+test("the popup can ask a chat tab whether Firsthand is watching it", async () => {
+  const page = await context.newPage();
+  await page.goto("https://claude.ai/new");
+  await page.waitForTimeout(500);
+  const answer = await worker.evaluate(async () => {
+    for (const t of await chrome.tabs.query({})) {
+      const a = await chrome.tabs.sendMessage(t.id, { type: "ping" }).catch(() => null);
+      if (a && a.site === "claude") return a;
+    }
+    return "no tab answered";
+  });
+  assert.equal(answer.site, "claude");
+  assert.equal(answer.box, true);
+  assert.match(answer.how, /message box/);
+  await page.close();
+});
+
+test("an editor that fires no input events: box found while empty, Try first? still shows, send recorded", async () => {
+  await new Promise((r) => setTimeout(r, 500));
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, health: {}, settings: { ...settings, pausedUntil: 0, tryFirst: true } });
+  });
+  const page = await context.newPage();
+  await page.goto("https://claude.ai/new?layout=selftyping");
+  const ping = async () => worker.evaluate(async () => {
+    for (const t of await chrome.tabs.query({})) {
+      const a = await chrome.tabs.sendMessage(t.id, { type: "ping" }).catch(() => null);
+      if (a && a.site === "claude") return a;
+    }
+    return null;
+  });
+  await page.waitForTimeout(400);
+  assert.equal((await ping()).box, true, "found while empty, with no send button yet");
+  await page.click(".editor");
+  await page.keyboard.type("my essay intro");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
+  await page.keyboard.press("Enter");
+  const chat = await waitFor(async () => (await storage()).chats["claude:self-typing-1"] || null);
+  assert.ok(chat && chat.firstMsg === "my essay intro" && chat.firstSendAt, "send recorded");
+  await page.close();
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
+  });
+});
+
+test("Try first?: after ✕ it comes back once you clear the box and type a match again; works in existing chats", async () => {
+  await new Promise((r) => setTimeout(r, 500));
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, pausedUntil: 0, tryFirst: true } });
+  });
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/c/existing-chat-1"); // an existing chat
+  await page.waitForTimeout(400);
+  await page.click("#prompt-textarea");
+  await page.keyboard.type("fix my essay intro");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
+  // ✕ is inside a closed shadow root: press Escape-free route, click by position.
+  const vp = page.viewportSize();
+  await page.mouse.click(vp.width - 24 - 18, vp.height - 132 - 150);
+  await page.waitForTimeout(200);
+  const closedByX = !(await page.$("[data-firsthand=try-first]"));
+  await page.click("#prompt-textarea");
+  await page.keyboard.type(" again");
+  await page.waitForTimeout(600);
+  if (closedByX) assert.equal(await page.$("[data-firsthand=try-first]"), null, "stays away while the same text is there");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("my essay intro");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
+  await page.close();
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
+  });
+  assert.ok(closedByX, "the ✕ click closed the note");
 });
 
 test("popup, report and settings render without errors", async () => {
