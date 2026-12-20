@@ -65,17 +65,49 @@ export function esc(s) {
  * Markup for the frog in its pot, drawn in a 300 × 260 box. `temp` (0–100 or
  * null) sets the water colour, the flames, steam, bubbles and the frog's face.
  */
+/**
+ * Which face the frog makes. Five stages as the water heats up:
+ * cool (content) → warm (fine) → hot (worried) → boiling (panicking) → cooked.
+ * Cooked is a cartoon joke, never gory: pink frog, X eyes, parsley, a bay leaf.
+ */
+export function frogStage(temp) {
+  const t = temp == null ? 15 : temp;
+  return t < 25 ? "cool" : t < 50 ? "warm" : t < 75 ? "hot" : t < 90 ? "boiling" : "cooked";
+}
+
 export function frogPotMarkup(temp) {
   const t = temp == null ? 15 : temp;
+  const stage = frogStage(temp);
   const water = waterColor(temp);
   const flames = Math.round(t / 20); // 0–5
   const flameXs = [150, 118, 182, 88, 212].slice(0, flames).sort((a, b) => a - b);
-  const worried = t >= 50;
-  const mouth = t < 25 ? "M131 90 Q150 100 169 90" : t < 50 ? "M132 92 Q150 96 168 92" : t < 75 ? "M133 93 Q141 89 150 93 Q159 97 167 93" : "M134 95 Q150 86 166 95";
-  const steam = t >= 45 ? [92, 128, 164].slice(0, t >= 70 ? 3 : 2).map((x, i) => `<path d="M${x + i * 6} 58 q-9 -10 0 -20 q9 -10 0 -20" />`).join("") : "";
+  const skin = { cool: "#9dbb84", warm: "#a3bb80", hot: "#b3b874", boiling: "#c2b06a", cooked: "#e8907e" }[stage];
+  const worried = stage === "hot" || stage === "boiling";
+  const mouth = {
+    cool: `<path d="M131 90 Q150 100 169 90" fill="none"/>`,
+    warm: `<path d="M132 92 Q150 96 168 92" fill="none"/>`,
+    hot: `<path d="M133 93 Q141 89 150 93 Q159 97 167 93" fill="none"/>`,
+    boiling: `<ellipse cx="150" cy="93" rx="7" ry="6" fill="${INK}"/>`,
+    cooked: `<path d="M134 91 q8 4 16 0 q8 -4 16 0" fill="none"/><path d="M152 92 q2 9 8 9 q5 -1 3 -8" fill="#e0607a" stroke-width="1.4"/>`,
+  }[stage];
+  const eyes = stage === "cooked"
+    ? [132, 168].map((x) => `<path d="M${x - 4} 59 l8 8 M${x + 4} 59 l-8 8" stroke-width="1.8"/>`).join("")
+    : stage === "boiling"
+      ? `<circle cx="132" cy="63" r="1.8" fill="${INK}" stroke="none"/><circle cx="168" cy="63" r="1.8" fill="${INK}" stroke="none"/>`
+      : `<circle cx="${worried ? 134 : 130}" cy="64" r="3" fill="${INK}" stroke="none"/><circle cx="${worried ? 170 : 166}" cy="64" r="3" fill="${INK}" stroke="none"/>`;
+  const steamCount = stage === "cool" || stage === "warm" ? (t >= 45 ? 2 : 0) : stage === "hot" ? 2 : 3;
+  const steam = [92, 128, 164, 200].slice(0, steamCount + (stage === "cooked" ? 1 : 0)).map((x, i) => `<path d="M${x + i * 6} 58 q-9 -10 0 -20 q9 -10 0 -20" />`).join("");
   const bubbles = t >= 60 ? `<circle cx="96" cy="99" r="3.5"/><circle cx="206" cy="97" r="2.6"/><circle cx="214" cy="103" r="2"/><circle cx="90" cy="105" r="2"/>` : "";
-  const sweat = t >= 70 ? `<path d="M118 70 q-4 7 0 10 q4 -3 0 -10z" fill="#9cc5c0"/><path d="M184 72 q-3 6 0 8 q3 -2 0 -8z" fill="#9cc5c0"/>` : "";
+  const sweat = stage === "hot" || stage === "boiling" ? `<path d="M118 70 q-4 7 0 10 q4 -3 0 -10z" fill="#9cc5c0"/><path d="M184 72 q-3 6 0 8 q3 -2 0 -8z" fill="#9cc5c0"/>${stage === "boiling" ? `<path d="M110 84 q-3 6 0 8 q3 -2 0 -8z" fill="#9cc5c0"/><path d="M192 86 q-3 5 0 7 q3 -2 0 -7z" fill="#9cc5c0"/>` : ""}` : "";
   const brows = worried ? `<path d="M121 52 q8 -6 17 -2"/><path d="M162 50 q9 -4 17 2"/>` : "";
+  // Cooked: a sprig of parsley on its head and a bay leaf floating by.
+  const garnish = stage === "cooked" ? `
+  <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M150 67 q2 -12 -2 -22" fill="none"/>
+    <path d="M148 47 q-12 -6 -14 -15 q10 0 14 8z" fill="#6f9a52"/><path d="M149 46 q8 -12 17 -11 q-2 10 -15 13z" fill="#7fae5e"/><path d="M149 55 q-11 0 -16 6 q9 4 16 -2z" fill="#6f9a52"/>
+  </g>` : "";
+  const bayLeaf = stage === "cooked" ? `<g filter="url(#fh-ink)" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"><path d="M196 108 q14 -10 30 -4 q-12 10 -30 4z" fill="#8a9a4e"/><path d="M198 108 q12 -3 26 -4" fill="none" stroke-width="1"/></g>` : "";
+  const cheeks = stage === "cooked" ? `<ellipse cx="122" cy="88" rx="6" ry="3.5" fill="#d9546a" opacity=".45"/><ellipse cx="178" cy="88" rx="6" ry="3.5" fill="#d9546a" opacity=".45"/>` : "";
 
   return `
 <g class="frog-pot">
@@ -87,23 +119,28 @@ export function frogPotMarkup(temp) {
   </g>
   <!-- back of the pot's rim, behind the frog -->
   <path d="M46 103 A104 17 0 0 1 254 103" filter="url(#fh-ink)" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  <!-- frog head, sitting in the water -->
+  <!-- frog head, sitting in the water (higher when panicking, so you see its face) -->
+  <g transform="translate(0 ${stage === "boiling" ? -18 : -12})">
   <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M108 104 Q110 70 150 66 Q190 70 192 104 Z" fill="#9dbb84"/>
-    <circle cx="132" cy="64" r="12" fill="#9dbb84"/><circle cx="168" cy="64" r="12" fill="#9dbb84"/>
-    <circle cx="132" cy="63" r="6.5" fill="#fffaf0" stroke-width="1.4"/><circle cx="168" cy="63" r="6.5" fill="#fffaf0" stroke-width="1.4"/>
-    <circle cx="${worried ? 134 : 130}" cy="64" r="3" fill="${INK}" stroke="none"/><circle cx="${worried ? 170 : 166}" cy="64" r="3" fill="${INK}" stroke="none"/>
-    <path d="${mouth}" fill="none"/>
+    <path d="M108 104 Q110 70 150 66 Q190 70 192 104 Z" fill="${skin}"/>
+    <circle cx="132" cy="64" r="12" fill="${skin}"/><circle cx="168" cy="64" r="12" fill="${skin}"/>
+    <circle cx="132" cy="63" r="${stage === "boiling" ? 7.5 : 6.5}" fill="#fffaf0" stroke-width="1.4"/><circle cx="168" cy="63" r="${stage === "boiling" ? 7.5 : 6.5}" fill="#fffaf0" stroke-width="1.4"/>
+    ${eyes}
+    ${cheeks}
+    ${mouth}
     <g fill="none">${brows}</g>
     <circle cx="124" cy="82" r="1.3" fill="${INK}" stroke="none"/><circle cx="176" cy="82" r="1.3" fill="${INK}" stroke="none"/>
   </g>
   ${sweat}
+  ${garnish}
+  </g>
   <!-- water surface -->
   <ellipse cx="150" cy="104" rx="100" ry="15" fill="${water}" opacity=".9" filter="url(#fh-wash)"/>
   <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="1.4" fill="none" stroke-linecap="round">
     <path d="M112 104 q10 5 22 0"/><path d="M160 105 q12 5 26 -1"/><path d="M76 108 q8 3 16 0" opacity=".7"/><path d="M200 109 q10 3 18 -1" opacity=".7"/>
     ${bubbles}
   </g>
+  ${bayLeaf}
   <!-- the pot -->
   <path d="M46 104 Q50 176 66 214 Q150 232 234 214 Q250 176 254 104 Q150 126 46 104Z" fill="#8d7d6f" opacity=".62" filter="url(#fh-wash)"/>
   <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
