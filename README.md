@@ -57,7 +57,7 @@ No build step. Plain JavaScript; edit a file, then press the reload arrow on `ch
 | `src/temperature.js` | Temperature, daily and weekly summaries, notice text (pure, tested) |
 | `shared/` | Styles, the check-in component, small helpers |
 | `popup/`, `report/`, `options/` | The three pages |
-| `tests/` | `npm test` (needs Node 20+; no installs) |
+| `tests/` | `npm test`: unit tests (Node 20+, no installs). `npm run test:e2e`: loads the real extension in Chromium against stand-in ChatGPT and Claude pages (needs Playwright) |
 
 ## Known limits of v0.1
 
