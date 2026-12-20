@@ -11,6 +11,13 @@
  * (see temperature.js): "kept" = you did the thinking, "handover" = handed
  * over without a first try, "none" = an endorsed chore, not counted at all.
  */
+// `label` is the research name (fine print); `plain` is what people see.
+export const PLAIN = {
+  kept: { label: "Kept", color: "#9dbb84" },
+  handover: { label: "Handed over", color: "#e8603c" },
+  none: { label: "Chore", color: "#9cc5d6" },
+};
+
 export const TAGS = {
   augment:  { label: "Augment",  outcome: "kept",     color: "#9dbb84", meaning: "You used AI to think better, not to skip the thinking." },
   delegate: { label: "Delegate", outcome: "none",     color: "#9cc5d6", meaning: "A chore you don't need to get good at." },

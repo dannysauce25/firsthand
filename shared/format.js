@@ -1,5 +1,5 @@
 // format.js — small display helpers shared by the pages.
-export const SITES_FOR_UI = [["chatgpt", "ChatGPT"], ["claude", "Claude"]];
+export const SITES_FOR_UI = [["chatgpt", "ChatGPT"], ["claude", "Claude"], ["gemini", "Gemini"]];
 
 /** "5 min ago", "3 h ago", "2 days ago" */
 export function ago(ts) {
@@ -15,5 +15,5 @@ export function timeOfDay(ts) {
 }
 
 export function siteLabel(site) {
-  return site === "claude" ? "Claude" : "ChatGPT";
+  return Object.fromEntries(SITES_FOR_UI)[site] || site;
 }

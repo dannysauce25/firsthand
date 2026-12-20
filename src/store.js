@@ -17,7 +17,19 @@ export const DEFAULT_SETTINGS = {
   storeFirstMsg: true,
   deferEnabled: false,
   onboarded: false,
+  pausedUntil: 0,   // while Date.now() < this, nothing is recorded
 };
+
+/** Midnight tonight, local time: "pause for today" lasts until then. */
+export function endOfToday(now = Date.now()) {
+  const d = new Date(now);
+  d.setHours(24, 0, 0, 0);
+  return d.getTime();
+}
+
+export function isPaused(settings, now = Date.now()) {
+  return now < (settings.pausedUntil || 0);
+}
 
 /**
  * Merge one update from content.js into a chat. Pure function (tested).
@@ -93,6 +105,7 @@ export function updateChat(key, fn) {
 export const SITE_HOSTS = {
   chatgpt: ["chatgpt.com", "chat.openai.com"],
   claude: ["claude.ai"],
+  gemini: ["gemini.google.com"],
 };
 
 export const TEXT_RETENTION_DAYS = 60; // after this, message text and titles are deleted; counts stay

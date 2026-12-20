@@ -6,7 +6,8 @@
 // Answers go to background.js, which saves them. Your answer always beats
 // the automatic guess.
 
-import { TAGS, tagFromSelfLabel } from "../src/classify.js";
+import { TAGS, PLAIN, tagFromSelfLabel } from "../src/classify.js";
+import { siteLabel } from "./format.js";
 
 /** Make an element: el("button", {class: "x"}, "text") */
 export function el(tag, attrs = {}, ...children) {
@@ -20,7 +21,8 @@ export function el(tag, attrs = {}, ...children) {
 }
 
 export function tagPill(tag) {
-  return el("span", { class: "tag", style: `background:${TAGS[tag].color}` }, TAGS[tag].label);
+  const plain = PLAIN[TAGS[tag].outcome];
+  return el("span", { class: "tag", style: `background:${plain.color}`, title: `${TAGS[tag].label}: ${TAGS[tag].meaning}` }, plain.label);
 }
 
 function choiceRow(options, onPick) {
@@ -66,7 +68,7 @@ function renderOne(chat, settings, onChange, demo) {
   const box = el("div", { class: "checkin-chat" });
   const answer = { skill: undefined, triedFirst: undefined, glad: undefined };
   const guess = el("p", { class: "note" }, "Firsthand guessed ", tagPill(chat.result.tag), ` · ${chat.result.why}`);
-  const site = chat.site === "claude" ? "Claude" : "ChatGPT";
+  const site = siteLabel(chat.site);
   box.append(el("div", { class: "t" }, chat.title || (chat.firstMsg || "Untitled chat").slice(0, 80)), el("div", { class: "note" }, site), guess);
 
   const skills = settings.keepList.map((s) => [s.name, s.name]);

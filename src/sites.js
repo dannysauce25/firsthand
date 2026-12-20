@@ -35,6 +35,19 @@
       },
       composerSelectors: ["div.ProseMirror[contenteditable='true']", "fieldset div[contenteditable='true']"],
     },
+    gemini: {
+      label: "Gemini",
+      hosts: ["gemini.google.com"],
+      // Chat pages look like /app/<id>. A new chat is just /app.
+      chatIdPattern: /\/app\/([a-zA-Z0-9-]+)/,
+      // Gemini's tab title is usually just "Gemini"; then the report shows
+      // the start of your first message instead.
+      cleanTitle(raw) {
+        const t = (raw || "").replace(/^\u200e/, "").replace(/\s*[-–|]\s*Gemini\s*$/, "").trim();
+        return t === "" || t === "Gemini" || t === "Google Gemini" ? null : t;
+      },
+      composerSelectors: ["rich-textarea div.ql-editor[contenteditable='true']", "div.ql-editor[contenteditable='true']"],
+    },
   };
 
   /** Which site is this URL on? Returns e.g. "chatgpt", or null. */

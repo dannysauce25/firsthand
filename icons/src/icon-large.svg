@@ -1,22 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-<defs><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+<defs><filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
 <rect x="4" y="4" width="120" height="120" rx="20" fill="#fff"/>
 <g filter="url(#w)" fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round">
 <rect x="4.5" y="4.5" width="119" height="119" rx="20" stroke-width="2.2"/>
-<!-- frog head -->
-<path d="M40 74 Q41 50 62 48 Q83 50 84 74" fill="#fff" stroke-width="3"/>
-<circle cx="52" cy="47" r="8.5" fill="#fff" stroke-width="3"/><circle cx="72" cy="47" r="8.5" fill="#fff" stroke-width="3"/>
-<circle cx="53" cy="47.5" r="3" fill="#111" stroke="none"/><circle cx="73" cy="47.5" r="3" fill="#111" stroke="none"/>
+<!-- back of the rim, behind the frog -->
+<path d="M22 74 A42 9 0 0 1 106 74" stroke-width="3.2"/>
+<!-- frog, sitting in the pot -->
+<path d="M40 80 Q40 52 62 50 Q84 52 84 80" fill="#fff" stroke-width="3"/>
+<circle cx="52" cy="48" r="8.5" fill="#fff" stroke-width="3"/><circle cx="72" cy="48" r="8.5" fill="#fff" stroke-width="3"/>
+<circle cx="53" cy="48.5" r="3.2" fill="#111" stroke="none"/><circle cx="73" cy="48.5" r="3.2" fill="#111" stroke="none"/>
 <path d="M53 64 Q62 71 71 64" stroke-width="2.6"/>
-<!-- waving arm -->
-<path d="M84 72 Q92 60 96 46" stroke-width="3"/>
-<path d="M96 46 l-3 -9 M96 46 l1 -10 M96 46 l5 -8 M96 46 l7 -3" stroke-width="2.6"/>
-<path d="M105 30 q4 4 3 10 M109 26 q6 6 5 15" stroke-width="2"/>
-<!-- pot -->
-<path d="M24 74 Q26 100 34 112 Q64 120 94 112 Q102 100 104 74" fill="#fff" stroke-width="3.2"/>
-<ellipse cx="64" cy="74" rx="40" ry="8" fill="#fff" stroke-width="3.2"/>
-<path d="M45 75 q6 3 12 0 M68 76 q7 3 13 0" stroke-width="2"/>
-<path d="M24 82 q-10 0 -11 6 q1 6 12 5 M104 82 q10 0 11 6 q-1 6 -12 5" stroke-width="2.6"/>
-<path d="M36 90 q1 10 4 16 M44 94 q1 6 2 10" stroke-width="1.6"/>
+<!-- waving arm, from inside the pot -->
+<path d="M82 76 Q90 62 95 47" stroke-width="3"/>
+<path d="M95 47 l-4 -8 M95 47 l0 -10 M95 47 l5 -8 M95 47 l7 -3" stroke-width="2.6"/>
+<path d="M104 31 q4 4 3 10 M108 26 q6 6 5 15" stroke-width="2"/>
+<!-- water line across the frog -->
+<path d="M36 77 q6 3 12 0 q6 -3 12 0 q6 3 12 0 q6 -3 12 0 q5 3 10 0" stroke-width="2"/>
+<!-- front of the pot, in front of the frog -->
+<path d="M22 74 Q24 100 33 112 Q64 120 95 112 Q104 100 106 74 A42 9 0 0 1 22 74Z" fill="#fff" stroke-width="3.2"/>
+<path d="M22 82 q-10 0 -11 6 q1 6 12 5 M106 82 q10 0 11 6 q-1 6 -12 5" stroke-width="2.6"/>
+<path d="M36 92 q1 10 4 16 M44 96 q1 6 2 10" stroke-width="1.6"/>
 </g>
 </svg>

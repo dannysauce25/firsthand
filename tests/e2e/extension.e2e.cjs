@@ -41,6 +41,17 @@ const CLAUDE_PAGE = `<!doctype html><title>Claude</title>
   document.getElementById("send").addEventListener("click", send);
 </script>`;
 
+const GEMINI_PAGE = `<!doctype html><title>Gemini</title>
+<rich-textarea><div class="ql-editor" contenteditable="true" style="min-height:40px;border:1px solid"></div></rich-textarea>
+<button aria-label="Send message" id="send">➤</button>
+<script>
+  const box = document.querySelector(".ql-editor");
+  function send(){ if(!box.innerText.trim()) return; box.innerText="";
+    if(location.pathname === "/app") setTimeout(()=>history.pushState({}, "", "/app/9a8b7c6d5e4f"), 200); }
+  box.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }});
+  document.getElementById("send").addEventListener("click", send);
+</script>`;
+
 let context, worker, extId, userDir, tourOpenedOnInstall;
 const errors = [];
 
@@ -66,6 +77,7 @@ test.before(async () => {
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--headless=new"],
   });
   await context.route(/^https:\/\/(chatgpt\.com|chat\.openai\.com)\//, (r) => r.fulfill({ contentType: "text/html", body: CHATGPT_PAGE }));
+  await context.route(/^https:\/\/gemini\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", body: GEMINI_PAGE }));
   await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: CLAUDE_PAGE }));
   worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
   extId = new URL(worker.url()).host;
@@ -162,6 +174,20 @@ test("Claude: button send in a rich-text box, title cleaned", async () => {
   await page.close();
 });
 
+test("Gemini: a send is captured (Gemini titles are often blank)", async () => {
+  const page = await context.newPage();
+  await page.goto("https://gemini.google.com/app");
+  await page.waitForTimeout(500);
+  await page.click(".ql-editor");
+  await page.keyboard.type("explain the proof of this lemma");
+  await page.keyboard.press("Enter");
+  const chat = await waitFor(async () => (await storage()).chats["gemini:9a8b7c6d5e4f"] || null);
+  assert.ok(chat, "gemini chat saved under its real id");
+  assert.equal(chat.firstMsg, "explain the proof of this lemma");
+  assert.equal(chat.title, undefined);
+  await page.close();
+});
+
 test("copying text out of the page counts characters only", async () => {
   const page = await context.newPage();
   await page.goto("https://chatgpt.com/c/abc-123");
@@ -195,6 +221,30 @@ test("with 'store first message' off, text is dropped but lengths kept", async (
     const { settings } = await chrome.storage.local.get("settings");
     await chrome.storage.local.set({ settings: { ...settings, storeFirstMsg: true } });
   });
+  await page.close();
+});
+
+test("pause for today: nothing is recorded until resumed", async () => {
+  await new Promise((r) => setTimeout(r, 800)); // let earlier tabs finish saving
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, pausedUntil: Date.now() + 3600e3 } });
+  });
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(500);
+  await page.fill("#prompt-textarea", "while paused");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(2500);
+  assert.equal((await storage()).chats["chatgpt:abc-123"], undefined);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extId}/popup/popup.html`);
+  assert.equal(await popup.isVisible("#paused"), true);
+  await popup.click("#pause"); // resume
+  await popup.waitForTimeout(300);
+  assert.equal(await popup.isVisible("#paused"), false);
+  assert.equal((await storage()).settings.pausedUntil, 0);
+  await popup.close();
   await page.close();
 });
 

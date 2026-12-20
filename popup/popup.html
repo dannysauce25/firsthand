@@ -15,11 +15,14 @@ header h1{font-size:30px;margin:0}
 .amount{font-size:14px;color:var(--mute);margin-top:4px}
 .problem{font-size:14px;color:#a3402a;margin:0 0 10px}
 nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
+.pause{text-align:center;margin:10px 0 0}
+.paused-banner{font:700 18px var(--hand);background:var(--teal);padding:4px 12px;border-radius:var(--wobble);margin:0 0 10px;text-align:center}
 </style>
 </head>
 <body>
 <header><h1>firsthand</h1><span class="note" id="today-label"></span></header>
 <p class="problem" id="problem" hidden></p>
+<p class="paused-banner" id="paused" hidden>Paused until tomorrow. Nothing is being recorded.</p>
 <div class="card">
   <div class="today">
     <div id="pot"></div>
@@ -39,6 +42,7 @@ nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
   <button class="primary" id="setup">Set up</button>
 </div>
 <nav><button id="open-report">This week</button><button id="open-settings">Settings</button></nav>
+<p class="pause"><button class="link" id="pause">Pause for today</button> <span class="note" id="pause-note"></span></p>
 <script type="module" src="popup.js"></script>
 </body>
 </html>

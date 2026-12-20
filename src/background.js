@@ -6,7 +6,7 @@
 //   3. Show how many check-in questions are waiting on the toolbar icon.
 //   4. Open the setup page the first time the extension is installed.
 
-import { applyUpdate, mergeChats, getSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
+import { applyUpdate, mergeChats, isPaused, getSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
 import { dayKey, previousDay, morningNotice, pickCheckinChats } from "./temperature.js";
 
 // ---- 1. Saving --------------------------------------------------------------
@@ -34,6 +34,7 @@ async function handleMessage(msg) {
       const clean = sanitizeUpdate(msg);
       if (!clean) return { error: "bad update" };
       const settings = await getSettings();
+      if (isPaused(settings)) return { ok: true, paused: true }; // paused: record nothing
       await updateChats((chats) => {
         const existing = chats[msg.key] || { key: msg.key, site: msg.site };
         return { ...chats, [msg.key]: applyUpdate(existing, clean, settings) };
@@ -120,7 +121,7 @@ async function showMorningNotice(force = false) {
       type: "basic",
       iconUrl: chrome.runtime.getURL("icons/icon128.png"),
       title: notice.title,
-      message: notice.message + (waiting ? ` Tap for ${waiting} quick question${waiting > 1 ? "s" : ""}.` : ""),
+      message: notice.message + (waiting ? ` Tap for ${waiting} quick question${waiting > 1 ? "s" : ""}.` : "") + (isSunday ? " Your weekly card is ready." : ""),
       priority: 1,
     });
   } else if (force) {
@@ -129,14 +130,6 @@ async function showMorningNotice(force = false) {
       iconUrl: chrome.runtime.getURL("icons/icon128.png"),
       title: "No chats yesterday",
       message: "Nothing to report. The water is cool.",
-    });
-  }
-  if (isSunday) {
-    chrome.notifications.create("weekly", {
-      type: "basic",
-      iconUrl: chrome.runtime.getURL("icons/icon128.png"),
-      title: "Your weekly Firsthand report is ready",
-      message: "Seven days of water temperature, and which skills you kept firsthand.",
     });
   }
 }
@@ -152,7 +145,7 @@ async function pruneText() {
 }
 
 chrome.notifications.onClicked.addListener((id) => {
-  const page = id === "weekly" ? "report/report.html" : "report/report.html#checkin";
+  const page = "report/report.html#checkin";
   chrome.tabs.create({ url: chrome.runtime.getURL(page) });
   chrome.notifications.clear(id);
 });

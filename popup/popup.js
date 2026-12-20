@@ -1,5 +1,5 @@
 // popup.js — what you see when you click the Firsthand icon.
-import { getChats, getSettings, getHealth } from "../src/store.js";
+import { getChats, getSettings, getHealth, saveSettings, isPaused, endOfToday } from "../src/store.js";
 import { dayKey, previousDay, summarizeDay, pickCheckinChats, formatTemp } from "../src/temperature.js";
 import { usage, formatMinutes } from "../src/quantity.js";
 import { renderCheckin } from "../shared/checkin.js";
@@ -26,6 +26,12 @@ async function render() {
   const u = usage(s.chats);
   document.getElementById("today-detail").textContent = s.count === 0 ? "No chats yet today." :
     `Today: ${formatMinutes(u.minutes)} with AI, ${u.turns} back-and-forth${u.turns === 1 ? "" : "s"} in ${s.count} chat${s.count > 1 ? "s" : ""}.`;
+
+  // Pause for today.
+  const paused = isPaused(settings);
+  document.getElementById("paused").hidden = !paused;
+  document.getElementById("pause").textContent = paused ? "Resume now" : "Pause for today";
+  document.getElementById("pause-note").textContent = paused ? "" : "Stops recording until midnight.";
 
   // Setup or check-in.
   document.getElementById("setup-card").hidden = settings.keepList.length > 0;
@@ -55,5 +61,11 @@ function refreshNumbersSoon() {
 
 document.getElementById("open-report").addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html") }));
 document.getElementById("open-settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
+document.getElementById("pause").addEventListener("click", async () => {
+  const settings = await getSettings();
+  settings.pausedUntil = isPaused(settings) ? 0 : endOfToday();
+  await saveSettings(settings);
+  render();
+});
 document.getElementById("setup").addEventListener("click", () => chrome.runtime.openOptionsPage());
 render();

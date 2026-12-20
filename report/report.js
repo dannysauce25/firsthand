@@ -1,7 +1,7 @@
 // report.js — the weekly page: a Wrapped-style summary card you can save as
 // an image, yesterday's check-in, then the details. Works from day one.
 import { getChats, getSettings } from "../src/store.js";
-import { TAGS, OUTCOME_LABELS } from "../src/classify.js";
+import { TAGS, PLAIN } from "../src/classify.js";
 import { dayKey, previousDay, summarizeWeek, pickCheckinChats, classifyAll, formatTemp, tempChange } from "../src/temperature.js";
 import { usage, formatMinutes, conversationEquivalent, waterMood, skillTally } from "../src/quantity.js";
 import { renderCheckin, el, tagPill } from "../shared/checkin.js";
@@ -98,7 +98,7 @@ function renderBody(week, settings) {
     for (const d of week.days) {
       const touched = d.chats.filter((c) => c.result.skill === skill.name);
       const offloaded = touched.some((c) => c.result.tag === "offload");
-      const color = offloaded ? TAGS.offload.color : touched.length ? TAGS.augment.color : "";
+      const color = offloaded ? PLAIN.handover.color : touched.length ? PLAIN.kept.color : "";
       dots.append(el("i", { style: color ? `background:${color}` : "", title: `${d.day}: ${offloaded ? "handed over" : touched.length ? "used AI, did own thinking" : "no AI"}` }));
     }
     return el("div", { class: "skill" }, el("span", {}, skill.name), dots);
@@ -118,7 +118,7 @@ function renderBody(week, settings) {
   )) : [el("p", { class: "note" }, "No chats this week yet.")]));
 
   // ---- Rubric
-  $("rubric").tBodies[0].replaceChildren(...Object.entries(TAGS).filter(([t]) => t !== "defer" || settings.deferEnabled).map(([t, info]) => el("tr", {}, el("td", {}, tagPill(t)), el("td", {}, OUTCOME_LABELS[info.outcome]), el("td", {}, info.meaning))));
+  $("rubric").tBodies[0].replaceChildren(...Object.entries(TAGS).filter(([t]) => t !== "defer" || settings.deferEnabled).map(([t, info]) => el("tr", {}, el("td", {}, tagPill(t)), el("td", {}, info.label), el("td", {}, info.meaning))));
 }
 
 async function renderNumbersOnly() {

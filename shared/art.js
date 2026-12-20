@@ -85,7 +85,9 @@ export function frogPotMarkup(temp) {
   <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round">
     <path d="M50 240 q100 22 200 0" /><path d="M64 249 q86 15 172 0" opacity=".6"/>
   </g>
-  <!-- frog head, behind the water line -->
+  <!-- back of the pot's rim, behind the frog -->
+  <path d="M46 103 A104 17 0 0 1 254 103" filter="url(#fh-ink)" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <!-- frog head, sitting in the water -->
   <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M108 104 Q110 70 150 66 Q190 70 192 104 Z" fill="#9dbb84"/>
     <circle cx="132" cy="64" r="12" fill="#9dbb84"/><circle cx="168" cy="64" r="12" fill="#9dbb84"/>
@@ -106,7 +108,7 @@ export function frogPotMarkup(temp) {
   <path d="M46 104 Q50 176 66 214 Q150 232 234 214 Q250 176 254 104 Q150 126 46 104Z" fill="#8d7d6f" opacity=".62" filter="url(#fh-wash)"/>
   <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="M46 104 Q50 176 66 214 Q150 232 234 214 Q250 176 254 104"/>
-    <ellipse cx="150" cy="103" rx="104" ry="17"/>
+    <path d="M46 103 A104 17 0 0 0 254 103"/>
     <path d="M47 116 q-26 -2 -28 12 q2 12 30 8"/><path d="M253 116 q26 -2 28 12 q-2 12 -30 8"/>
     <path d="M70 140 q2 30 10 56" stroke-width="1.2" opacity=".55"/><path d="M84 150 q2 22 6 40" stroke-width="1" opacity=".4"/>
     <path d="M226 142 q-2 28 -9 52" stroke-width="1.2" opacity=".55"/>

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Firsthand",
   "version": "1.0.0",
-  "description": "Notice how you use AI chat. Keep the skills you care about firsthand. Everything stays on your computer.",
+  "description": "Notice how you use AI chat (ChatGPT, Claude, Gemini). Keep the skills you care about firsthand. Everything stays on your computer.",
   "permissions": [
     "storage",
     "alarms",
@@ -17,7 +17,8 @@
       "matches": [
         "https://chatgpt.com/*",
         "https://chat.openai.com/*",
-        "https://claude.ai/*"
+        "https://claude.ai/*",
+        "https://gemini.google.com/*"
       ],
       "js": [
         "src/sites.js",

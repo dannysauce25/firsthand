@@ -73,3 +73,20 @@ test("ago() reads naturally", () => {
   assert.equal(ago(now - 5 * 3600_000), "5 h ago");
   assert.equal(ago(now - 3 * 86400_000), "3 days ago");
 });
+
+import { endOfToday, isPaused } from "../src/store.js";
+import { PLAIN, TAGS } from "../src/classify.js";
+
+test("pause lasts until midnight tonight", () => {
+  const noon = new Date(2026, 11, 20, 12, 0).getTime();
+  const end = endOfToday(noon);
+  assert.equal(end, new Date(2026, 11, 21, 0, 0).getTime());
+  assert.equal(isPaused({ pausedUntil: end }, noon), true);
+  assert.equal(isPaused({ pausedUntil: end }, end + 1), false);
+  assert.equal(isPaused({}, noon), false);
+});
+
+test("every tag has a plain-word label people see", () => {
+  for (const info of Object.values(TAGS)) assert.ok(PLAIN[info.outcome].label);
+  assert.deepEqual(Object.values(PLAIN).map((p) => p.label), ["Kept", "Handed over", "Chore"]);
+});

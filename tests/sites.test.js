@@ -29,3 +29,12 @@ test("cleans titles", () => {
   assert.equal(S.SITES.claude.cleanTitle("Lemma vs theorem - Claude"), "Lemma vs theorem");
   assert.equal(S.SITES.claude.cleanTitle("Claude"), null);
 });
+
+test("Gemini: chat ids and titles", () => {
+  assert.equal(S.siteForHost("gemini.google.com"), "gemini");
+  assert.equal(S.chatIdFromPath("gemini", "/app/9a8b7c6d5e4f"), "9a8b7c6d5e4f");
+  assert.equal(S.chatIdFromPath("gemini", "/app"), null);
+  assert.equal(S.SITES.gemini.cleanTitle("Gemini"), null);
+  assert.equal(S.SITES.gemini.cleanTitle("\u200eGemini"), null);
+  assert.equal(S.SITES.gemini.cleanTitle("Essay outline - Gemini"), "Essay outline");
+});

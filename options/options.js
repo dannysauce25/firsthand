@@ -76,8 +76,6 @@ async function init() {
 
   $("store-msg").checked = settings.storeFirstMsg;
   $("store-msg").addEventListener("change", () => { settings.storeFirstMsg = $("store-msg").checked; save("saved-privacy"); });
-  $("defer").checked = settings.deferEnabled;
-  $("defer").addEventListener("change", () => { settings.deferEnabled = $("defer").checked; save("saved-privacy"); });
 
   const chats = await getChats();
   $("data-count").textContent = `${Object.keys(chats).length} chats saved so far.`;
