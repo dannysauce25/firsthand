@@ -38,3 +38,9 @@ test("Gemini: chat ids and titles", () => {
   assert.equal(S.SITES.gemini.cleanTitle("\u200eGemini"), null);
   assert.equal(S.SITES.gemini.cleanTitle("Essay outline - Gemini"), "Essay outline");
 });
+
+test("ChatGPT's own page titles are not chat titles", () => {
+  assert.equal(S.SITES.chatgpt.cleanTitle("ChatGPT: Chat, Work, Create & Code with AI"), null);
+  assert.equal(S.SITES.chatgpt.cleanTitle("ChatGPT - Free"), null);
+  assert.equal(S.SITES.chatgpt.cleanTitle("ChatGPT tips for essays"), "ChatGPT tips for essays");
+});

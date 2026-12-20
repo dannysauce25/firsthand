@@ -102,3 +102,25 @@ test("a label set in the report beats the rules and keeps the skill", () => {
   assert.equal(tagFromSelfLabel({ override: "delegate" }), "delegate");
   assert.equal(tagFromSelfLabel({ override: "nonsense", skill: null, glad: "no" }), "reflex");
 });
+
+test("matching forgives word endings and British spelling", () => {
+  const kl = SKILL_PRESETS;
+  assert.equal(matchSkill("summarise this for me?", kl), "Reading");
+  assert.equal(matchSkill("I summarised it", kl), "Reading");
+  assert.equal(matchSkill("debugging my loop", kl), "Coding");
+  assert.equal(matchSkill("coding help", kl), "Coding");
+  assert.equal(matchSkill("prove these theorems", kl), "Math");
+  assert.equal(matchSkill("this is it", kl), null);
+  assert.equal(matchSkill("a recipe for dinner", kl), null);
+  assert.equal(matchSkill("the codex", kl), null, "still whole words");
+});
+
+test("the Try first? note matches exactly like the classifier", async () => {
+  const { readFileSync } = await import("node:fs");
+  const vm = await import("node:vm");
+  const sandbox = { globalThis: {}, document: {} };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(readFileSync(new URL("../src/nudge.js", import.meta.url), "utf8"), sandbox);
+  const texts = ["summarise this for me?", "debugging my loop", "write my essay intro", "translating korean grammar", "capital of peru", "tl;dr this chapter", "explain the stack trace", "reply to this email"];
+  for (const t of texts) assert.equal(sandbox.FirsthandNudge.matchSkill(t, SKILL_PRESETS), matchSkill(t, SKILL_PRESETS), t);
+});

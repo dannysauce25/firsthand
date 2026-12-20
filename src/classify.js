@@ -64,27 +64,50 @@ const JUDGMENT = /\b(should i|what should i|help me decide|which (one )?should|i
 const QUICK_THINK_MS = 30 * 1000;
 const BIG_PASTE = 300;
 
+
+/**
+ * Word matching shared by the classifier and the "Try first?" note (the same
+ * code is copied into src/nudge.js; a test checks they agree). Whole words
+ * only, and forgiving about word endings and British spelling, so
+ * "summarise", "summarised" and "summarizing" all match "summarize".
+ */
+function stem(word) {
+  let w = word;
+  if (w.length <= 3) return w;
+  w = w.replace(/is(e|es|ed|ing|ation)$/, "iz$1");
+  if (/ies$/.test(w)) w = w.slice(0, -3) + "y";
+  else if (/(ing|ed)$/.test(w) && w.length > 5) {
+    w = w.replace(/(ing|ed)$/, "");
+    if (/([b-df-hj-kmnp-rtv-z])\1$/.test(w)) w = w.slice(0, -1); // debugging -> debug
+  }
+  else if (/[^s]es$/.test(w) && /(ss|x|ch|sh|z)es$/.test(w)) w = w.slice(0, -2);
+  else if (/[^s]s$/.test(w)) w = w.slice(0, -1);
+  if (w.length > 3 && w.endsWith("e")) w = w.slice(0, -1);
+  return w;
+}
+const tokens = (s) => (String(s || "").toLowerCase().match(/[a-z0-9]+/g) || []).map(stem);
+
+/** True if the keyword (a word or a phrase) appears in the text's words. */
+function hasKeyword(words, keyword) {
+  const k = tokens(keyword);
+  if (!k.length) return false;
+  outer: for (let i = 0; i + k.length <= words.length; i++) {
+    for (let j = 0; j < k.length; j++) if (words[i + j] !== k[j]) continue outer;
+    return true;
+  }
+  return false;
+}
+
 /** Does the text mention one of the keep-list skills? Returns the best match. */
 export function matchSkill(text, keepList) {
-  const hay = ` ${(text || "").toLowerCase()} `;
+  const words = tokens(text);
   let best = null;
   let bestHits = 0;
   for (const skill of keepList || []) {
-    let hits = 0;
-    for (const kw of skill.keywords || []) {
-      const k = kw.trim().toLowerCase();
-      if (!k) continue;
-      // Match whole words (or whole phrases), not parts of words.
-      const pattern = new RegExp(`(^|[^a-z0-9])${escapeRegExp(k)}([^a-z0-9]|$)`, "i");
-      if (pattern.test(hay)) hits += 1;
-    }
+    const hits = (skill.keywords || []).filter((kw) => hasKeyword(words, kw)).length;
     if (hits > bestHits) { best = skill.name; bestHits = hits; }
   }
   return best;
-}
-
-function escapeRegExp(s) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /** Turn your three check-in answers into a tag. */

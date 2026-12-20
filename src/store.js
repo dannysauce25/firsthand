@@ -115,11 +115,13 @@ export const TEXT_RETENTION_DAYS = 60; // after this, message text and titles ar
 const KEY_RE = /^([a-z]+):([A-Za-z0-9-]{1,100})$/;
 const isNum = (v, max = 1e12) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max;
 const isStr = (v, max) => typeof v === "string" && v.length <= max;
+// A moment in time (ms since 1970): after 2020 and not more than a day ahead.
+const isTime = (v) => isNum(v, Date.now() + 864e5) && v >= 1577836800000;
 
 const FIELDS = {
-  set: { lastSendAt: (v) => isNum(v), url: (v) => isStr(v, 2048), title: (v) => isStr(v, 300) },
+  set: { lastSendAt: isTime, url: (v) => isStr(v, 2048), title: (v) => isStr(v, 300) },
   setOnce: {
-    openedAt: (v) => isNum(v), firstSendAt: (v) => isNum(v), thinkMs: (v) => v === null || isNum(v, 864e5),
+    openedAt: isTime, firstSendAt: isTime, thinkMs: (v) => v === null || isNum(v, 864e5),
     firstMsg: (v) => isStr(v, 500), firstMsgLen: (v) => isNum(v, 1e7), firstPasteChars: (v) => isNum(v, 1e8),
     nudge: (v) => v === "accepted" || v === "dismissed",
   },

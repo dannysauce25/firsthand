@@ -90,3 +90,14 @@ test("the shareable card escapes user text and never includes chat titles", () =
   assert.ok(markup.includes("&lt;img"));
   assert.equal(esc(`"'&<>`), "&quot;&#39;&amp;&lt;&gt;");
 });
+
+test("real timestamps (today's date) are kept; nonsense times are dropped", () => {
+  const now = Date.now();
+  const clean = sanitizeUpdate({ key: "chatgpt:x", site: "chatgpt", set: { lastSendAt: now }, setOnce: { openedAt: now - 5000, firstSendAt: now } });
+  assert.equal(clean.set.lastSendAt, now, "a send today is saved (this was silently dropped before)");
+  assert.equal(clean.setOnce.firstSendAt, now);
+  assert.equal(clean.setOnce.openedAt, now - 5000);
+  const bad = sanitizeUpdate({ key: "chatgpt:x", site: "chatgpt", set: { lastSendAt: now + 30 * 864e5 }, setOnce: { firstSendAt: 5 } });
+  assert.equal(bad.set, undefined, "far future dropped");
+  assert.equal(bad.setOnce, undefined, "1970 dropped");
+});
