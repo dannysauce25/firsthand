@@ -128,6 +128,7 @@ export const SITE_HOSTS = {
   chatgpt: ["chatgpt.com"],
   claude: ["claude.ai"],
   gemini: ["gemini.google.com"],
+  grok: ["grok.com"],
 };
 
 export const TEXT_RETENTION_DAYS = 60; // after this, message text and titles are deleted; counts stay

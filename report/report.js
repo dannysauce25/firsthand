@@ -66,7 +66,7 @@ function renderHero(week, lastWeek, settings, range) {
   // The story beside the card, in plain sentences.
   const lines = [];
   if (week.count === 0) {
-    lines.push("No chats yet this week.", "Use ChatGPT, Claude or Gemini as usual and come back.");
+    lines.push("No chats yet this week.", "Use ChatGPT, Claude, Gemini or Grok as usual and come back.");
   } else {
     lines.push(`You spent <em>${formatMinutes(u.minutes)}</em> with AI this week.`);
     lines.push(`That's ${conversationEquivalent(u.minutes)}.`);
@@ -185,7 +185,7 @@ async function runTour() {
     { target: "#checkin-section", title: "Three taps each morning", body: "Firsthand guesses how each chat went. For a few of yesterday's chats it asks you, and your answer always wins." },
     { title: "Three kinds of chats", body: ["kept", "handover", "none"].map((o) => el("span", { style: "display:block;text-align:left" }, pill(o), " ", PLAIN[o].example)) },
     { target: "#skills", title: "Your keep-list", body: "Up to 3 skills you want to keep doing yourself. One circle a day shows whether you handed it over." },
-    { title: "Everything stays here", body: ["Firsthand reads only what you type into ChatGPT, Claude or Gemini, never the AI's replies.", "Nothing is sent anywhere. Message text is deleted after 60 days."] },
+    { title: "Everything stays here", body: ["Firsthand reads only what you type into ChatGPT, Claude, Gemini or Grok, never the AI's replies.", "Nothing is sent anywhere. Message text is deleted after 60 days."] },
     { title: "Turn it on, pick your keep-list", body: "Next you'll see exactly what Firsthand saves and turn it on. Then choose up to 3 skills and use AI as you normally would. Tip: pin the frog to your toolbar (puzzle-piece menu → pin).", next: "Choose my skills" },
   ], async (skipped) => {
     const settings = await getSettings();

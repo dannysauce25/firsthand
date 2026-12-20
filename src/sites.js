@@ -1,6 +1,6 @@
 // sites.js — the ONLY file that knows about specific chat websites.
 //
-// When ChatGPT, Claude or Gemini change their page and capture breaks, this is the
+// When ChatGPT, Claude, Gemini or Grok change their page and capture breaks, this is the
 // file to fix. Everything else in the extension is site-independent.
 //
 // This is a "classic" script (not an ES module) because Chrome content scripts
@@ -49,6 +49,20 @@
         return t === "" || t === "Gemini" || t === "Google Gemini" ? null : t;
       },
       composerSelectors: ["rich-textarea div.ql-editor[contenteditable='true']", "div.ql-editor[contenteditable='true']"],
+    },
+    grok: {
+      label: "Grok",
+      hosts: ["grok.com"],
+      // Chat pages look like /c/<id>. A new chat is just /.
+      chatIdPattern: /\/c\/([a-zA-Z0-9-]+)/,
+      // Titles look like "My chat title - Grok". A new chat is just "Grok".
+      cleanTitle(raw) {
+        const t = (raw || "").replace(/\s*[-–|]\s*Grok\s*$/, "").trim();
+        return t === "" || t === "Grok" || t === "New chat" ? null : t;
+      },
+      // A Tiptap editor inside a form (seen in public userscripts, Dec 2026); an
+      // older layout used a textarea. Its send button is labelled "Submit".
+      composerSelectors: ["form div.tiptap.ProseMirror[contenteditable='true']", "div.tiptap.ProseMirror[contenteditable='true']", "form textarea"],
     },
   };
 

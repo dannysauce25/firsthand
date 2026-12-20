@@ -42,6 +42,19 @@ const CLAUDE_PAGE = `<!doctype html><title>Claude</title>
   document.getElementById("send").addEventListener("click", send);
 </script>`;
 
+// Like grok.com (Dec 2026): a Tiptap editor in a form, a button labelled "Submit",
+// and Trusted Types, like the other rich-text sites.
+const GROK_PAGE = `<!doctype html><title>Grok</title>
+<form onsubmit="return false"><div class="tiptap ProseMirror" contenteditable="true" style="min-height:40px;border:1px solid"><p></p></div>
+<button type="button" aria-label="Submit" id="send">↑</button></form>
+<script>
+  const box = document.querySelector(".tiptap");
+  function send(){ if(!box.innerText.trim()) return; box.replaceChildren(document.createElement("p"));
+    if(!location.pathname.startsWith("/c/")) setTimeout(()=>{ history.pushState({}, "", "/c/4f1c2b3a-1111-2222-3333-444455556666"); setTimeout(()=>document.title="Essay outline - Grok", 300); }, 200); }
+  box.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }});
+  document.getElementById("send").addEventListener("click", send);
+</script>`;
+
 const GEMINI_PAGE = `<!doctype html><title>Gemini</title>
 <rich-textarea><div class="ql-editor" contenteditable="true" style="min-height:40px;border:1px solid"></div></rich-textarea>
 <button aria-label="Send message" id="send">➤</button>
@@ -71,7 +84,7 @@ const UNKNOWN_LAYOUT_PAGE = `<!doctype html><title>Claude</title>
 <div role="dialog"><div><textarea id="settings-box"></textarea><button aria-label="Send feedback">Send</button></div></div>
 <script>
   const box = document.querySelector(".brand-new-editor");
-  function send(){ if(!box.innerText.trim()) return; box.innerHTML="<p></p>";
+  function send(){ if(!box.innerText.trim()) return; box.replaceChildren(document.createElement("p"));
     if(!location.pathname.startsWith("/chat/")) setTimeout(()=>history.pushState({}, "", "/chat/aaaa-unknown-layout"), 200); }
   box.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }});
   document.getElementById("send").addEventListener("click", send);
@@ -141,6 +154,7 @@ test.before(async () => {
   });
   // Like the real Gemini (and Claude.ai), this page enforces Trusted Types.
   await context.route(/^https:\/\/gemini\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", headers: { "content-security-policy": "require-trusted-types-for 'script'" }, body: GEMINI_PAGE }));
+  await context.route(/^https:\/\/grok\.com\//, (r) => r.fulfill({ contentType: "text/html", headers: { "content-security-policy": "require-trusted-types-for 'script'" }, body: GROK_PAGE }));
   await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: r.request().url().includes("layout=unknown") ? UNKNOWN_LAYOUT_PAGE : r.request().url().includes("layout=selftyping") ? SELF_TYPING_PAGE : CLAUDE_PAGE }));
   worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
   extId = new URL(worker.url()).host;
@@ -243,6 +257,24 @@ test("Claude: button send in a rich-text box, title cleaned", async () => {
   assert.ok(chat, "claude chat saved");
   assert.equal(chat.title, "Lemma vs theorem");
   assert.equal(chat.firstMsg, "explain how a lemma differs from a theorem");
+  assert.equal(chat.msgCount, 1);
+  await page.close();
+});
+
+test("Grok: Enter send in its rich-text box, title cleaned", async () => {
+  const page = await context.newPage();
+  await page.goto("https://grok.com/");
+  await page.waitForTimeout(500);
+  await page.click(".tiptap");
+  await page.keyboard.type("write my essay intro for me");
+  await page.keyboard.press("Enter");
+  const chat = await waitFor(async () => {
+    const c = (await storage()).chats["grok:4f1c2b3a-1111-2222-3333-444455556666"];
+    return c && c.title ? c : null;
+  });
+  assert.ok(chat, "grok chat saved under its real id");
+  assert.equal(chat.title, "Essay outline");
+  assert.equal(chat.firstMsg, "write my essay intro for me");
   assert.equal(chat.msgCount, 1);
   await page.close();
 });
@@ -504,7 +536,7 @@ test("Try first?: hides when you delete the text, comes back if you retype; stay
   if (nudgeChoice === "accepted") assert.ok(kept, "the note stays while the timer runs");
 });
 
-test("Try first? works on pages that enforce Trusted Types (Gemini, Claude.ai)", async () => {
+test("Try first? works on pages that enforce Trusted Types (Gemini, Grok)", async () => {
   await new Promise((r) => setTimeout(r, 500));
   await worker.evaluate(async () => {
     const { settings } = await chrome.storage.local.get("settings");
@@ -523,6 +555,14 @@ test("Try first? works on pages that enforce Trusted Types (Gemini, Claude.ai)",
   await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
   assert.deepEqual(pageErrors, []);
   await page.close();
+  // Grok's Tiptap editor too.
+  const grok = await context.newPage();
+  await grok.goto("https://grok.com/");
+  await grok.waitForTimeout(400);
+  await grok.click(".tiptap");
+  await grok.keyboard.type("my essay intro");
+  await grok.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
+  await grok.close();
   await worker.evaluate(async () => {
     const { settings } = await chrome.storage.local.get("settings");
     await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
