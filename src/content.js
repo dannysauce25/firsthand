@@ -95,12 +95,25 @@
     return null;
   }
 
+  // Once a box has been recognised, it's remembered for as long as it's on
+  // the page (some sites only show their send button after you start typing).
+  let knownBox = null;
   function composerFor(el) {
     const box = editableRoot(el);
     if (!box) return null;
-    if (site.composerSelectors.some((sel) => box.matches(sel) || box.closest(sel))) return box;
-    if (box.closest("[role='dialog'], dialog")) return null; // settings pop-ups, never the chat box
-    return sendButtonNear(box) ? box : null;
+    if (box === knownBox) return box;
+    let ok = site.composerSelectors.some((sel) => box.matches(sel) || box.closest(sel));
+    if (!ok && box.closest("[role='dialog'], dialog")) return null; // settings pop-ups, never the chat box
+    ok = ok || !!sendButtonNear(box) || looksLikeChatBox(box);
+    if (ok) knownBox = box;
+    return ok ? box : null;
+  }
+
+  /** A box labelled like a chat prompt ("Ask ChatGPT", "How can I help you today?", "Enter a prompt"). */
+  function looksLikeChatBox(box) {
+    const label = [box.getAttribute("aria-label"), box.getAttribute("placeholder"), box.getAttribute("data-placeholder"),
+      box.querySelector && (box.querySelector("[data-placeholder]") || {}).getAttribute?.("data-placeholder")].filter(Boolean).join(" ");
+    return /\b(ask|message|prompt|help you|chat with|reply to)\b/i.test(label) && !/\bsearch\b/i.test(label);
   }
 
   /** For troubleshooting only: why a text box was or wasn't taken as the message box. */
@@ -120,12 +133,16 @@
   function findComposer(nearButton) {
     const active = composerFor(document.activeElement);
     if (active) return active;
+    if (knownBox && knownBox.isConnected) return knownBox;
     for (const sel of site.composerSelectors) {
       const el = document.querySelector(sel);
       if (el) return editableRoot(el) || el;
     }
-    // No known selector matched: look for a text box sharing a form or a
-    // close ancestor with the button that was clicked.
+    // No known selector matched: a visible box labelled like a chat prompt.
+    const labelled = [...document.querySelectorAll("textarea, [contenteditable]")].map(editableRoot)
+      .find((b) => b && b.getClientRects().length && !b.closest("[role='dialog'], dialog") && looksLikeChatBox(b));
+    if (labelled) return (knownBox = labelled);
+    // Or a text box sharing a form or a close ancestor with the button that was clicked.
     if (nearButton) {
       let a = nearButton.closest("form") || nearButton.parentElement;
       for (let i = 0; i < 7 && a && a !== document.body; i++, a = a.parentElement) {
@@ -229,13 +246,19 @@
   let lastOtherClickAt = 0;     // you clicked another button or a link
   window.addEventListener("cut", (e) => { if (isComposer(e.target)) lastUserClearAt = Date.now(); }, true);
   // Only text you typed yourself counts (a script filling the box doesn't).
-  window.addEventListener("input", (e) => {
+  // "You typed something": seen through input, keyup and paste, because some
+  // editors handle typing themselves and never fire a normal "input" event.
+  function onTyped(e) {
     if (!e.isTrusted) return;
-    const box = composerFor(e.target);
+    const box = composerFor(e.target) || (e.type !== "input" && composerFor(document.activeElement));
     if (!box) return;
     if (e.inputType && /^delete|^historyUndo/.test(e.inputType)) lastUserClearAt = Date.now();
     lastText = composerText(box);
-  }, true);
+    typedInComposer(e, box);
+  }
+  window.addEventListener("input", onTyped, true);
+  window.addEventListener("keyup", (e) => { if (!["Shift", "Control", "Alt", "Meta", "Enter"].includes(e.key)) onTyped(e); }, true);
+  window.addEventListener("paste", (e) => setTimeout(() => onTyped(e), 0), true);
   setInterval(() => {
     if (!lastText) return;
     const box = findComposer();
@@ -344,18 +367,18 @@
 
   let explained = null;
   let lastNudgeReason = "nothing typed yet";
-  window.addEventListener("input", (e) => {
-    if (DEBUG && e.isTrusted) {
-      const why = explainBox(e.target);
+  function typedInComposer(e, box) {
+    if (DEBUG) {
+      const why = explainBox(box);
       if (why !== explained) { explained = why; debug("typing in", why, "| new chat:", !chatId && sentInThisChat === 0); }
     }
-    if (!e.isTrusted || chatId || sentInThisChat > 0 || !isComposer(e.target)) return;
+    if (chatId || sentInThisChat > 0) return;
     if (!nudge && nudgedThisChat) return; // you already answered it for this chat
     clearTimeout(nudgeTimer);
     // Emptied or no longer matching: hide right away. Showing waits for a short pause.
     if (nudge) checkNudge();
     else nudgeTimer = setTimeout(checkNudge, 350);
-  }, true);
+  }
 
   // ---- Active time ------------------------------------------------------
   // A second counts when this tab is visible, the window is focused, and you

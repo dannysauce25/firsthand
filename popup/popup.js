@@ -1,5 +1,5 @@
 // popup.js — what you see when you click the Firsthand icon.
-import { getChats, getSettings, getHealth, saveSettings, isPaused, endOfToday, SITE_HOSTS } from "../src/store.js";
+import { getChats, getSettings, saveSettings, isPaused, endOfToday, SITE_HOSTS } from "../src/store.js";
 import { dayKey, previousDay, summarizeDay, pickCheckinChats, formatTemp } from "../src/temperature.js";
 import { usage, formatMinutes } from "../src/quantity.js";
 import { renderCheckin } from "../shared/checkin.js";
@@ -10,15 +10,12 @@ installFilters();
 checkThisTab();
 
 async function render() {
-  const [chats, settings, health] = await Promise.all([getChats(), getSettings(), getHealth()]);
+  const [chats, settings] = await Promise.all([getChats(), getSettings()]);
   const today = dayKey(Date.now());
   const yesterday = previousDay(today);
 
-  // Capture problems only show up when there is one.
-  const broken = SITES_FOR_UI.filter(([id]) => health[id] && !health[id].ok);
-  const problem = document.getElementById("problem");
-  problem.hidden = broken.length === 0;
-  problem.textContent = broken.map(([id, label]) => `Firsthand can't read ${label} right now (${health[id].detail}, ${ago(health[id].at)}).`).join(" ");
+  // Capture problems are shown for the tab you're on (checkThisTab), live,
+  // rather than from an old note that may be about another tab.
 
   // Today so far.
   const s = summarizeDay(chats, settings, today);
@@ -68,7 +65,9 @@ async function checkThisTab() {
   if (!answer) line.textContent = `Firsthand isn't running in this ${label} tab yet. Refresh the page.`;
   else if (!answer.box) line.textContent = `Firsthand can't find the message box on this ${label} page.`;
   else line.textContent = `✓ Watching this ${label} tab.`;
-  if (answer) line.title = `Message box: ${answer.how}. Try first: ${answer.tryFirst}.`;
+  const chats = Object.values(await getChats());
+  const last = Math.max(0, ...chats.map((c) => c.lastSendAt || 0));
+  line.title = `${answer ? `Message box: ${answer.how}. Try first: ${answer.tryFirst}. ` : ""}Saved chats: ${chats.length}${last ? `, last send ${ago(last)}` : ""}.`;
 }
 
 let timer;
