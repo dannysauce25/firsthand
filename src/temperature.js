@@ -154,6 +154,12 @@ export function pickCheckinChats(chats, settings, day, max = 3) {
     .slice(0, max);
 }
 
+const CAUSE_WORDS = {
+  offload: "were handed over without a first try",
+  reflex: "were asked out of habit",
+  defer: "handed a decision to AI",
+};
+
 const NUDGES = {
   offload: (skill) => `Today: give your next ${skill || "keep-list"} task five minutes on your own before you ask.`,
   reflex: () => "Today: before opening a chat, guess the answer first. Ask only if your guess feels shaky.",
@@ -177,7 +183,7 @@ export function morningNotice(chats, settings, day) {
     cause = `${n} ${skill} chat${n > 1 ? "s" : ""} with no first try.`;
   } else if (today.mainCause) {
     const n = today.counts[today.mainCause];
-    cause = `${n} of ${today.count} chats were ${TAGS[today.mainCause].label.toLowerCase()}.`;
+    cause = `${n} of ${today.count} chats ${CAUSE_WORDS[today.mainCause]}.`;
   } else {
     cause = `${today.count} chat${today.count > 1 ? "s" : ""}, none handed over. Cool water.`;
   }

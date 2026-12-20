@@ -1,10 +1,11 @@
-// content.js — runs inside ChatGPT and Claude.ai tabs.
+// content.js — runs inside ChatGPT, Claude and Gemini.ai tabs.
 //
 // It watches YOUR side of the conversation only:
 //   - the message you type, at the moment you press send
 //   - how much you paste into the message box, and how much you copy out
 //   - the chat's title and address
 //   - how long you spent on a new chat before your first send ("think time")
+//   - how long the chat tab was in front of you and in use ("active time")
 //
 // It never reads the AI's replies, and it never sends anything over the
 // network. Every observation goes to background.js, which saves it locally.
@@ -46,9 +47,11 @@
   }
 
   // ---- Finding the message box -------------------------------------------
+  // Only the site's own message box counts. Other text boxes on the page
+  // (custom instructions, renaming a chat, search) are never read.
   function isComposer(el) {
-    if (!el) return false;
-    return el.tagName === "TEXTAREA" || el.isContentEditable === true;
+    if (!el || !el.closest) return false;
+    return site.composerSelectors.some((sel) => el.closest(sel));
   }
 
   function findComposer() {
@@ -56,13 +59,14 @@
     if (isComposer(active)) return active;
     for (const sel of site.composerSelectors) {
       const el = document.querySelector(sel);
-      if (el) return el;
+      if (el) return el.matches(sel) ? el : null;
     }
     return null;
   }
 
   function composerText(el) {
     if (!el) return "";
+    el = site.composerSelectors.map((sel) => el.closest(sel)).find(Boolean) || el;
     return (el.tagName === "TEXTAREA" ? el.value : el.innerText || "").trim();
   }
 
@@ -101,7 +105,7 @@
   // Enter (without Shift) inside the message box. We listen in the "capture"
   // phase so we read the text before the site clears the box.
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+    if (!e.isTrusted || e.key !== "Enter" || e.shiftKey || e.isComposing) return; // only real key presses
     const target = e.target;
     if (!isComposer(target)) return;
     handleSend(target);
@@ -109,6 +113,7 @@
 
   // Clicking the send button.
   document.addEventListener("click", (e) => {
+    if (!e.isTrusted) return;
     const button = e.target.closest && e.target.closest("button");
     if (!Sites.looksLikeSendButton(button)) return;
     const composer = findComposer();
@@ -153,12 +158,14 @@
         report({ set: { url: location.href } });
       } else if (newId !== chatId) {
         // You switched to another chat (or to "new chat").
+        flushActive();
         chatId = newId;
         pendingKey = null;
         openedAt = Date.now();
         sentInThisChat = 0;
         pasteSinceLastSend = 0;
         lastTitle = null;
+        nudgedThisChat = false;
       }
     }
 
@@ -168,6 +175,52 @@
       report({ set: { title } });
     }
   }, 1000);
+
+  // ---- "Try first?" (optional, off by default) ---------------------------
+  // While you type the first message of a new chat, check it against your
+  // keep-list once you pause typing. At most one note per chat, never blocks.
+  let nudgedThisChat = false;
+  let nudgeTimer = null;
+  document.addEventListener("input", (e) => {
+    if (!e.isTrusted || nudgedThisChat || chatId || sentInThisChat > 0 || !isComposer(e.target)) return;
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(async () => {
+      const text = composerText(findComposer());
+      if (text.length < 12 || nudgedThisChat || chatId || sentInThisChat > 0) return;
+      let settings;
+      try { ({ settings } = await chrome.storage.local.get("settings")); } catch { return; }
+      if (!settings || !settings.tryFirst || Date.now() < (settings.pausedUntil || 0)) return;
+      const skill = globalThis.FirsthandNudge.matchSkill(text, settings.keepList);
+      if (!skill) return;
+      nudgedThisChat = true;
+      const keyAtShow = currentKey();
+      globalThis.FirsthandNudge.show(skill, (choice) => {
+        try { chrome.runtime.sendMessage({ type: "chat-update", key: keyAtShow, site: siteId, setOnce: { nudge: choice } }); } catch (err) {}
+      });
+    }, 1200);
+  }, true);
+
+  // ---- Active time ------------------------------------------------------
+  // A second counts when this tab is visible, the window is focused, and you
+  // did something (typed, clicked, scrolled, moved the mouse) in the last
+  // 3 minutes. That covers reading a long answer, but not a tab left open.
+  // Seconds are sent in small batches, and only for chats you've sent in.
+  const IDLE_MS = 3 * 60 * 1000;
+  let lastActivity = Date.now();
+  let unsentActiveMs = 0;
+  for (const ev of ["keydown", "pointerdown", "pointermove", "wheel", "scroll"]) {
+    document.addEventListener(ev, () => { lastActivity = Date.now(); }, { capture: true, passive: true });
+  }
+  function flushActive() {
+    if (unsentActiveMs >= 1000 && (sentInThisChat > 0 || chatId)) report({ inc: { activeMs: unsentActiveMs } });
+    unsentActiveMs = 0;
+  }
+  setInterval(() => {
+    if (document.visibilityState === "visible" && document.hasFocus() && Date.now() - lastActivity < IDLE_MS) unsentActiveMs += 1000;
+    if (unsentActiveMs >= 15000) flushActive();
+  }, 1000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushActive(); });
+  window.addEventListener("pagehide", flushActive);
 
   reportHealth(true, "page loaded");
 })();

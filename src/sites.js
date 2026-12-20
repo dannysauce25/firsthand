@@ -1,6 +1,6 @@
 // sites.js — the ONLY file that knows about specific chat websites.
 //
-// When ChatGPT or Claude.ai change their page and capture breaks, this is the
+// When ChatGPT, Claude or Gemini.ai change their page and capture breaks, this is the
 // file to fix. Everything else in the extension is site-independent.
 //
 // This is a "classic" script (not an ES module) because Chrome content scripts
@@ -19,8 +19,9 @@
         const t = (raw || "").trim();
         return t === "" || t === "ChatGPT" ? null : t;
       },
-      // Where you type. Used only when the focused element isn't obviously it.
-      composerSelectors: ["#prompt-textarea", "div[contenteditable='true']", "textarea"],
+      // The message box. Only these are ever read; no catch-all, so other
+      // text boxes on the page (custom instructions, search) are never read.
+      composerSelectors: ["#prompt-textarea", "form textarea[name='prompt-textarea']"],
     },
     claude: {
       label: "Claude",
@@ -32,7 +33,20 @@
         const t = (raw || "").replace(/\s*[-–]\s*Claude\s*$/, "").trim();
         return t === "" || t === "Claude" || t === "New chat" ? null : t;
       },
-      composerSelectors: ["div.ProseMirror[contenteditable='true']", "div[contenteditable='true']", "textarea"],
+      composerSelectors: ["div.ProseMirror[contenteditable='true']", "fieldset div[contenteditable='true']"],
+    },
+    gemini: {
+      label: "Gemini",
+      hosts: ["gemini.google.com"],
+      // Chat pages look like /app/<id>. A new chat is just /app.
+      chatIdPattern: /\/app\/([a-zA-Z0-9-]+)/,
+      // Gemini's tab title is usually just "Gemini"; then the report shows
+      // the start of your first message instead.
+      cleanTitle(raw) {
+        const t = (raw || "").replace(/^\u200e/, "").replace(/\s*[-–|]\s*Gemini\s*$/, "").trim();
+        return t === "" || t === "Gemini" || t === "Google Gemini" ? null : t;
+      },
+      composerSelectors: ["rich-textarea div.ql-editor[contenteditable='true']", "div.ql-editor[contenteditable='true']"],
     },
   };
 

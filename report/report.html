@@ -3,108 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Firsthand · weekly report</title>
+<title>Firsthand · your week</title>
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1100px;margin:0 auto}
-.hero{background:var(--pond);color:var(--lily)}
-.hero .note{color:#8fb09e}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
-.big{font:700 clamp(64px,10vw,110px)/.9 var(--display);color:var(--heat)}
-.figs{display:flex;flex-wrap:wrap;gap:12px 32px;margin:18px 0 0}
-.figs div{font-size:14px;color:#b9d0bf}.figs b{display:block;font:700 26px var(--display);color:var(--lily)}
-svg.pot{width:100%;height:auto;max-height:300px}
-.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,40px)}
-.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin:22px 0 4px}
-.bars div{flex:1;background:var(--heat);border-radius:3px 3px 0 0;position:relative;min-height:2px}
-.bars div.empty{background:var(--rule)}
-.bars span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px;color:var(--ink)}
-.bl{display:flex;gap:8px;font-size:12px;color:var(--mute)}.bl span{flex:1;text-align:center}
-.split{display:flex;height:20px;border-radius:4px;overflow:hidden;margin:10px 0 8px;background:var(--rule)}
-.split span{display:block;height:100%}
-.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
-.keys i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--rule);align-items:center}
-.dots{display:flex;gap:4px}.dots i{width:14px;height:14px;border-radius:3px;background:var(--rule)}
-.day h3{font-size:16px;margin:22px 0 6px;color:var(--mute)}
-.chat{display:grid;grid-template-columns:70px 84px minmax(0,1fr);gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--rule);align-items:baseline}
-.chat time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
-.chat .t{font-weight:600}.chat .w{grid-column:3;font-size:13px;color:var(--mute)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
-@media(max-width:760px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}.chat{grid-template-columns:60px minmax(0,1fr)}.chat .tag,.chat .t,.chat .w{grid-column:2}}
+main{max-width:1000px;margin:0 auto;padding:28px 20px 72px}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.top h1{font-size:34px;margin:0}
+.hero{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center;margin:12px 0 40px}
+#card svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(60,40,20,.14))}
+.story p{font:700 clamp(24px,3vw,32px)/1.2 var(--hand);max-width:22ch;margin-bottom:.7em}
+.story em{font-style:normal;color:var(--heat)}
+section{margin:0 0 36px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;margin:28px 0 6px}
+.bars .b{flex:1;position:relative;height:100%;display:flex;align-items:flex-end}
+.bars .fill{width:100%;border-radius:46% 54% 8px 8px/20px 20px 8px 8px;filter:url(#fh-wash);opacity:.85}
+.bars .v{position:absolute;left:0;right:0;text-align:center;font:700 17px var(--hand)}
+.bl{display:flex;gap:10px;font-size:13px;color:var(--mute)}.bl span{flex:1;text-align:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,44px)}
+.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;align-items:center}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50% 45% 55% 50%;border:1.4px solid var(--ink);background:transparent}
+.day h3{font-size:20px;margin:20px 0 4px;color:var(--mute)}
+.chat{display:grid;grid-template-columns:70px 96px minmax(0,1fr);gap:2px 12px;padding:7px 0;align-items:baseline}
+.chat time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.chat .t{font-weight:700}
+.label-btn{padding:0;border:0;background:none;min-height:0;cursor:pointer}
+.label-btn:hover{transform:rotate(-2deg)}
+.label-menu{gap:4px}.label-menu button{min-height:0;padding:2px 9px}.chat .w{grid-column:3;font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0}
+th{font-weight:400;color:var(--mute)}
+@media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.chat{grid-template-columns:60px minmax(0,1fr)}.chat .tag,.chat .t,.chat .w{grid-column:2}}
 </style>
 </head>
 <body>
-<header class="band hero">
- <div class="wrap">
-  <div>
-   <p class="note" id="range"></p>
-   <h1 style="font-size:clamp(28px,4vw,44px)">This week's water</h1>
-   <div class="big" id="temp">–</div>
-   <p id="change" style="margin-top:10px"></p>
-   <div class="figs" id="figs"></div>
-  </div>
-  <svg class="pot" viewBox="0 0 300 240" role="img" aria-labelledby="pot-title">
-   <title id="pot-title">A frog sitting in a pot of water. The water level shows this week's temperature.</title>
-   <rect x="40" y="60" width="220" height="160" rx="18" fill="#1b4236"/>
-   <clipPath id="potclip"><rect x="40" y="60" width="220" height="160" rx="18"/></clipPath>
-   <rect id="water" clip-path="url(#potclip)" x="40" y="220" width="220" height="0" fill="#ff6b2c" opacity=".85"/>
-   <g transform="translate(150 120)">
-    <ellipse cx="0" cy="18" rx="44" ry="30" fill="#7abe6e"/>
-    <circle cx="-20" cy="-8" r="15" fill="#7abe6e"/><circle cx="20" cy="-8" r="15" fill="#7abe6e"/>
-    <circle cx="-20" cy="-8" r="7" fill="#0f2a22"/><circle cx="20" cy="-8" r="7" fill="#0f2a22"/>
-    <path d="M-16 24 Q0 34 16 24" stroke="#0f2a22" stroke-width="3" fill="none"/>
-   </g>
-   <rect x="28" y="52" width="244" height="14" rx="7" fill="#24453a"/>
-  </svg>
- </div>
-</header>
-
 <main>
- <section class="band" id="checkin-section" hidden>
-  <div class="wrap">
-   <h2 id="checkin">Yesterday, a few quick questions</h2>
-   <p class="note">Your answer replaces Firsthand's guess. Each takes three taps.</p>
-   <div class="card" id="checkin-box" style="max-width:720px"></div>
+ <div class="top"><h1>firsthand</h1><span class="note" id="range"></span></div>
+
+ <div class="hero">
+  <div>
+   <div id="card"></div>
+   <div class="row" style="margin-top:14px;justify-content:center">
+    <button class="primary" id="save">Save image</button>
+   </div>
+   <p class="note" style="text-align:center;margin:8px auto 0">Made on your computer. Shows no chat titles or messages.</p>
+  </div>
+  <div class="story" id="story"></div>
+ </div>
+
+ <section id="checkin-section" hidden>
+  <h2 id="checkin">Yesterday, a few quick questions</h2>
+  <p class="note">Your answer replaces Firsthand's guess. Each takes three taps.</p>
+  <div class="card" style="max-width:640px"><div id="checkin-box"></div></div>
+ </section>
+
+ <section class="grid2">
+  <div>
+   <h2>Day by day</h2>
+   <p class="note">The water at the end of each day, and your minutes with AI.</p>
+   <div class="bars" id="bars"></div>
+   <div class="bl" id="bar-labels"></div>
+  </div>
+  <div>
+   <h2>Your keep-list</h2>
+   <p class="note">One circle a day. Orange: outsourced. Green: you did it, with AI's help. Empty: no AI that day.</p>
+   <div id="skills"></div>
   </div>
  </section>
 
- <section class="band">
-  <div class="wrap grid2">
-   <div>
-    <h2>Day by day</h2>
-    <div class="bars" id="bars"></div>
-    <div class="bl" id="bar-labels"></div>
-    <h3 style="margin-top:28px">What kind of use</h3>
-    <div class="split" id="split"></div>
-    <div class="keys" id="keys"></div>
-   </div>
-   <div>
-    <h2>Your keep-list</h2>
-    <p class="note">Each square is a day. Orange means you handed this skill over that day; green means you used AI with it but did your own thinking.</p>
-    <div id="skills"></div>
-   </div>
-  </div>
- </section>
+ <div class="squiggle"></div>
 
- <section class="band">
-  <div class="wrap">
-   <h2>Every chat this week</h2>
-   <p class="note">"You" means you labelled it in a check-in. "Guess" means Firsthand's rules did, and they can be wrong.</p>
+ <section>
+  <details id="all-chats">
+   <summary id="all-chats-label">Every chat this week</summary>
+   <p class="note" style="margin-top:10px">"You" means you labelled it. "Guess" means Firsthand's rules did, and they can be wrong: tap a label to fix it. Only you can see this list.</p>
    <div id="days"></div>
-  </div>
+  </details>
  </section>
 
- <section class="band">
-  <div class="wrap">
-   <h2>How the temperature works</h2>
-   <p>Of the recent times a task you care about came up, what share did you hand to AI without trying first? That share is your water temperature. Cooler is better.</p>
-   <p class="note">Yesterday counts most, last week half as much. Chores don't count at all, and chats outside your keep-list count less. With only a few chats it says "warming up". The settings behind this are first guesses, based on research on cognitive offloading, forgetting and habits.</p>
-   <div style="overflow-x:auto"><table id="rubric"><thead><tr><th>Tag</th><th>Counts as</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
-   <p class="note" style="margin-top:16px">Everything on this page was computed on your computer from data that never left it.</p>
-  </div>
+ <section>
+  <details>
+   <summary>How the temperature works</summary>
+   <div style="margin-top:10px">
+    <p>Of the recent times a task you care about came up, what share did you hand to AI without trying first? That share is your water temperature. Cooler is better.</p>
+    <p class="note">Yesterday counts most, last week half as much. Chores don't count at all, and chats outside your keep-list count less. With only a few chats it says "warming up". Time with AI counts only while a chat tab is in front of you and you're using it. The settings behind this are first guesses, based on research on cognitive offloading, forgetting and habits.</p>
+    <div style="overflow-x:auto"><table id="rubric"><thead><tr><th>Shown as</th><th>In research terms</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
+   </div>
+  </details>
+  <p class="note" style="margin-top:20px">Everything on this page was worked out on your computer, from data that never left it.</p>
  </section>
 </main>
 <script type="module" src="report.js"></script>

@@ -1,30 +1,37 @@
 // popup.js — what you see when you click the Firsthand icon.
-import { getChats, getSettings, getHealth } from "../src/store.js";
+import { getChats, getSettings, getHealth, saveSettings, isPaused, endOfToday } from "../src/store.js";
 import { dayKey, previousDay, summarizeDay, pickCheckinChats, formatTemp } from "../src/temperature.js";
-import { renderCheckin, el } from "../shared/checkin.js";
+import { usage, formatMinutes } from "../src/quantity.js";
+import { renderCheckin } from "../shared/checkin.js";
+import { installFilters, frogPot } from "../shared/art.js";
 import { SITES_FOR_UI, ago } from "../shared/format.js";
+
+installFilters();
 
 async function render() {
   const [chats, settings, health] = await Promise.all([getChats(), getSettings(), getHealth()]);
   const today = dayKey(Date.now());
   const yesterday = previousDay(today);
 
-  // Is capture working? Green = seen recently, red = an error, grey = not seen yet.
-  const lights = document.getElementById("lights");
-  lights.replaceChildren();
-  for (const [id, label] of SITES_FOR_UI) {
-    const h = health[id];
-    const cls = !h ? "" : h.ok ? "ok" : "bad";
-    const text = !h ? `${label}: not seen yet` : h.ok ? `${label}: working, ${ago(h.at)}` : `${label}: problem (${h.detail})`;
-    lights.append(el("span", { title: text }, el("i", { class: cls }), text.split(",")[0].replace(": working", " ✓")));
-  }
+  // Capture problems only show up when there is one.
+  const broken = SITES_FOR_UI.filter(([id]) => health[id] && !health[id].ok);
+  const problem = document.getElementById("problem");
+  problem.hidden = broken.length === 0;
+  problem.textContent = broken.map(([id, label]) => `Firsthand can't read ${label} right now (${health[id].detail}, ${ago(health[id].at)}).`).join(" ");
 
   // Today so far.
   const s = summarizeDay(chats, settings, today);
   document.getElementById("today-label").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
   showTemp(s.temp);
+  const u = usage(s.chats);
   document.getElementById("today-detail").textContent = s.count === 0 ? "No chats yet today." :
-    `Today: ${s.count} chat${s.count > 1 ? "s" : ""}, ${Object.entries(s.counts).filter(([, n]) => n).map(([t, n]) => `${n} ${t}`).join(", ")}`;
+    `Today: ${formatMinutes(u.minutes)} with AI, ${u.turns} back-and-forth${u.turns === 1 ? "" : "s"} in ${s.count} chat${s.count > 1 ? "s" : ""}.`;
+
+  // Pause for today.
+  const paused = isPaused(settings);
+  document.getElementById("paused").hidden = !paused;
+  document.getElementById("pause").textContent = paused ? "Resume now" : "Pause for today";
+  document.getElementById("pause-note").textContent = paused ? "" : "Stops recording until midnight.";
 
   // Setup or check-in.
   document.getElementById("setup-card").hidden = settings.keepList.length > 0;
@@ -36,8 +43,9 @@ async function render() {
 function showTemp(t) {
   const node = document.getElementById("temp");
   node.textContent = formatTemp(t);
-  node.classList.toggle("small", !!t && t.warmingUp);
+  node.classList.toggle("small", !t || t.warmingUp);
   node.title = !t ? "" : t.warmingUp ? "Firsthand needs a few more chats before it can read your temperature." : `Likely between ${t.low}° and ${t.high}°.`;
+  document.getElementById("pot").replaceChildren(frogPot(t && !t.warmingUp ? t.temp : null, { title: `Your water: ${formatTemp(t)}` }));
 }
 
 let timer;
@@ -47,12 +55,17 @@ function refreshNumbersSoon() {
   // the check-in as it is so the "Saved" confirmations stay visible.
   timer = setTimeout(async () => {
     const [chats, settings] = await Promise.all([getChats(), getSettings()]);
-    const s = summarizeDay(chats, settings, dayKey(Date.now()));
-    showTemp(s.temp);
+    showTemp(summarizeDay(chats, settings, dayKey(Date.now())).temp);
   }, 300);
 }
 
 document.getElementById("open-report").addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html") }));
 document.getElementById("open-settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
+document.getElementById("pause").addEventListener("click", async () => {
+  const settings = await getSettings();
+  settings.pausedUntil = isPaused(settings) ? 0 : endOfToday();
+  await saveSettings(settings);
+  render();
+});
 document.getElementById("setup").addEventListener("click", () => chrome.runtime.openOptionsPage());
 render();

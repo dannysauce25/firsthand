@@ -1,0 +1,367 @@
+// End-to-end test: loads the real extension into Chromium and drives
+// stand-in pages shaped like ChatGPT and Claude.ai (served locally by
+// intercepting those addresses, so nothing touches the real sites).
+//
+// Run:  npm run test:e2e        (needs Playwright: `npm i -g playwright` or a local install)
+//
+// What it checks, end to end through content.js -> background.js -> storage:
+//   - a send by Enter and by the send button is captured once, not twice
+//   - pasted characters, think time, first message, title and chat id
+//   - a new chat's "pending" record is renamed to its real id
+//   - "Store first message" off keeps lengths but drops the text
+//   - the popup, report and settings pages render with no errors
+
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const fs = require("node:fs");
+const os = require("node:os");
+const { chromium } = require("playwright");
+
+const EXT = path.resolve(__dirname, "../..");
+
+const CHATGPT_PAGE = `<!doctype html><title>ChatGPT</title>
+<textarea id="prompt-textarea"></textarea><textarea id="custom-instructions"></textarea><button data-testid="send-button" id="send">Send</button>
+<script>
+  const box = document.getElementById("prompt-textarea");
+  function send(){ if(!box.value.trim()) return; box.value="";
+    if(!location.pathname.startsWith("/c/")) setTimeout(()=>{ history.pushState({}, "", "/c/abc-123"); setTimeout(()=>document.title="Essay intro help", 300); }, 200); }
+  box.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }});
+  document.getElementById("send").addEventListener("click", send);
+</script>`;
+
+const CLAUDE_PAGE = `<!doctype html><title>Claude</title>
+<div class="ProseMirror" contenteditable="true" style="min-height:40px;border:1px solid"></div>
+<button aria-label="Send message" id="send">↑</button>
+<script>
+  const box = document.querySelector(".ProseMirror");
+  function send(){ if(!box.innerText.trim()) return; box.innerText="";
+    if(!location.pathname.startsWith("/chat/")) setTimeout(()=>{ history.pushState({}, "", "/chat/0f3e9a2c-aaaa-bbbb-cccc-111122223333"); setTimeout(()=>document.title="Lemma vs theorem - Claude", 300); }, 200); }
+  box.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }});
+  document.getElementById("send").addEventListener("click", send);
+</script>`;
+
+const GEMINI_PAGE = `<!doctype html><title>Gemini</title>
+<rich-textarea><div class="ql-editor" contenteditable="true" style="min-height:40px;border:1px solid"></div></rich-textarea>
+<button aria-label="Send message" id="send">➤</button>
+<script>
+  const box = document.querySelector(".ql-editor");
+  function send(){ if(!box.innerText.trim()) return; box.innerText="";
+    if(location.pathname === "/app") setTimeout(()=>history.pushState({}, "", "/app/9a8b7c6d5e4f"), 200); }
+  box.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }});
+  document.getElementById("send").addEventListener("click", send);
+</script>`;
+
+let context, worker, extId, userDir, tourOpenedOnInstall;
+const errors = [];
+
+async function storage() {
+  return worker.evaluate(() => chrome.storage.local.get(null));
+}
+async function waitFor(fn, ms = 8000) {
+  const end = Date.now() + ms;
+  let last;
+  while (Date.now() < end) {
+    last = await fn();
+    if (last) return last;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return last;
+}
+
+test.before(async () => {
+  userDir = fs.mkdtempSync(path.join(os.tmpdir(), "firsthand-e2e-"));
+  context = await chromium.launchPersistentContext(userDir, {
+    headless: true,
+    channel: "chromium",
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--headless=new"],
+  });
+  await context.route(/^https:\/\/(chatgpt\.com|chat\.openai\.com)\//, (r) => r.fulfill({ contentType: "text/html", body: CHATGPT_PAGE }));
+  await context.route(/^https:\/\/gemini\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", body: GEMINI_PAGE }));
+  await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: CLAUDE_PAGE }));
+  worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
+  extId = new URL(worker.url()).host;
+  // The first-time tour opens by itself on install.
+  await new Promise((r) => setTimeout(r, 1000));
+  tourOpenedOnInstall = context.pages().some((p) => p.url().includes("report/report.html?tour=1"));
+  // Start clean, with a keep-list.
+  await worker.evaluate(() => chrome.storage.local.set({ chats: {}, settings: { onboarded: true, keepList: [{ name: "Essay writing", keywords: ["essay", "intro"] }] } }));
+  for (const p of context.pages()) if (p.url().startsWith("chrome-extension://")) await p.close();
+});
+
+test.after(async () => {
+  await context?.close();
+  fs.rmSync(userDir, { recursive: true, force: true });
+});
+
+test("ChatGPT: Enter send is captured once, with paste, think time, title and real id", async () => {
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(1200); // let content.js start and think time pass 1s
+  await page.focus("#prompt-textarea");
+  await page.evaluate(() => {
+    const dt = new DataTransfer(); dt.setData("text/plain", "x".repeat(400));
+    document.activeElement.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true }));
+  });
+  await page.fill("#prompt-textarea", "write my essay intro please");
+  await page.keyboard.press("Enter");
+  // A button click straight after the Enter must not count again.
+  await page.click("#send");
+
+  const chat = await waitFor(async () => {
+    const { chats = {} } = await storage();
+    const c = chats["chatgpt:abc-123"];
+    return c && c.title ? c : null;
+  });
+  assert.ok(chat, "chat saved under its real id");
+  const { chats } = await storage();
+  assert.equal(Object.keys(chats).filter((k) => k.includes("pending")).length, 0, "pending record renamed");
+  assert.equal(chat.msgCount, 1);
+  assert.equal(chat.firstMsg, "write my essay intro please");
+  assert.equal(chat.firstPasteChars, 400);
+  assert.equal(chat.title, "Essay intro help");
+  assert.ok(chat.thinkMs >= 1000 && chat.thinkMs < 60000, `think time ${chat.thinkMs}`);
+  assert.equal(chat.url, "https://chatgpt.com/c/abc-123"); // updated once the chat gets its address
+
+  // A second message in the same chat adds to the count but keeps the first message.
+  await page.fill("#prompt-textarea", "and the conclusion");
+  await page.click("#send");
+  const again = await waitFor(async () => ((await storage()).chats["chatgpt:abc-123"].msgCount === 2 ? true : null));
+  assert.ok(again);
+  assert.equal((await storage()).chats["chatgpt:abc-123"].firstMsg, "write my essay intro please");
+
+  const { health } = await storage();
+  assert.equal(health.chatgpt.ok, true);
+  await page.close();
+});
+
+test("other text boxes and fake key presses are never read", async () => {
+  await new Promise((r) => setTimeout(r, 500)); // let the last test's tab finish saving its active time
+  await worker.evaluate(() => chrome.storage.local.set({ chats: {} }));
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(500);
+  // Enter in a different box on the page (like custom instructions).
+  await page.fill("#custom-instructions", "my private custom instructions");
+  await page.focus("#custom-instructions");
+  await page.keyboard.press("Enter");
+  // A script on the page faking an Enter in the real message box.
+  await page.fill("#prompt-textarea", "forged by a script");
+  await page.evaluate(() => document.getElementById("prompt-textarea").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+  await page.waitForTimeout(1500);
+  const { chats } = await storage();
+  const captured = Object.values(chats).filter((c) => c.msgCount || c.firstMsg);
+  assert.deepEqual(captured, []);
+  await page.close();
+});
+
+test("Claude: button send in a rich-text box, title cleaned", async () => {
+  const page = await context.newPage();
+  await page.goto("https://claude.ai/new");
+  await page.waitForTimeout(500);
+  await page.click(".ProseMirror");
+  await page.keyboard.type("explain how a lemma differs from a theorem");
+  await page.click("#send");
+  const key = "claude:0f3e9a2c-aaaa-bbbb-cccc-111122223333";
+  const chat = await waitFor(async () => {
+    const c = (await storage()).chats[key];
+    return c && c.title ? c : null;
+  });
+  assert.ok(chat, "claude chat saved");
+  assert.equal(chat.title, "Lemma vs theorem");
+  assert.equal(chat.firstMsg, "explain how a lemma differs from a theorem");
+  assert.equal(chat.msgCount, 1);
+  await page.close();
+});
+
+test("Gemini: a send is captured (Gemini titles are often blank)", async () => {
+  const page = await context.newPage();
+  await page.goto("https://gemini.google.com/app");
+  await page.waitForTimeout(500);
+  await page.click(".ql-editor");
+  await page.keyboard.type("explain the proof of this lemma");
+  await page.keyboard.press("Enter");
+  const chat = await waitFor(async () => (await storage()).chats["gemini:9a8b7c6d5e4f"] || null);
+  assert.ok(chat, "gemini chat saved under its real id");
+  assert.equal(chat.firstMsg, "explain the proof of this lemma");
+  assert.equal(chat.title, undefined);
+  await page.close();
+});
+
+test("copying text out of the page counts characters only", async () => {
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/c/abc-123");
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    const p = document.createElement("p"); p.textContent = "an answer of thirty characters"; document.body.append(p);
+    const r = document.createRange(); r.selectNodeContents(p);
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+    document.dispatchEvent(new ClipboardEvent("copy", { bubbles: true }));
+  });
+  const n = await waitFor(async () => (await storage()).chats["chatgpt:abc-123"].copyChars || null);
+  assert.equal(n, 30);
+  await page.close();
+});
+
+test("with 'store first message' off, text is dropped but lengths kept", async () => {
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, storeFirstMsg: false } });
+  });
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(500);
+  await page.fill("#prompt-textarea", "a private message");
+  await page.keyboard.press("Enter");
+  const chat = await waitFor(async () => (await storage()).chats["chatgpt:abc-123"] || null);
+  assert.ok(chat);
+  assert.equal(chat.firstMsg, undefined);
+  assert.equal(chat.firstMsgLen, "a private message".length);
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, storeFirstMsg: true } });
+  });
+  await page.close();
+});
+
+test("pause for today: nothing is recorded until resumed", async () => {
+  await new Promise((r) => setTimeout(r, 800)); // let earlier tabs finish saving
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, pausedUntil: Date.now() + 3600e3 } });
+  });
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(500);
+  await page.fill("#prompt-textarea", "while paused");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(2500);
+  assert.equal((await storage()).chats["chatgpt:abc-123"], undefined);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extId}/popup/popup.html`);
+  assert.equal(await popup.isVisible("#paused"), true);
+  await popup.click("#pause"); // resume
+  await popup.waitForTimeout(300);
+  assert.equal(await popup.isVisible("#paused"), false);
+  assert.equal((await storage()).settings.pausedUntil, 0);
+  await popup.close();
+  await page.close();
+});
+
+test("Try first?: off by default; when on, shows for a keep-list chat and never blocks sending", async () => {
+  await new Promise((r) => setTimeout(r, 800));
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, pausedUntil: 0, tryFirst: false } });
+  });
+  let page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(400);
+  await page.click("#prompt-textarea");
+  await page.keyboard.type("help me with my essay intro");
+  await page.waitForTimeout(1800);
+  assert.equal(await page.$("[data-firsthand=try-first]"), null, "off by default");
+  await page.close();
+
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, tryFirst: true } });
+  });
+  page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(400);
+  await page.click("#prompt-textarea");
+  await page.keyboard.type("what is the capital of peru");
+  await page.waitForTimeout(1800);
+  assert.equal(await page.$("[data-firsthand=try-first]"), null, "not for chats outside the keep-list");
+  await page.fill("#prompt-textarea", "");
+  await page.keyboard.type("help me with my essay intro");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 4000 });
+  await page.keyboard.press("Enter"); // sending still works with the note open
+  const chat = await waitFor(async () => (await storage()).chats["chatgpt:abc-123"] || null);
+  assert.equal(chat.msgCount, 1);
+  await page.close();
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
+  });
+});
+
+test("popup, report and settings render without errors", async () => {
+  // Seed a week of chats so every section has something to draw.
+  await worker.evaluate(() => {
+    const now = Date.now(), day = 86400000, chats = {};
+    const msgs = ["write my essay intro", "explain my essay thesis", "format this as a table", "capital of peru"];
+    for (let i = 0; i < 12; i++) {
+      const t = now - (i % 6) * day - 3600000;
+      chats[`chatgpt:seed-${i}`] = { key: `chatgpt:seed-${i}`, site: i % 2 ? "claude" : "chatgpt", firstSendAt: t, lastSendAt: t, title: `Chat ${i}`, firstMsg: msgs[i % 4], firstMsgLen: 20, thinkMs: 5000 + i * 20000, msgCount: 1 + i, firstPasteChars: i % 3 ? 0 : 900 };
+    }
+    return chrome.storage.local.set({ chats });
+  });
+  for (const pagePath of ["popup/popup.html", "report/report.html", "options/options.html"]) {
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") pageErrors.push(m.text()); });
+    await page.goto(`chrome-extension://${extId}/${pagePath}`);
+    await page.waitForTimeout(800);
+    assert.deepEqual(pageErrors, [], `${pagePath} had errors`);
+    const text = await page.evaluate(() => document.body.innerText);
+    assert.ok(text.length > 50, `${pagePath} rendered text`);
+    await page.close();
+  }
+});
+
+test("tap a label in the weekly list to change it", async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extId}/report/report.html`);
+  await page.waitForTimeout(500);
+  await page.click("#all-chats summary");
+  const first = await page.$(".chat .label-btn");
+  await first.click();
+  await page.click(".label-menu button:has-text('Chore')");
+  const labelled = await waitFor(async () => Object.values((await storage()).chats).find((c) => c.self && c.self.override === "delegate") || null);
+  assert.ok(labelled, "override saved");
+  await page.close();
+});
+
+test("Save image downloads a 1080 x 1920 PNG of the weekly card", async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extId}/report/report.html`);
+  await page.waitForTimeout(600);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#save")]);
+  const file = path.join(userDir, "card.png");
+  await download.saveAs(file);
+  const png = fs.readFileSync(file);
+  assert.equal(png.subarray(1, 4).toString(), "PNG");
+  assert.equal(png.readUInt32BE(16), 1080);
+  assert.equal(png.readUInt32BE(20), 1920);
+  if (process.env.KEEP_CARD) fs.copyFileSync(file, process.env.KEEP_CARD);
+  await page.close();
+});
+
+test("first-time tour: opens on install, steps through, saves nothing, can be skipped", async () => {
+  assert.equal(tourOpenedOnInstall, true);
+  const before = JSON.stringify((await storage()).chats);
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extId}/report/report.html?tour=1`);
+  await page.waitForSelector(".tour-note");
+  assert.match(await page.textContent(".tour-note"), /quick tour/);
+  let steps = 0;
+  while (await page.$(".tour-note")) {
+    await page.click(".tour-note .primary");
+    steps += 1;
+    await page.waitForTimeout(150);
+    if (steps > 20) break;
+  }
+  assert.equal(steps, 9);
+  await page.waitForURL(/report\/report\.html$|options\.html/);
+  assert.equal(JSON.stringify((await storage()).chats), before, "the example week was never saved");
+
+  await page.goto(`chrome-extension://${extId}/report/report.html?tour=1`);
+  await page.waitForSelector(".tour-note");
+  await page.keyboard.press("Escape");
+  await page.waitForURL(/report\/report\.html$|options\.html/);
+  await page.close();
+});
+

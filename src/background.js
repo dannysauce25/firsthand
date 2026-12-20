@@ -6,11 +6,24 @@
 //   3. Show how many check-in questions are waiting on the toolbar icon.
 //   4. Open the setup page the first time the extension is installed.
 
-import { applyUpdate, mergeChats, getSettings, getChats, updateChats, updateChat } from "./store.js";
+import { applyUpdate, mergeChats, isPaused, getSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
 import { dayKey, previousDay, morningNotice, pickCheckinChats } from "./temperature.js";
 
 // ---- 1. Saving --------------------------------------------------------------
+// Who may send what: chat tabs may only report observations; only our own
+// pages (popup, report, settings) may label, skip, delete or change settings.
+const CHAT_TAB_MESSAGES = new Set(["chat-update", "chat-rename", "health"]);
+const PAGE_MESSAGES = new Set(["self-label", "set-label", "skip-checkin", "delete-everything", "settings-changed", "test-notice"]);
+const EXTENSION_ORIGIN = chrome.runtime.getURL("");
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  const type = msg && msg.type;
+  const allowed = (CHAT_TAB_MESSAGES.has(type) && fromChatTab(sender, chrome.runtime.id)) ||
+    (PAGE_MESSAGES.has(type) && fromExtensionPage(sender, EXTENSION_ORIGIN));
+  if (!allowed) {
+    sendResponse({ error: "not allowed" });
+    return false;
+  }
   handleMessage(msg).then(sendResponse, (err) => sendResponse({ error: String(err) }));
   return true; // tells Chrome we'll answer asynchronously
 });
@@ -18,15 +31,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 async function handleMessage(msg) {
   switch (msg.type) {
     case "chat-update": {
+      const clean = sanitizeUpdate(msg);
+      if (!clean) return { error: "bad update" };
       const settings = await getSettings();
+      if (isPaused(settings)) return { ok: true, paused: true }; // paused: record nothing
       await updateChats((chats) => {
         const existing = chats[msg.key] || { key: msg.key, site: msg.site };
-        return { ...chats, [msg.key]: applyUpdate(existing, msg, settings) };
+        return { ...chats, [msg.key]: applyUpdate(existing, clean, settings) };
       });
       await refreshBadge();
       return { ok: true };
     }
     case "chat-rename": {
+      if (!validKey(msg.from) || !validKey(msg.to) || msg.from.split(":")[0] !== msg.to.split(":")[0]) return { error: "bad rename" };
       await updateChats((chats) => {
         const pending = chats[msg.from];
         if (!pending) return chats;
@@ -38,13 +55,23 @@ async function handleMessage(msg) {
       return { ok: true };
     }
     case "health": {
+      if (!validKey(`${msg.site}:x`)) return { error: "bad site" };
       const { health = {} } = await chrome.storage.local.get("health");
-      health[msg.site] = { ok: msg.ok, detail: msg.detail, at: msg.at };
+      health[msg.site] = { ok: msg.ok === true, detail: String(msg.detail || "").slice(0, 120), at: Date.now() };
       await chrome.storage.local.set({ health });
       return { ok: true };
     }
     case "self-label": {
+      const self = msg.self || {};
+      if (typeof msg.key !== "string" || !["yes", "meh", "no"].includes(self.glad)) return { error: "bad label" };
+      msg.self = { skill: typeof self.skill === "string" ? self.skill.slice(0, 80) : null, triedFirst: typeof self.triedFirst === "boolean" ? self.triedFirst : null, glad: self.glad };
       await updateChat(msg.key, (c) => ({ ...c, self: { ...msg.self, at: Date.now() } }));
+      await refreshBadge();
+      return { ok: true };
+    }
+    case "set-label": {
+      if (typeof msg.key !== "string" || !["augment", "offload", "delegate"].includes(msg.tag)) return { error: "bad label" };
+      await updateChat(msg.key, (c) => ({ ...c, self: { override: msg.tag, at: Date.now() } }));
       await refreshBadge();
       return { ok: true };
     }
@@ -100,7 +127,7 @@ async function showMorningNotice(force = false) {
       type: "basic",
       iconUrl: chrome.runtime.getURL("icons/icon128.png"),
       title: notice.title,
-      message: notice.message + (waiting ? ` Tap for ${waiting} quick question${waiting > 1 ? "s" : ""}.` : ""),
+      message: notice.message + (waiting ? ` Tap for ${waiting} quick question${waiting > 1 ? "s" : ""}.` : "") + (isSunday ? " Your weekly card is ready." : ""),
       priority: 1,
     });
   } else if (force) {
@@ -111,22 +138,20 @@ async function showMorningNotice(force = false) {
       message: "Nothing to report. The water is cool.",
     });
   }
-  if (isSunday) {
-    chrome.notifications.create("weekly", {
-      type: "basic",
-      iconUrl: chrome.runtime.getURL("icons/icon128.png"),
-      title: "Your weekly Firsthand report is ready",
-      message: "Seven days of water temperature, and which skills you kept firsthand.",
-    });
-  }
 }
 
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === "morning") showMorningNotice().then(refreshBadge);
+  if (alarm.name === "morning") pruneText().then(showMorningNotice).then(refreshBadge);
 });
 
+// Message text and titles are kept for 60 days (long enough for every number
+// Firsthand shows), then deleted. Counts and times stay.
+async function pruneText() {
+  await updateChats((chats) => pruneOldText(chats, Date.now()));
+}
+
 chrome.notifications.onClicked.addListener((id) => {
-  const page = id === "weekly" ? "report/report.html" : "report/report.html#checkin";
+  const page = "report/report.html#checkin";
   chrome.tabs.create({ url: chrome.runtime.getURL(page) });
   chrome.notifications.clear(id);
 });
@@ -146,11 +171,12 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await refreshBadge();
   const settings = await getSettings();
   if (details.reason === "install" || !settings.onboarded) {
-    chrome.tabs.create({ url: chrome.runtime.getURL("options/options.html#welcome") });
+    chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html?tour=1") });
   }
 });
 
 chrome.runtime.onStartup.addListener(async () => {
+  await pruneText();
   await scheduleMorningAlarm();
   await refreshBadge();
 });

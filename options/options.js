@@ -1,10 +1,15 @@
 // options.js — settings: keep-list, notice time, privacy, export and delete.
 import { getSettings, saveSettings, getChats } from "../src/store.js";
-import { SKILL_PRESETS } from "../src/classify.js";
+import { SKILL_PRESETS, CHORE_PRESETS } from "../src/classify.js";
 import { el } from "../shared/checkin.js";
+import { installFilters, frogPot } from "../shared/art.js";
+
+installFilters();
+document.getElementById("welcome-pot").append(frogPot(15, { title: "A frog relaxing in cool water" }));
 
 const $ = (id) => document.getElementById(id);
 const MAX_SKILLS = 3;
+const MAX_CHORES = 6;
 let settings;
 
 function flash(id, text = "Saved") {
@@ -17,6 +22,28 @@ async function save(flashId) {
   await saveSettings(settings);
   await chrome.runtime.sendMessage({ type: "settings-changed" });
   if (flashId) flash(flashId);
+}
+
+function renderChores() {
+  settings.choreList = settings.choreList || [];
+  const chosen = settings.choreList.map((s) => s.name);
+  const keep = settings.keepList.map((s) => s.name);
+  $("chore-presets").replaceChildren(...CHORE_PRESETS.filter((p) => !keep.includes(p.name)).map((p) => {
+    const on = chosen.includes(p.name);
+    const b = el("button", { type: "button", "aria-pressed": String(on) }, p.name);
+    b.addEventListener("click", () => {
+      if (on) settings.choreList = settings.choreList.filter((s) => s.name !== p.name);
+      else if (settings.choreList.length < MAX_CHORES) settings.choreList.push({ name: p.name, keywords: [...p.keywords] });
+      else return flash("saved-chores", "Six is the limit.");
+      renderChores();
+      save("saved-chores");
+    });
+    return b;
+  }), ...settings.choreList.filter((c) => !CHORE_PRESETS.some((p) => p.name === c.name)).map((c) => {
+    const b = el("button", { type: "button", "aria-pressed": "true", title: "Click to remove" }, c.name);
+    b.addEventListener("click", () => { settings.choreList = settings.choreList.filter((s) => s !== c); renderChores(); save("saved-chores"); });
+    return b;
+  }));
 }
 
 function renderSkills() {
@@ -66,14 +93,26 @@ async function init() {
     save("saved-skills");
   });
 
+  renderChores();
+  $("add-chore").addEventListener("click", () => {
+    const name = $("chore-name").value.trim();
+    if (!name) return;
+    if (settings.choreList.length >= MAX_CHORES) return flash("saved-chores", "Six is the limit.");
+    settings.choreList.push({ name, keywords: [name.toLowerCase()] });
+    $("chore-name").value = "";
+    renderChores();
+    save("saved-chores");
+  });
+
   $("notice-time").value = settings.noticeTime;
   $("notice-time").addEventListener("change", () => { settings.noticeTime = $("notice-time").value || "09:00"; save(); });
   $("test-notice").addEventListener("click", () => chrome.runtime.sendMessage({ type: "test-notice" }));
 
   $("store-msg").checked = settings.storeFirstMsg;
   $("store-msg").addEventListener("change", () => { settings.storeFirstMsg = $("store-msg").checked; save("saved-privacy"); });
-  $("defer").checked = settings.deferEnabled;
-  $("defer").addEventListener("change", () => { settings.deferEnabled = $("defer").checked; save("saved-privacy"); });
+
+  $("try-first").checked = !!settings.tryFirst;
+  $("try-first").addEventListener("change", () => { settings.tryFirst = $("try-first").checked; save("saved-try"); });
 
   const chats = await getChats();
   $("data-count").textContent = `${Object.keys(chats).length} chats saved so far.`;
@@ -101,3 +140,5 @@ async function init() {
 }
 
 init();
+
+document.getElementById("replay-tour").addEventListener("click", () => { location.href = chrome.runtime.getURL("report/report.html?tour=1"); });

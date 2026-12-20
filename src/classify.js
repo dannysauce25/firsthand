@@ -11,12 +11,19 @@
  * (see temperature.js): "kept" = you did the thinking, "handover" = handed
  * over without a first try, "none" = an endorsed chore, not counted at all.
  */
+// `label` is the research name (fine print); `plain` is what people see.
+export const PLAIN = {
+  kept: { label: "I did it", color: "#9dbb84", example: "\"Why is my proof wrong?\" You did the thinking; AI helped." },
+  handover: { label: "Outsourced", color: "#e8603c", example: "\"Write my essay intro.\" A skill you want to keep, handed over without a try." },
+  none: { label: "Chore", color: "#9cc5d6", example: "\"Format my references.\" Fine to hand off. Doesn't change your water." },
+};
+
 export const TAGS = {
-  augment:  { label: "Augment",  outcome: "kept",     color: "#3b8f6e", meaning: "You used AI to think better, not to skip the thinking." },
-  delegate: { label: "Delegate", outcome: "none",     color: "#7aa6c2", meaning: "A chore you don't need to get good at." },
-  reflex:   { label: "Reflex",   outcome: "handover", color: "#e8b33a", meaning: "Asked out of habit; you could have done it in your head." },
-  offload:  { label: "Offload",  outcome: "handover", color: "#ff6b2c", meaning: "A skill on your keep-list, handed over without a first try." },
-  defer:    { label: "Defer",    outcome: "handover", color: "#c2366b", meaning: "You let AI make a judgment call that was yours." },
+  augment:  { label: "Augment",  outcome: "kept",     color: "#9dbb84", meaning: "You used AI to think better, not to skip the thinking." },
+  delegate: { label: "Delegate", outcome: "none",     color: "#9cc5d6", meaning: "A chore you don't need to get good at." },
+  reflex:   { label: "Reflex",   outcome: "handover", color: "#e9b949", meaning: "Asked out of habit; you could have done it in your head." },
+  offload:  { label: "Offload",  outcome: "handover", color: "#e8603c", meaning: "A skill on your keep-list, handed over without a first try." },
+  defer:    { label: "Defer",    outcome: "handover", color: "#c97a9a", meaning: "You let AI make a judgment call that was yours." },
 };
 
 export const OUTCOME_LABELS = { kept: "Kept", handover: "Handed over", none: "Not counted" };
@@ -30,6 +37,19 @@ export const SKILL_PRESETS = [
   { name: "Writing messages", keywords: ["email", "reply", "message", "text to", "dm"] },
   { name: "Language learning", keywords: ["translate", "grammar", "korean", "french", "spanish", "japanese", "vocabulary"] },
 ];
+
+/** Things people are usually happy to outsource, for the "fine to outsource" list. */
+export const CHORE_PRESETS = [
+  { name: "Emails", keywords: ["email", "reply to", "cover letter"] },
+  { name: "Formatting", keywords: ["format", "table", "markdown", "latex", "convert"] },
+  { name: "Citations", keywords: ["cite", "citation", "bibliography", "references", "apa", "mla"] },
+  { name: "Translating", keywords: ["translate", "translation"] },
+  { name: "Scheduling and admin", keywords: ["schedule", "calendar", "agenda", "itinerary", "form"] },
+  { name: "Recipes and errands", keywords: ["recipe", "grocery", "shopping list", "packing list"] },
+];
+
+/** Labels you can set on any chat in the weekly report. */
+export const OVERRIDES = ["augment", "offload", "delegate"];
 
 // ---- Word lists the rules use ---------------------------------------------
 // "Do it for me" wording.
@@ -69,6 +89,7 @@ function escapeRegExp(s) {
 
 /** Turn your three check-in answers into a tag. */
 export function tagFromSelfLabel(self) {
+  if (OVERRIDES.includes(self.override)) return self.override; // set directly in the weekly report
   if (self.skill) return self.triedFirst ? "augment" : "offload";
   return self.glad === "yes" ? "delegate" : "reflex";
 }
@@ -150,7 +171,8 @@ export function fitWeights(chats, settings = {}, { lambda = 1, steps = 200, rate
 }
 
 /** P(handed over) and P(kept) for a chat; the rest is P(chore). */
-function outcomeProbs(tag, skill, chat, settings, weights) {
+function outcomeProbs(tag, skill, chat, settings, weights, chore = false) {
+  if (chore) return { handover: 0, kept: 0 }; // on your "fine to outsource" list: never counts
   const choreProb = skill ? 0 : tag === "delegate" ? CHORE_PROB : OTHER_CHORE_PROB;
   const h = handoverProb(features(chat, settings), weights);
   return { handover: (1 - choreProb) * h, kept: (1 - choreProb) * (1 - h) };
@@ -172,19 +194,20 @@ function selfOutcome(tag) {
  */
 export function classify(chat, settings, weights = PRIOR_WEIGHTS) {
   const r = classifyTag(chat, settings);
-  const probs = r.source === "you" ? selfOutcome(r.tag) : outcomeProbs(r.tag, r.skill, chat, settings, weights);
+  const probs = r.source === "you" ? selfOutcome(r.tag) : outcomeProbs(r.tag, r.skill, chat, settings, weights, r.chore);
   return { ...r, ...probs };
 }
 
 /** The display tag: your answer if you gave one, otherwise the keyword rules. */
 function classifyTag(chat, settings) {
   // 1. Your own answer always wins.
+  const text = `${chat.title || ""} ${chat.firstMsg || ""}`;
   if (chat.self) {
     const tag = tagFromSelfLabel(chat.self);
-    return { tag, confidence: 1, why: "Your check-in answer.", skill: chat.self.skill || null, source: "you" };
+    const skill = chat.self.override ? matchSkill(text, settings.keepList) : chat.self.skill || null;
+    return { tag, confidence: 1, why: chat.self.override ? "You set this label." : "Your check-in answer.", skill, source: "you" };
   }
 
-  const text = `${chat.title || ""} ${chat.firstMsg || ""}`;
   const opening = (chat.firstMsg || chat.title || "").slice(0, 160);
   const skill = matchSkill(text, settings.keepList);
   const doIt = DO_IT.test(opening);
@@ -207,7 +230,11 @@ function classifyTag(chat, settings) {
     return rules("augment", 0.45, `${skill}, but no sign you skipped your own attempt.`);
   }
 
-  // 4. Everything else.
+  // 4. On your "fine to outsource" list: always a chore, never counted.
+  const choreSkill = matchSkill(text, settings.choreList);
+  if (choreSkill) return { ...rules("delegate", 0.9, `On your "fine to outsource" list: ${choreSkill}.`), chore: true };
+
+  // 5. Everything else.
   if (CHORE.test(opening) || doIt) return rules("delegate", 0.6, "A task-type request outside your keep-list.");
   if ((chat.firstMsgLen || opening.length) < 80 && (chat.msgCount || 1) <= 2) {
     return rules("reflex", 0.55, "A quick one-off question.");

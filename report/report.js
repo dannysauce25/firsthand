@@ -1,62 +1,100 @@
-// report.js — the weekly report page. Works from day one ("this week so far").
+// report.js — the weekly page: a Wrapped-style summary card you can save as
+// an image, yesterday's check-in, then the details. Works from day one.
 import { getChats, getSettings } from "../src/store.js";
-import { TAGS, OUTCOME_LABELS } from "../src/classify.js";
+import { TAGS, PLAIN } from "../src/classify.js";
+const pill = (outcome) => el("span", { class: "tag", style: `background:${PLAIN[outcome].color}` }, PLAIN[outcome].label);
 import { dayKey, previousDay, summarizeWeek, pickCheckinChats, classifyAll, formatTemp, tempChange } from "../src/temperature.js";
+import { usage, formatMinutes, conversationEquivalent, waterMood, skillTally } from "../src/quantity.js";
 import { renderCheckin, el, tagPill } from "../shared/checkin.js";
+import { installFilters, summaryCardMarkup, inlineFontCss, downloadCardPng, waterColor } from "../shared/art.js";
 import { timeOfDay, siteLabel } from "../shared/format.js";
+import { startTour } from "../shared/tour.js";
+import { demoChats, DEMO_SETTINGS } from "../src/demo.js";
 
+installFilters();
 const $ = (id) => document.getElementById(id);
 const dayName = (key, opts) => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, opts); };
+let cardData = null;
+// ?tour=1: the first-time tour, over a made-up example week (never saved).
+const TOUR = new URLSearchParams(location.search).has("tour");
+
+async function load() {
+  if (TOUR) return [demoChats(Date.now()), DEMO_SETTINGS];
+  return Promise.all([getChats(), getSettings()]);
+}
 
 async function render() {
-  const [chats, settings] = await Promise.all([getChats(), getSettings()]);
+  const [chats, settings] = await load();
   const today = dayKey(Date.now());
   const all = classifyAll(chats, settings);
   const week = summarizeWeek(chats, settings, today, all);
   const lastWeek = summarizeWeek(chats, settings, previousDay(today, 7), all);
+  const range = `${dayName(week.days[0].day, { month: "short", day: "numeric" })} – ${dayName(today, { month: "short", day: "numeric" })}`;
+  $("range").textContent = range;
 
-  // ---- Hero
-  $("range").textContent = `${dayName(week.days[0].day, { month: "short", day: "numeric" })} to ${dayName(today, { month: "short", day: "numeric" })}`;
-  $("temp").textContent = formatTemp(week.temp);
-  const diff = tempChange(week.temp, lastWeek.temp);
-  if (week.temp == null) $("change").textContent = "No chats captured yet. Use ChatGPT or Claude as usual and come back.";
-  else if (week.temp.warmingUp) $("change").textContent = "Warming up: a few more chats and Firsthand can read your temperature.";
-  else if (diff == null) $("change").textContent = "Your first week. Next week you'll see the change.";
-  else $("change").textContent = diff === 0 ? "Same as last week." : diff < 0 ? `Down ${-diff}° from last week. Cooler water.` : `Up ${diff}° from last week.`;
-  const labelled = week.chats.filter((c) => c.result.source === "you").length;
-  $("figs").replaceChildren(
-    el("div", {}, el("b", {}, String(week.count)), "chats"),
-    el("div", {}, el("b", {}, String(week.counts.offload)), "offloads"),
-    el("div", {}, el("b", {}, String(week.counts.augment)), "augments"),
-    el("div", {}, el("b", {}, `${labelled}`), "labelled by you"),
-  );
-  const level = !week.temp || week.temp.warmingUp ? 0 : Math.max(8, week.temp.temp) / 100;
-  $("water").setAttribute("y", String(220 - 160 * level));
-  $("water").setAttribute("height", String(160 * level));
+  renderHero(week, lastWeek, settings, range);
 
   // ---- Check-in for yesterday
   const waiting = pickCheckinChats(chats, settings, previousDay(today));
   $("checkin-section").hidden = waiting.length === 0 || settings.keepList.length === 0;
-  renderCheckin($("checkin-box"), waiting, settings, () => setTimeout(renderNumbersOnly, 300));
+  renderCheckin($("checkin-box"), waiting, settings, () => setTimeout(renderNumbersOnly, 300), { demo: TOUR });
   if (location.hash === "#checkin" && waiting.length) $("checkin").scrollIntoView();
 
   renderBody(week, settings);
 }
 
+function renderHero(week, lastWeek, settings, range) {
+  const u = usage(week.chats);
+  const tally = skillTally(week.chats, settings.keepList);
+  cardData = {
+    range,
+    temp: week.temp,
+    mood: waterMood(week.temp),
+    minutesText: formatMinutes(u.minutes),
+    equivalent: conversationEquivalent(u.minutes),
+    usage: u,
+    busiest: (() => {
+      const best = [...week.days].sort((a, b) => usage(b.chats).minutes - usage(a.chats).minutes)[0];
+      return best && best.count ? dayName(best.day, { weekday: "long" }) : null;
+    })(),
+    skills: tally.skills,
+    other: tally.other,
+  };
+  // Our own markup; every piece of user text in it goes through esc().
+  $("card").innerHTML = summaryCardMarkup(cardData);
+
+  // The story beside the card, in plain sentences.
+  const lines = [];
+  if (week.count === 0) {
+    lines.push("No chats yet this week.", "Use ChatGPT, Claude or Gemini as usual and come back.");
+  } else {
+    lines.push(`You spent <em>${formatMinutes(u.minutes)}</em> with AI this week.`);
+    lines.push(`That's ${conversationEquivalent(u.minutes)}.`);
+    lines.push(`${u.turns} back-and-forths, ${u.perChat} per chat.`);
+    const diff = tempChange(week.temp, lastWeek.temp);
+    if (week.temp.warmingUp) lines.push("The water is still warming up. A few more chats and Firsthand can read it.");
+    else if (diff == null) lines.push(`Your water: ${formatTemp(week.temp)}. Next week you'll see the change.`);
+    else lines.push(diff === 0 ? "Same water as last week." : diff < 0 ? `Down <em>${-diff}°</em> from last week. Cooler water.` : `Up ${diff}° from last week.`);
+  }
+  // Only numbers and our own words go into these lines, never chat text.
+  $("story").innerHTML = lines.map((l) => `<p>${l}</p>`).join("");
+}
+
 function renderBody(week, settings) {
-  // ---- Day bars
-  // Each bar = the temperature at the end of that day.
+  // ---- Day bars: height = water at the end of the day, colour = how warm.
   $("bars").replaceChildren(...week.days.map((d) => {
     const readable = d.temp && !d.temp.warmingUp;
-    const bar = el("div", { class: readable ? "" : "empty", style: `height:${readable ? Math.max(4, d.temp.temp) : 2}%`, title: `${d.day}: ${formatTemp(d.temp)}, ${d.count} chat${d.count === 1 ? "" : "s"}` });
-    if (readable) bar.append(el("span", {}, formatTemp(d.temp)));
+    const h = readable ? Math.max(6, d.temp.temp) : 3;
+    const mins = usage(d.chats).minutes;
+    const fill = el("div", { class: "fill", style: `height:${h}%;background:${readable ? waterColor(d.temp.temp) : "var(--rule)"}` });
+    const bar = el("div", { class: "b", title: `${d.day}: ${formatTemp(d.temp)}, ${d.count} chat${d.count === 1 ? "" : "s"}, ${formatMinutes(mins)}` }, fill);
+    if (readable) bar.append(el("span", { class: "v", style: `bottom:calc(${h}% + 2px)` }, formatTemp(d.temp)));
     return bar;
   }));
-  $("bar-labels").replaceChildren(...week.days.map((d) => el("span", {}, dayName(d.day, { weekday: "short" }))));
-
-  // ---- Tag split
-  $("split").replaceChildren(...Object.entries(week.counts).filter(([, n]) => n).map(([t, n]) => el("span", { style: `width:${(100 * n) / week.count}%;background:${TAGS[t].color}`, title: `${TAGS[t].label}: ${n}` })));
-  $("keys").replaceChildren(...Object.entries(TAGS).filter(([t]) => t !== "defer" || settings.deferEnabled).map(([t, info]) => el("span", {}, el("i", { style: `background:${info.color}` }), `${info.label} ${week.counts[t]}`)));
+  $("bar-labels").replaceChildren(...week.days.map((d) => {
+    const mins = usage(d.chats).minutes;
+    return el("span", {}, dayName(d.day, { weekday: "short" }), el("br"), d.count ? `${mins}m` : "");
+  }));
 
   // ---- Keep-list skills
   if (settings.keepList.length === 0) $("skills").replaceChildren(el("p", {}, "No keep-list yet. Pick up to 3 skills in Settings."));
@@ -65,33 +103,87 @@ function renderBody(week, settings) {
     for (const d of week.days) {
       const touched = d.chats.filter((c) => c.result.skill === skill.name);
       const offloaded = touched.some((c) => c.result.tag === "offload");
-      const color = offloaded ? TAGS.offload.color : touched.length ? TAGS.augment.color : "";
+      const color = offloaded ? PLAIN.handover.color : touched.length ? PLAIN.kept.color : "";
       dots.append(el("i", { style: color ? `background:${color}` : "", title: `${d.day}: ${offloaded ? "handed over" : touched.length ? "used AI, did own thinking" : "no AI"}` }));
     }
     return el("div", { class: "skill" }, el("span", {}, skill.name), dots);
   }));
 
-  // ---- Every chat
+  // ---- Every chat (folded away by default)
+  $("all-chats-label").textContent = `Every chat this week (${week.count})`;
   const days = [...week.days].reverse().filter((d) => d.count);
   $("days").replaceChildren(...(days.length ? days.map((d) => el("div", { class: "day" },
     el("h3", {}, `${dayName(d.day, { weekday: "long", month: "short", day: "numeric" })} · ${d.handedOver} of ${d.count} handed over`),
     ...d.chats.map((c) => el("div", { class: "chat" },
       el("time", {}, timeOfDay(c.firstSendAt)),
-      tagPill(c.result.tag),
+      labelButton(c),
       el("span", { class: "t" }, c.title || (c.firstMsg || "Untitled chat").slice(0, 90)),
-      el("span", { class: "w" }, `${siteLabel(c.site)} · ${c.result.source === "you" ? "You" : "Guess"}: ${c.result.why}`),
+      el("span", { class: "w" }, `${siteLabel(c.site)} · ${c.msgCount || 0} message${c.msgCount === 1 ? "" : "s"} · ${c.result.source === "you" ? "You" : "Guess"}: ${c.result.why}`),
     )),
   )) : [el("p", { class: "note" }, "No chats this week yet.")]));
 
   // ---- Rubric
-  $("rubric").tBodies[0].replaceChildren(...Object.entries(TAGS).map(([t, info]) => el("tr", {}, el("td", {}, tagPill(t)), el("td", {}, OUTCOME_LABELS[info.outcome]), el("td", {}, info.meaning + (t === "defer" && !settings.deferEnabled ? " (off; turn on in Settings)" : "")))));
+  $("rubric").tBodies[0].replaceChildren(...Object.entries(TAGS).filter(([t]) => t !== "defer" || settings.deferEnabled).map(([t, info]) => el("tr", {}, el("td", {}, tagPill(t)), el("td", {}, info.label), el("td", {}, info.meaning))));
+}
+
+/** A chat's label as a button: tap it to choose I did it / Outsourced / Chore. */
+function labelButton(chat) {
+  const pillEl = tagPill(chat.result.tag);
+  const b = el("button", { type: "button", class: "label-btn", "aria-label": `Label: ${pillEl.textContent}. Change it`, title: "Change this label" }, pillEl);
+  b.addEventListener("click", () => {
+    const menu = el("span", { class: "row label-menu", role: "group", "aria-label": "Choose a label" },
+      ...[["augment", "kept"], ["offload", "handover"], ["delegate", "none"]].map(([tag, outcome]) => {
+        const opt = el("button", { type: "button", class: "tag", style: `background:${PLAIN[outcome].color};border:0` }, PLAIN[outcome].label);
+        opt.addEventListener("click", async () => {
+          if (!TOUR) await chrome.runtime.sendMessage({ type: "set-label", key: chat.key, tag });
+          renderNumbersOnly();
+        });
+        return opt;
+      }));
+    b.replaceWith(menu);
+    menu.querySelector("button").focus();
+  });
+  return b;
 }
 
 async function renderNumbersOnly() {
-  const [chats, settings] = await Promise.all([getChats(), getSettings()]);
-  const week = summarizeWeek(chats, settings, dayKey(Date.now()));
-  $("temp").textContent = formatTemp(week.temp);
+  if (TOUR) return;
+  const [chats, settings] = await load();
+  const today = dayKey(Date.now());
+  const all = classifyAll(chats, settings);
+  const week = summarizeWeek(chats, settings, today, all);
+  renderHero(week, summarizeWeek(chats, settings, previousDay(today, 7), all), settings, $("range").textContent);
   renderBody(week, settings);
 }
 
-render();
+$("save").addEventListener("click", async () => {
+  if (!cardData) return;
+  const button = $("save");
+  button.disabled = true;
+  try {
+    await downloadCardPng(summaryCardMarkup(cardData, await inlineFontCss()), `firsthand-${dayKey(Date.now())}.png`);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+render().then(() => { if (TOUR) runTour(); });
+
+async function runTour() {
+  document.querySelector(".top h1").append(el("span", { class: "demo-ribbon" }, "example week"));
+  startTour([
+    { art: true, title: "Let's take a quick tour", body: "It takes about 30 seconds. We'll walk through an example week, so you know what to expect.", next: "Take the tour" },
+    { target: "#card", title: "Your week, as a card", body: ["Every week Firsthand draws your water.", "Cooler water means you did more of your own thinking on the skills you care about. Hotter means you handed more of them to AI."] },
+    { target: "#story", title: "How much, in real life", body: "Time with AI, how many back-and-forths, and what that would be as a real conversation." },
+    { target: "#save", title: "Share it if you like", body: "Save the card as an image for your story. It shows totals only, never your chats." },
+    { target: "#checkin-section", title: "Three taps each morning", body: "Firsthand guesses how each chat went. For a few of yesterday's chats it asks you, and your answer always wins." },
+    { title: "Three kinds of chats", body: ["kept", "handover", "none"].map((o) => el("span", { style: "display:block;text-align:left" }, pill(o), " ", PLAIN[o].example)) },
+    { target: "#skills", title: "Your keep-list", body: "Up to 3 skills you want to keep doing yourself. One circle a day shows whether you handed it over." },
+    { title: "Everything stays here", body: ["Firsthand reads only what you type into ChatGPT, Claude or Gemini, never the AI's replies.", "Nothing is sent anywhere. Message text is deleted after 60 days."] },
+    { title: "Pick your keep-list", body: "Choose up to 3 skills, then use AI as you normally would. Tip: pin the frog to your toolbar (puzzle-piece menu → pin).", next: "Choose my skills" },
+  ], async (skipped) => {
+    const settings = await getSettings();
+    if (!settings.onboarded) location.href = chrome.runtime.getURL("options/options.html#welcome");
+    else location.href = chrome.runtime.getURL("report/report.html");
+  });
+}

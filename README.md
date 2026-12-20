@@ -1,6 +1,6 @@
-# Firsthand v0.1
+# Firsthand
 
-A Chrome extension that notices how you use ChatGPT and Claude.ai, guesses whether each chat was
+A Chrome extension that notices how you use ChatGPT, Claude and Gemini.ai, guesses whether each chat was
 **augment, delegate, reflex, offload** (or **defer**, off by default), asks you about at most 3 of
 yesterday's chats each morning, and shows the frog's water temperature. Cooler is better.
 
@@ -13,10 +13,10 @@ type, never the AI's replies.
 2. In Chrome, open `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose the unzipped `firsthand` folder.
-5. A welcome page opens. Pick up to 3 skills for your keep-list.
+5. A 30-second tour opens over an example week (skip it any time). Then pick up to 3 skills for your keep-list.
 6. Pin the frog icon (puzzle-piece menu → pin).
 
-Then use ChatGPT or Claude as usual. After your first message, click the frog icon: the site's dot
+Then use ChatGPT, Claude or Gemini as usual. After your first message, click the frog icon: the site's dot
 should be green. **If it stays grey after you send a message, capture is broken on that site.**
 Tell whoever gave you the extension, and include the site name.
 
@@ -25,6 +25,26 @@ Tell whoever gave you the extension, and include the site name.
 Site, chat address, title, time from opening a new chat to your first send ("think time"),
 your first message (first 500 characters; can be turned off in Settings), how many messages you
 sent, characters pasted into the box, characters copied out of the page.
+
+## Privacy and security
+
+Firsthand sits next to private conversations, so it is built to read as little as possible and keep it
+safe:
+
+- **No network at all.** No servers, no analytics. The pages' security policy blocks network requests
+  (`connect-src 'self'`), and the extension asks for no website access beyond the two chat sites.
+- **Only your message box.** It reads the site's own message box when you press send, nothing else on
+  the page: not the AI's replies, not custom instructions or other text boxes. Fake key presses made by
+  a page script are ignored. Paste and copy are counted in characters; their content is never kept.
+- **Text is deleted after 60 days.** Your first message (first 500 characters, can be turned off) and
+  chat titles are removed after 60 days. Counts and times stay.
+- **Checked before saving.** Chat tabs can only report observations, and every field is checked for
+  type and size. Only Firsthand's own pages can save check-in answers, change settings or delete data.
+- **Never in incognito.** The extension can't be turned on in incognito windows.
+- **The shareable image** shows skill names and totals only, never chat titles or messages.
+- **What it can't protect against:** anyone who can use your Chrome profile can open the report. Data
+  sits in Chrome's local extension storage, which is not encrypted. Use Delete everything in Settings
+  before handing over the computer.
 
 ## How the guess works
 
@@ -57,11 +77,11 @@ No build step. Plain JavaScript; edit a file, then press the reload arrow on `ch
 | `src/temperature.js` | Temperature, daily and weekly summaries, notice text (pure, tested) |
 | `shared/` | Styles, the check-in component, small helpers |
 | `popup/`, `report/`, `options/` | The three pages |
-| `tests/` | `npm test` (needs Node 20+; no installs) |
+| `tests/` | `npm test`: unit tests (Node 20+, no installs). `npm run test:e2e`: loads the real extension in Chromium against stand-in ChatGPT, Claude and Gemini pages (needs Playwright) |
 
 ## Known limits of v0.1
 
-- Tested end to end in Chrome against stand-in pages shaped like ChatGPT and Claude.ai, **not yet on
+- Tested end to end in Chrome against stand-in pages shaped like ChatGPT, Claude and Gemini.ai, **not yet on
   the live sites**. The first real-world check is the green dots.
 - Only chats where you send a message in this browser are counted. Phone apps and other browsers
   are invisible, so treat the numbers as a lower bound.

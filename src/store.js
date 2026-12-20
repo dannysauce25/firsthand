@@ -8,15 +8,30 @@
 // A saved chat looks like:
 //   { key, site, url, title, openedAt, firstSendAt, lastSendAt, thinkMs,
 //     firstMsg, firstMsgLen, firstPasteChars, msgCount, pasteChars, copyChars,
+//     activeMs, nudge,
 //     self: { skill, triedFirst, glad, at } | undefined, checkinSkipped }
 
 export const DEFAULT_SETTINGS = {
   keepList: [],
+  choreList: [],     // "fine to outsource": these never heat the water
   noticeTime: "09:00",
   storeFirstMsg: true,
   deferEnabled: false,
   onboarded: false,
+  pausedUntil: 0,   // while Date.now() < this, nothing is recorded
+  tryFirst: false,  // the optional "Try first?" note
 };
+
+/** Midnight tonight, local time: "pause for today" lasts until then. */
+export function endOfToday(now = Date.now()) {
+  const d = new Date(now);
+  d.setHours(24, 0, 0, 0);
+  return d.getTime();
+}
+
+export function isPaused(settings, now = Date.now()) {
+  return now < (settings.pausedUntil || 0);
+}
 
 /**
  * Merge one update from content.js into a chat. Pure function (tested).
@@ -39,7 +54,7 @@ export function applyUpdate(chat, update, { storeFirstMsg = true } = {}) {
 export function mergeChats(older, newer) {
   const merged = { ...newer };
   for (const [k, v] of Object.entries(older)) {
-    if (typeof v === "number" && ["msgCount", "pasteChars", "copyChars"].includes(k)) merged[k] = (merged[k] || 0) + v;
+    if (typeof v === "number" && ["msgCount", "pasteChars", "copyChars", "activeMs"].includes(k)) merged[k] = (merged[k] || 0) + v;
     else if (merged[k] === undefined || merged[k] === null) merged[k] = v;
   }
   return merged;
@@ -81,4 +96,104 @@ export function updateChats(fn) {
 
 export function updateChat(key, fn) {
   return updateChats((chats) => (chats[key] ? { ...chats, [key]: fn(chats[key]) } : chats));
+}
+
+// ---- Safety checks (pure, tested) ------------------------------------------
+// Everything content.js sends is checked before it's saved: only known fields,
+// the right types, bounded sizes. So even a confused or tampered-with chat tab
+// can't write anything else (for example a fake check-in answer).
+
+/** The chat sites and their hosts. Must match src/sites.js (a test checks). */
+export const SITE_HOSTS = {
+  chatgpt: ["chatgpt.com", "chat.openai.com"],
+  claude: ["claude.ai"],
+  gemini: ["gemini.google.com"],
+};
+
+export const TEXT_RETENTION_DAYS = 60; // after this, message text and titles are deleted; counts stay
+
+const KEY_RE = /^([a-z]+):([A-Za-z0-9-]{1,100})$/;
+const isNum = (v, max = 1e12) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max;
+const isStr = (v, max) => typeof v === "string" && v.length <= max;
+
+const FIELDS = {
+  set: { lastSendAt: (v) => isNum(v), url: (v) => isStr(v, 2048), title: (v) => isStr(v, 300) },
+  setOnce: {
+    openedAt: (v) => isNum(v), firstSendAt: (v) => isNum(v), thinkMs: (v) => v === null || isNum(v, 864e5),
+    firstMsg: (v) => isStr(v, 500), firstMsgLen: (v) => isNum(v, 1e7), firstPasteChars: (v) => isNum(v, 1e8),
+    nudge: (v) => v === "accepted" || v === "dismissed",
+  },
+  inc: {
+    msgCount: (v) => isNum(v, 100), pasteChars: (v) => isNum(v, 1e8), copyChars: (v) => isNum(v, 1e8),
+    activeMs: (v) => isNum(v, 864e5),
+  },
+};
+
+/** Is this a well-formed chat key ("claude:abc-123") for a known site? */
+export function validKey(key, site) {
+  const m = typeof key === "string" && KEY_RE.exec(key);
+  return !!m && m[1] in SITE_HOSTS && (site === undefined || m[1] === site);
+}
+
+/** Is `url` an https address on one of that site's hosts? */
+export function urlOnSite(url, site) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && (SITE_HOSTS[site] || []).includes(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Check a "chat-update" message. Returns a clean update with only allowed,
+ * well-typed fields, or null if the message itself is malformed.
+ */
+export function sanitizeUpdate(msg) {
+  if (!msg || !validKey(msg.key, msg.site)) return null;
+  const clean = {};
+  for (const [part, rules] of Object.entries(FIELDS)) {
+    const given = msg[part];
+    if (given == null) continue;
+    if (typeof given !== "object") return null;
+    const out = {};
+    for (const [k, v] of Object.entries(given)) {
+      if (!(k in rules) || !rules[k](v)) continue; // unknown or bad field: dropped
+      if (k === "url" && !urlOnSite(v, msg.site)) continue;
+      out[k] = v;
+    }
+    if (Object.keys(out).length) clean[part] = out;
+  }
+  return clean;
+}
+
+/** Was this message sent by our own content script, from a chat site tab? */
+export function fromChatTab(sender, extensionId) {
+  if (!sender || sender.id !== extensionId || !sender.tab || !sender.url) return false;
+  try {
+    const host = new URL(sender.url).hostname;
+    return Object.values(SITE_HOSTS).some((hosts) => hosts.includes(host));
+  } catch {
+    return false;
+  }
+}
+
+/** Was this message sent by one of our own pages (popup, report, settings)? */
+export function fromExtensionPage(sender, extensionOrigin) {
+  return !!sender && typeof sender.url === "string" && sender.url.startsWith(extensionOrigin);
+}
+
+/** Delete message text and titles from chats older than TEXT_RETENTION_DAYS. Pure. */
+export function pruneOldText(chats, now, days = TEXT_RETENTION_DAYS) {
+  const cutoff = now - days * 864e5;
+  let changed = false;
+  const next = {};
+  for (const [k, c] of Object.entries(chats)) {
+    if ((c.firstSendAt || c.lastSendAt || now) < cutoff && (c.firstMsg !== undefined || c.title !== undefined)) {
+      const { firstMsg, title, ...rest } = c;
+      next[k] = rest;
+      changed = true;
+    } else next[k] = c;
+  }
+  return changed ? next : chats;
 }

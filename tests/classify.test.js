@@ -82,3 +82,23 @@ test("check-in answers tune the weights toward what you said", () => {
   assert.ok(handoverProb(x, w) < handoverProb(x));
   assert.deepEqual(fitWeights([], settings), PRIOR_WEIGHTS);
 });
+
+test("the 'fine to outsource' list always counts as a chore, but the keep-list wins", () => {
+  const s = { ...settings, choreList: [{ name: "Emails", keywords: ["email"] }] };
+  const r = classify({ firstMsg: "write an email to my landlord", firstPasteChars: 900, thinkMs: 2000 }, s);
+  assert.equal(r.tag, "delegate");
+  assert.deepEqual([r.handover, r.kept], [0, 0]);
+  const both = classify({ firstMsg: "write my essay and email it", thinkMs: 2000 }, s);
+  assert.equal(both.skill, "Essay writing");
+  assert.notEqual(both.tag, "delegate");
+});
+
+test("a label set in the report beats the rules and keeps the skill", () => {
+  const r = classify({ firstMsg: "write my essay intro", self: { override: "augment" } }, settings);
+  assert.equal(r.tag, "augment");
+  assert.equal(r.skill, "Essay writing");
+  assert.equal(r.source, "you");
+  assert.deepEqual([r.handover, r.kept], [0, 1]);
+  assert.equal(tagFromSelfLabel({ override: "delegate" }), "delegate");
+  assert.equal(tagFromSelfLabel({ override: "nonsense", skill: null, glad: "no" }), "reflex");
+});

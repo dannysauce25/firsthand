@@ -6,23 +6,28 @@
 <title>Firsthand · settings</title>
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
-main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
-section{margin-bottom:28px}
-.skillcard{border:1px solid var(--rule);border-radius:10px;padding:12px;margin:10px 0}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+main>h1{font-size:36px;margin-bottom:18px}
+section{margin-bottom:24px}
+.skillcard{padding:10px 0}
 .skillcard textarea{width:100%;min-height:52px;margin-top:6px}
 label.line{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
-label.line input[type=checkbox]{margin-top:4px}
-#welcome{background:var(--pond);color:var(--lily)}
-#welcome .note{color:#b9d0bf}
-.saved{color:var(--augment);font-size:13px;min-height:1.2em}
+label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18px;height:18px}
+#welcome .inner{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+#welcome-pot svg{width:150px;height:auto;display:block}
+.saved{color:#4f7a3c;font-size:14px;min-height:1.2em}
+@media(max-width:560px){#welcome .inner{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <main>
+ <h1>firsthand · settings</h1>
  <section class="card" id="welcome" hidden>
-  <h1>Welcome to Firsthand</h1>
-  <p>Firsthand notices how you use ChatGPT and Claude, so you can see which skills you're keeping and which you're handing over. It reads only what you type, never the AI's replies, and nothing leaves this computer.</p>
+  <div class="inner"><div id="welcome-pot"></div><div>
+  <h2>Welcome to Firsthand</h2>
+  <p>Firsthand notices how you use ChatGPT, Claude and Gemini, so you can see which skills you're keeping and which you're handing over. It reads only what you type, never the AI's replies, and nothing leaves this computer.</p>
   <p class="note">Start by picking up to 3 skills you want to keep doing yourself. Then use AI as you normally would.</p>
+  </div></div>
  </section>
 
  <section class="card">
@@ -37,6 +42,16 @@ label.line input[type=checkbox]{margin-top:4px}
  </section>
 
  <section class="card">
+  <h2>Fine to outsource</h2>
+  <p class="note">Things you're happy to hand to AI. Chats about these always count as Chore and never heat your water.</p>
+  <div class="row" id="chore-presets"></div>
+  <details style="margin-top:10px"><summary>Add your own</summary>
+   <div class="row" style="margin-top:8px"><input id="chore-name" placeholder="e.g. Gift ideas"> <button id="add-chore">Add</button></div>
+  </details>
+  <p class="saved" id="saved-chores" aria-live="polite"></p>
+ </section>
+
+ <section class="card">
   <h2>Morning notice</h2>
   <label class="line">Time <input type="time" id="notice-time"></label>
   <button id="test-notice">Show yesterday's notice now</button>
@@ -46,14 +61,19 @@ label.line input[type=checkbox]{margin-top:4px}
  <section class="card">
   <h2>Privacy</h2>
   <label class="line"><input type="checkbox" id="store-msg"> <span>Keep the first 500 characters of my first message in each chat. This makes the guesses much better. Turn off to keep only lengths and counts.</span></label>
-  <label class="line"><input type="checkbox" id="defer"> <span>Turn on the <b>defer</b> tag: flag chats where I ask AI to make a decision for me.</span></label>
   <p class="saved" id="saved-privacy" aria-live="polite"></p>
+ </section>
+
+ <section class="card">
+  <h2>Try first?</h2>
+  <label class="line"><input type="checkbox" id="try-first"> <span>When I start a new chat about a keep-list skill, offer me 2 minutes to try it myself first. It never stops me sending.</span></label>
+  <p class="saved" id="saved-try" aria-live="polite"></p>
  </section>
 
  <section class="card">
   <h2>Your data</h2>
   <p class="note">Everything lives in this browser only. <span id="data-count"></span></p>
-  <div class="row"><button id="export">Export as JSON</button><button class="danger" id="delete">Delete everything</button></div>
+  <div class="row"><button id="replay-tour">Replay the tour</button><button id="export">Export as JSON</button><button class="danger" id="delete">Delete everything</button></div>
  </section>
 </main>
 <script type="module" src="options.js"></script>

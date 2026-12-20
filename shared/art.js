@@ -1,0 +1,210 @@
+// art.js — Firsthand's hand-drawn look: ink lines that wobble, watercolour
+// washes, and the frog in its pot. Everything is drawn here as SVG, on your
+// computer, so the same picture appears in the pages and in the saved image.
+//
+// installFilters() adds the "wobble" and "wash" filters to a page; the pages'
+// cards and buttons use them through CSS (see ui.css).
+
+const NS = "http://www.w3.org/2000/svg";
+
+/** The SVG filters, as markup. Prefixed fh- so they can't clash. */
+export const FILTER_DEFS = `
+<filter id="fh-ink" x="-5%" y="-5%" width="110%" height="110%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="fh-wash" x="-15%" y="-15%" width="130%" height="130%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="8" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" result="d"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="2" result="grain"/>
+  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.15" result="ga"/>
+  <feComposite in="d" in2="ga" operator="in" result="g"/>
+  <feGaussianBlur in="g" stdDeviation="0.5"/>
+</filter>
+<filter id="fh-rough" x="-3%" y="-3%" width="106%" height="106%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>`;
+
+/** Put the filters into the page once, so CSS can say filter:url(#fh-rough). */
+export function installFilters(doc = document) {
+  if (doc.getElementById("fh-filters")) return;
+  const holder = doc.createElementNS(NS, "svg");
+  holder.setAttribute("id", "fh-filters");
+  holder.setAttribute("aria-hidden", "true");
+  holder.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden");
+  holder.innerHTML = `<defs>${FILTER_DEFS}</defs>`; // our own constant markup, no user text
+  doc.body.prepend(holder);
+}
+
+// ---- Colours -----------------------------------------------------------------
+export const INK = "#2b2118";
+export const PAPER = "#fbf4e6";
+const COOL = [140, 195, 189];   // teal
+const MID = [233, 185, 73];     // mustard
+const HOT = [232, 96, 60];      // tomato
+
+function mix(a, b, t) {
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+}
+
+/** Water colour for a temperature, cool teal through mustard to tomato. */
+export function waterColor(temp) {
+  if (temp == null) return mix(COOL, COOL, 0);
+  const t = Math.max(0, Math.min(100, temp)) / 100;
+  return t < 0.5 ? mix(COOL, MID, t * 2) : mix(MID, HOT, (t - 0.5) * 2);
+}
+
+/** Escape text for SVG markup (titles and skill names are user text). */
+export function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// ---- The frog in the pot -------------------------------------------------------
+/**
+ * Markup for the frog in its pot, drawn in a 300 × 260 box. `temp` (0–100 or
+ * null) sets the water colour, the flames, steam, bubbles and the frog's face.
+ */
+export function frogPotMarkup(temp) {
+  const t = temp == null ? 15 : temp;
+  const water = waterColor(temp);
+  const flames = Math.round(t / 20); // 0–5
+  const flameXs = [150, 118, 182, 88, 212].slice(0, flames).sort((a, b) => a - b);
+  const worried = t >= 50;
+  const mouth = t < 25 ? "M131 90 Q150 100 169 90" : t < 50 ? "M132 92 Q150 96 168 92" : t < 75 ? "M133 93 Q141 89 150 93 Q159 97 167 93" : "M134 95 Q150 86 166 95";
+  const steam = t >= 45 ? [92, 128, 164].slice(0, t >= 70 ? 3 : 2).map((x, i) => `<path d="M${x + i * 6} 58 q-9 -10 0 -20 q9 -10 0 -20" />`).join("") : "";
+  const bubbles = t >= 60 ? `<circle cx="96" cy="99" r="3.5"/><circle cx="206" cy="97" r="2.6"/><circle cx="214" cy="103" r="2"/><circle cx="90" cy="105" r="2"/>` : "";
+  const sweat = t >= 70 ? `<path d="M118 70 q-4 7 0 10 q4 -3 0 -10z" fill="#9cc5c0"/><path d="M184 72 q-3 6 0 8 q3 -2 0 -8z" fill="#9cc5c0"/>` : "";
+  const brows = worried ? `<path d="M121 52 q8 -6 17 -2"/><path d="M162 50 q9 -4 17 2"/>` : "";
+
+  return `
+<g class="frog-pot">
+  <!-- soft wash behind everything -->
+  <ellipse cx="150" cy="150" rx="140" ry="105" fill="${water}" opacity=".28" filter="url(#fh-wash)"/>
+  <!-- burner and flames -->
+  <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <path d="M50 240 q100 22 200 0" /><path d="M64 249 q86 15 172 0" opacity=".6"/>
+  </g>
+  <!-- back of the pot's rim, behind the frog -->
+  <path d="M46 103 A104 17 0 0 1 254 103" filter="url(#fh-ink)" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <!-- frog head, sitting in the water -->
+  <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M108 104 Q110 70 150 66 Q190 70 192 104 Z" fill="#9dbb84"/>
+    <circle cx="132" cy="64" r="12" fill="#9dbb84"/><circle cx="168" cy="64" r="12" fill="#9dbb84"/>
+    <circle cx="132" cy="63" r="6.5" fill="#fffaf0" stroke-width="1.4"/><circle cx="168" cy="63" r="6.5" fill="#fffaf0" stroke-width="1.4"/>
+    <circle cx="${worried ? 134 : 130}" cy="64" r="3" fill="${INK}" stroke="none"/><circle cx="${worried ? 170 : 166}" cy="64" r="3" fill="${INK}" stroke="none"/>
+    <path d="${mouth}" fill="none"/>
+    <g fill="none">${brows}</g>
+    <circle cx="124" cy="82" r="1.3" fill="${INK}" stroke="none"/><circle cx="176" cy="82" r="1.3" fill="${INK}" stroke="none"/>
+  </g>
+  ${sweat}
+  <!-- water surface -->
+  <ellipse cx="150" cy="104" rx="100" ry="15" fill="${water}" opacity=".9" filter="url(#fh-wash)"/>
+  <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="1.4" fill="none" stroke-linecap="round">
+    <path d="M112 104 q10 5 22 0"/><path d="M160 105 q12 5 26 -1"/><path d="M76 108 q8 3 16 0" opacity=".7"/><path d="M200 109 q10 3 18 -1" opacity=".7"/>
+    ${bubbles}
+  </g>
+  <!-- the pot -->
+  <path d="M46 104 Q50 176 66 214 Q150 232 234 214 Q250 176 254 104 Q150 126 46 104Z" fill="#8d7d6f" opacity=".62" filter="url(#fh-wash)"/>
+  <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 104 Q50 176 66 214 Q150 232 234 214 Q250 176 254 104"/>
+    <path d="M46 103 A104 17 0 0 0 254 103"/>
+    <path d="M47 116 q-26 -2 -28 12 q2 12 30 8"/><path d="M253 116 q26 -2 28 12 q-2 12 -30 8"/>
+    <path d="M70 140 q2 30 10 56" stroke-width="1.2" opacity=".55"/><path d="M84 150 q2 22 6 40" stroke-width="1" opacity=".4"/>
+    <path d="M226 142 q-2 28 -9 52" stroke-width="1.2" opacity=".55"/>
+  </g>
+  ${flameXs.map((x) => `<g filter="url(#fh-ink)"><path d="M${x} 244 q-10 -12 -2 -24 q3 8 7 6 q-1 -10 6 -16 q4 14 4 22 q0 10 -15 12z" fill="#f2a65a" fill-opacity=".85" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/></g>`).join("")}
+  <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7">${steam}</g>
+</g>`;
+}
+
+/** An <svg> element with the frog in its pot, for the popup and pages. */
+export function frogPot(temp, { title = "A frog in a pot of water" } = {}) {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 300 260");
+  svg.setAttribute("role", "img");
+  svg.innerHTML = `<title>${esc(title)}</title>${frogPotMarkup(temp)}`;
+  return svg;
+}
+
+// ---- The weekly summary card (Wrapped-style) -----------------------------------
+/**
+ * The weekly card as SVG markup, 360 × 640 (a phone-story shape).
+ * data: { range, temp (temperature() result or null), mood, minutesText,
+ *         equivalent, busiest, usage: {chats, turns}, skills: [{name, chats, kept}], other }
+ * fontCss: optional @font-face rules, inlined so the saved image keeps the fonts.
+ */
+export function summaryCardMarkup(data, fontCss = "") {
+  const tempText = !data.temp ? "–" : data.temp.warmingUp ? "warming up" : `${data.temp.approx ? "≈" : ""}${data.temp.temp}°`;
+  const tempSize = data.temp && !data.temp.warmingUp ? 54 : 30;
+  const short = (s, n = 17) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+  const skillRows = data.skills.slice(0, 3).map((s, i) => `<text x="28" y="${383 + i * 22}">${i + 1}  ${esc(short(s.name))}</text><text x="170" y="${383 + i * 22}" text-anchor="end" class="c-dim">${s.chats ? `${s.kept}/${s.chats} kept` : "–"}</text>`);
+  if (data.skills.length === 0) skillRows.push(`<text x="28" y="383" class="c-dim">No keep-list yet</text>`);
+  skillRows.push(`<text x="28" y="${383 + Math.min(Math.max(data.skills.length, 1), 3) * 22}" class="c-dim">+ ${data.other} other chat${data.other === 1 ? "" : "s"}</text>`);
+  const n = (v) => Number(v).toLocaleString("en-US");
+  // Gaegu is about 0.52 em wide per letter; shrink long words to fit a column.
+  const fit = (text, width, max) => Math.min(max, Math.floor(width / (String(text).length * 0.52)));
+  return `<svg xmlns="${NS}" class="fh-card" viewBox="0 0 360 640" width="360" height="640" role="img" aria-label="Your Firsthand week: ${esc(tempText)}, ${esc(data.minutesText)} with AI">
+<defs>${FILTER_DEFS}<style>${fontCss}
+ .fh-card text{font-family:Georgia,"Iowan Old Style",serif;font-size:14px;fill:${INK}}
+ .fh-card .c-hand{font-family:Gaegu,"Comic Sans MS",cursive;font-weight:700}
+ .fh-card .c-label{font-size:12px;letter-spacing:.04em;fill:#6b5b4d}
+ .fh-card .c-dim{fill:#7a6a5e}
+</style></defs>
+<rect width="360" height="640" fill="${PAPER}"/>
+<path d="M14 18 Q180 10 346 16 Q352 320 345 624 Q180 632 15 625 Q8 320 14 18Z" fill="none" stroke="${INK}" stroke-width="2" filter="url(#fh-ink)"/>
+<text x="28" y="50" class="c-label">THIS WEEK'S WATER</text>
+<text x="332" y="50" class="c-label" text-anchor="end">${esc(data.range)}</text>
+<g transform="translate(30 64)">${frogPotMarkup(data.temp && !data.temp.warmingUp ? data.temp.temp : null)}</g>
+<text x="300" y="${tempSize > 40 ? 112 : 104}" class="c-hand" text-anchor="end" style="font-size:${tempSize}px">${esc(tempText)}</text>
+<path d="M28 344 Q180 338 332 343" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
+<text x="28" y="362" class="c-label">TOP SKILLS</text>
+${skillRows.join("\n")}
+<text x="196" y="362" class="c-label">YOUR WEEK</text>
+<text x="196" y="383">${n(data.usage.chats)} chats</text>
+<text x="196" y="405">${n(data.usage.turns)} back-and-forths</text>
+<text x="196" y="427">${data.busiest ? `busiest on ${esc(data.busiest)}` : "no chats yet"}</text>
+<text x="28" y="488" class="c-label">TIME WITH AI</text>
+<text x="28" y="524" class="c-hand" style="font-size:${fit(data.minutesText, 160, 36)}px">${esc(data.minutesText)}</text>
+<text x="196" y="488" class="c-label">WATER</text>
+<text x="196" y="524" class="c-hand" style="font-size:${fit(data.mood, 140, 36)}px">${esc(data.mood)}</text>
+<text x="28" y="560" class="c-dim" font-style="italic">That's ${esc(data.equivalent)}.</text>
+<path d="M28 584 Q180 579 332 583" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
+<text x="28" y="610" class="c-hand" style="font-size:24px">firsthand</text>
+<text x="332" y="608" class="c-label" text-anchor="end">cooler is better</text>
+</svg>`;
+}
+
+/** Fonts as @font-face rules with the files inlined, for the saved image. */
+export async function inlineFontCss() {
+  const toData = async (path) => {
+    const buf = await (await fetch(chrome.runtime.getURL(path))).arrayBuffer();
+    let bin = "";
+    const bytes = new Uint8Array(buf);
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return `data:font/woff2;base64,${btoa(bin)}`;
+  };
+  return `@font-face{font-family:Gaegu;font-weight:700;src:url(${await toData("shared/fonts/gaegu-700.woff2")}) format("woff2")}`;
+}
+
+/** Turn card markup into a PNG download, 3× size (1080 × 1920). */
+export async function downloadCardPng(markup, filename = "firsthand-week.png") {
+  const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1920;
+    canvas.getContext("2d").drawImage(img, 0, 0, 1080, 1920);
+    const png = await new Promise((r) => canvas.toBlob(r, "image/png"));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(png);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
