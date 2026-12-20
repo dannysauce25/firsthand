@@ -49,25 +49,75 @@
   // ---- Finding the message box -------------------------------------------
   // Only the site's own message box counts. Other text boxes on the page
   // (custom instructions, renaming a chat, search) are never read.
-  function isComposer(el) {
-    if (!el || !el.closest) return false;
-    return site.composerSelectors.some((sel) => el.closest(sel));
+  //
+  // Sites change their pages often and show different pages to different
+  // people (signed in or not, narrow windows, experiments), so the message
+  // box is recognised two ways:
+  //   1. it matches one of the site's known selectors (src/sites.js), or
+  //   2. it's a text box with a "send" button close by (in the same form, or
+  //      within a few levels of the page), and not inside a pop-up dialog.
+
+  /** The text box an element belongs to: a <textarea> or a rich-text editor. */
+  function editableRoot(el) {
+    if (!el || !el.closest) return null;
+    if (el.tagName === "TEXTAREA") return el;
+    let root = el.closest("[contenteditable='true'], [contenteditable='']");
+    if (!root) return null;
+    // Rich-text editors nest editable parts; the outermost is the box.
+    while (root.parentElement && root.parentElement.closest("[contenteditable='true'], [contenteditable='']")) {
+      root = root.parentElement.closest("[contenteditable='true'], [contenteditable='']");
+    }
+    return root;
   }
 
-  function findComposer() {
-    const active = document.activeElement;
-    if (isComposer(active)) return active;
+  /** A "send" button near this box: same form, or a close ancestor (not <body>). */
+  function sendButtonNear(box) {
+    const form = box.closest("form");
+    const scopes = [];
+    if (form) scopes.push(form);
+    let a = box.parentElement;
+    for (let i = 0; i < 7 && a && a !== document.body && a !== document.documentElement; i++, a = a.parentElement) scopes.push(a);
+    for (const scope of scopes) {
+      for (const b of scope.querySelectorAll("button")) if (Sites.looksLikeSendButton(b)) return b;
+    }
+    return null;
+  }
+
+  function composerFor(el) {
+    const box = editableRoot(el);
+    if (!box) return null;
+    if (site.composerSelectors.some((sel) => box.matches(sel) || box.closest(sel))) return box;
+    if (box.closest("[role='dialog'], dialog")) return null; // settings pop-ups, never the chat box
+    return sendButtonNear(box) ? box : null;
+  }
+
+  function isComposer(el) {
+    return !!composerFor(el);
+  }
+
+  function findComposer(nearButton) {
+    const active = composerFor(document.activeElement);
+    if (active) return active;
     for (const sel of site.composerSelectors) {
       const el = document.querySelector(sel);
-      if (el) return el.matches(sel) ? el : null;
+      if (el) return editableRoot(el) || el;
+    }
+    // No known selector matched: look for a text box sharing a form or a
+    // close ancestor with the button that was clicked.
+    if (nearButton) {
+      let a = nearButton.closest("form") || nearButton.parentElement;
+      for (let i = 0; i < 7 && a && a !== document.body; i++, a = a.parentElement) {
+        const box = [...a.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && composerFor(b));
+        if (box) return box;
+      }
     }
     return null;
   }
 
   function composerText(el) {
-    if (!el) return "";
-    el = site.composerSelectors.map((sel) => el.closest(sel)).find(Boolean) || el;
-    return (el.tagName === "TEXTAREA" ? el.value : el.innerText || "").trim();
+    const box = editableRoot(el) || el;
+    if (!box) return "";
+    return (box.tagName === "TEXTAREA" ? box.value : box.innerText || "").trim();
   }
 
   // ---- What happens when you send a message ------------------------------
@@ -106,9 +156,16 @@
   // phase so we read the text before the site clears the box.
   document.addEventListener("keydown", (e) => {
     if (!e.isTrusted || e.key !== "Enter" || e.shiftKey || e.isComposing) return; // only real key presses
-    const target = e.target;
-    if (!isComposer(target)) return;
-    handleSend(target);
+    const box = composerFor(e.target);
+    if (!box) return;
+    handleSend(box);
+  }, true);
+
+  // Some pages send by submitting a form (e.g. signed-out ChatGPT).
+  document.addEventListener("submit", (e) => {
+    if (!e.isTrusted) return;
+    const box = [...e.target.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && composerFor(b));
+    if (box) handleSend(box);
   }, true);
 
   // Clicking the send button.
@@ -116,7 +173,7 @@
     if (!e.isTrusted) return;
     const button = e.target.closest && e.target.closest("button");
     if (!Sites.looksLikeSendButton(button)) return;
-    const composer = findComposer();
+    const composer = findComposer(button);
     if (!composer) {
       reportHealth(false, "send button clicked but no message box found");
       return;
@@ -222,5 +279,14 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushActive(); });
   window.addEventListener("pagehide", flushActive);
 
-  reportHealth(true, "page loaded");
+  // Capture health: a few seconds after the page loads, make sure the message
+  // box can be found. If not, the popup shows a red warning for this site.
+  setTimeout(() => {
+    if (findComposer()) reportHealth(true, "message box found");
+    else {
+      const box = [...document.querySelectorAll("textarea, [contenteditable='true']")].map(editableRoot).find((b) => b && b.offsetParent && composerFor(b));
+      if (box) reportHealth(true, "message box found");
+      else if (!location.pathname.match(/login|signin|auth/i)) reportHealth(false, "can't find the message box");
+    }
+  }, 6000);
 })();

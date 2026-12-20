@@ -1,6 +1,6 @@
 // sites.js — the ONLY file that knows about specific chat websites.
 //
-// When ChatGPT, Claude or Gemini.ai change their page and capture breaks, this is the
+// When ChatGPT, Claude or Gemini change their page and capture breaks, this is the
 // file to fix. Everything else in the extension is site-independent.
 //
 // This is a "classic" script (not an ES module) because Chrome content scripts
@@ -17,11 +17,13 @@
       // The tab title is the chat title. A brand-new chat is just "ChatGPT".
       cleanTitle(raw) {
         const t = (raw || "").trim();
-        return t === "" || t === "ChatGPT" ? null : t;
+        // A new or signed-out chat shows the site's own title ("ChatGPT", "ChatGPT: Chat, Work, …").
+        return t === "" || /^ChatGPT(\s*[:|–-].*)?$/.test(t) ? null : t;
       },
-      // The message box. Only these are ever read; no catch-all, so other
-      // text boxes on the page (custom instructions, search) are never read.
-      composerSelectors: ["#prompt-textarea", "form textarea[name='prompt-textarea']"],
+      // The message box. Signed-out ChatGPT uses a plain <textarea name="prompt">
+      // (seen live, Dec 2026). If none of these match, content.js falls back to a
+      // text box with a "Send" button next to it, never one inside a dialog.
+      composerSelectors: ["#prompt-textarea", "#mobile-composer-prompt", "form textarea[name='prompt']", "form textarea[name='prompt-textarea']"],
     },
     claude: {
       label: "Claude",
@@ -33,7 +35,7 @@
         const t = (raw || "").replace(/\s*[-–]\s*Claude\s*$/, "").trim();
         return t === "" || t === "Claude" || t === "New chat" ? null : t;
       },
-      composerSelectors: ["div.ProseMirror[contenteditable='true']", "fieldset div[contenteditable='true']"],
+      composerSelectors: ["div.ProseMirror[contenteditable='true']", "[data-testid='chat-input'] [contenteditable='true']", "fieldset div[contenteditable='true']"],
     },
     gemini: {
       label: "Gemini",
@@ -69,7 +71,7 @@
     if (!button) return false;
     const label = (button.getAttribute("aria-label") || "").toLowerCase();
     const testId = (button.getAttribute("data-testid") || "").toLowerCase();
-    return label.includes("send") || testId.includes("send");
+    return /\bsend\b/.test(label) || testId.includes("send") || label === "submit";
   }
 
   globalThis.FirsthandSites = { SITES, siteForHost, chatIdFromPath, looksLikeSendButton };

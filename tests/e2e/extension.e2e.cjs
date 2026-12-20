@@ -52,6 +52,30 @@ const GEMINI_PAGE = `<!doctype html><title>Gemini</title>
   document.getElementById("send").addEventListener("click", send);
 </script>`;
 
+// Signed-out ChatGPT (seen live, Dec 2026): a plain <textarea name="prompt">
+// in a <form>, sent by submitting the form.
+const CHATGPT_SIGNED_OUT_PAGE = `<!doctype html><title>ChatGPT: Chat, Work, Create & Code with AI</title>
+<form id="f"><div><div><textarea id="mobile-composer-prompt" name="prompt"></textarea></div><button type="submit" aria-label="Send message">↑</button></div></form>
+<script>
+  const f = document.getElementById("f"), box = document.getElementById("mobile-composer-prompt");
+  box.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); f.requestSubmit(); }});
+  f.addEventListener("submit", e => { e.preventDefault(); if(!box.value.trim()) return; box.value="";
+    if(!location.pathname.startsWith("/c/")) setTimeout(()=>history.pushState({}, "", "/c/signed-out-1"), 200); });
+</script>`;
+
+// A redesigned page whose message box matches none of our known selectors.
+const UNKNOWN_LAYOUT_PAGE = `<!doctype html><title>Claude</title>
+<main><div class="composer"><div class="editor"><div contenteditable="true" class="brand-new-editor" style="min-height:40px;border:1px solid"><p></p></div></div>
+<div class="tools"><button aria-label="Send message" id="send">↑</button></div></div></main>
+<div role="dialog"><div><textarea id="settings-box"></textarea><button aria-label="Send feedback">Send</button></div></div>
+<script>
+  const box = document.querySelector(".brand-new-editor");
+  function send(){ if(!box.innerText.trim()) return; box.innerHTML="<p></p>";
+    if(!location.pathname.startsWith("/chat/")) setTimeout(()=>history.pushState({}, "", "/chat/aaaa-unknown-layout"), 200); }
+  box.addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); send(); }});
+  document.getElementById("send").addEventListener("click", send);
+</script>`;
+
 let context, worker, extId, userDir, tourOpenedOnInstall;
 const errors = [];
 
@@ -76,9 +100,10 @@ test.before(async () => {
     channel: "chromium",
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--headless=new"],
   });
-  await context.route(/^https:\/\/(chatgpt\.com|chat\.openai\.com)\//, (r) => r.fulfill({ contentType: "text/html", body: CHATGPT_PAGE }));
+  await context.route(/^https:\/\/chatgpt\.com\//, (r) => r.fulfill({ contentType: "text/html", body: CHATGPT_PAGE }));
+  await context.route(/^https:\/\/chat\.openai\.com\//, (r) => r.fulfill({ contentType: "text/html", body: CHATGPT_SIGNED_OUT_PAGE }));
   await context.route(/^https:\/\/gemini\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", body: GEMINI_PAGE }));
-  await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: CLAUDE_PAGE }));
+  await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: r.request().url().includes("layout=unknown") ? UNKNOWN_LAYOUT_PAGE : CLAUDE_PAGE }));
   worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
   extId = new URL(worker.url()).host;
   // The first-time tour opens by itself on install.
@@ -185,6 +210,48 @@ test("Gemini: a send is captured (Gemini titles are often blank)", async () => {
   assert.ok(chat, "gemini chat saved under its real id");
   assert.equal(chat.firstMsg, "explain the proof of this lemma");
   assert.equal(chat.title, undefined);
+  await page.close();
+});
+
+test("signed-out ChatGPT layout: textarea in a form, sent by form submit", async () => {
+  const page = await context.newPage();
+  await page.goto("https://chat.openai.com/");
+  await page.waitForTimeout(400);
+  await page.click("#mobile-composer-prompt");
+  await page.keyboard.type("summarise an essay for me");
+  await page.keyboard.press("Enter");
+  const chat = await waitFor(async () => (await storage()).chats["chatgpt:signed-out-1"] || null);
+  assert.ok(chat, "captured");
+  assert.equal(chat.firstMsg, "summarise an essay for me");
+  assert.equal(chat.msgCount, 1, "Enter and form submit count once");
+  assert.equal(chat.title, undefined, "the site's own title is not a chat title");
+  await page.close();
+});
+
+test("an unknown redesign: a text box next to a Send button still works; dialogs don't", async () => {
+  const page = await context.newPage();
+  await page.goto("https://claude.ai/new?layout=unknown");
+  await page.waitForTimeout(400);
+  await page.click("#settings-box");
+  await page.keyboard.type("private feedback text");
+  await page.keyboard.press("Enter");
+  await page.click(".brand-new-editor");
+  await page.keyboard.type("explain this proof to me");
+  await page.click("#send");
+  const chat = await waitFor(async () => (await storage()).chats["claude:aaaa-unknown-layout"] || null);
+  assert.ok(chat, "captured with no known selector");
+  assert.equal(chat.firstMsg, "explain this proof to me");
+  assert.ok(!JSON.stringify((await storage()).chats).includes("private feedback"));
+  await page.close();
+});
+
+test("health: a page with no message box shows a warning", async () => {
+  await context.route(/^https:\/\/gemini\.google\.com\/nobox/, (r) => r.fulfill({ contentType: "text/html", body: "<!doctype html><title>Gemini</title><p>nothing here</p>" }));
+  const page = await context.newPage();
+  await page.goto("https://gemini.google.com/nobox");
+  const h = await waitFor(async () => { const { health } = await storage(); return health && health.gemini && health.gemini.ok === false ? health.gemini : null; }, 9000);
+  assert.ok(h, "red warning recorded");
+  assert.match(h.detail, /message box/);
   await page.close();
 });
 
