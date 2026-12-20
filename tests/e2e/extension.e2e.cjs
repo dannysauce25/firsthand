@@ -137,9 +137,8 @@ test.before(async () => {
   });
   await context.route(/^https:\/\/chatgpt\.com\//, (r) => {
     const u = r.request().url();
-    r.fulfill({ contentType: "text/html", body: u.includes("layout=stopper") ? STOPPER_PAGE : u.includes("layout=silent") ? SILENT_PAGE : CHATGPT_PAGE });
+    r.fulfill({ contentType: "text/html", body: u.includes("layout=signedout") ? CHATGPT_SIGNED_OUT_PAGE : u.includes("layout=stopper") ? STOPPER_PAGE : u.includes("layout=silent") ? SILENT_PAGE : CHATGPT_PAGE });
   });
-  await context.route(/^https:\/\/chat\.openai\.com\//, (r) => r.fulfill({ contentType: "text/html", body: CHATGPT_SIGNED_OUT_PAGE }));
   // Like the real Gemini (and Claude.ai), this page enforces Trusted Types.
   await context.route(/^https:\/\/gemini\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", headers: { "content-security-policy": "require-trusted-types-for 'script'" }, body: GEMINI_PAGE }));
   await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: r.request().url().includes("layout=unknown") ? UNKNOWN_LAYOUT_PAGE : r.request().url().includes("layout=selftyping") ? SELF_TYPING_PAGE : CLAUDE_PAGE }));
@@ -264,7 +263,7 @@ test("Gemini: a send is captured (Gemini titles are often blank)", async () => {
 
 test("signed-out ChatGPT layout: textarea in a form, sent by form submit", async () => {
   const page = await context.newPage();
-  await page.goto("https://chat.openai.com/");
+  await page.goto("https://chatgpt.com/?layout=signedout");
   await page.waitForTimeout(400);
   await page.click("#mobile-composer-prompt");
   await page.keyboard.type("summarise an essay for me");
@@ -748,3 +747,33 @@ test("first-time tour: opens on install, steps through, saves nothing, can be sk
   await page.close();
 });
 
+
+test("popup: first-week card and feedback link; settings: delete asks first, then erases everything", async () => {
+  const before = (await storage()).settings;
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ settings: { ...settings, startedAt: Date.now() - 2 * 86400000 } });
+  });
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extId}/popup/popup.html`);
+  await popup.waitForSelector("#first-week:not([hidden])");
+  assert.equal(await popup.textContent("#fw-day"), "Day 3 of 7");
+  assert.equal(await popup.locator("#fw-days span.done").count(), 2);
+  assert.match(await popup.textContent("#feedback"), /How's it going\? Tell daniel/);
+  await popup.close();
+
+  const opts = await context.newPage();
+  await opts.goto(`chrome-extension://${extId}/options/options.html`);
+  assert.match(await opts.textContent("#your-data"), /stays on this computer/);
+  await opts.click("#delete");
+  await opts.waitForSelector("#delete-confirm:not([hidden])");
+  await opts.click("#delete-no");
+  assert.ok(await opts.isHidden("#delete-confirm"));
+  assert.ok(Object.keys((await storage()).chats || {}).length > 0, "cancel keeps everything");
+  await opts.click("#delete");
+  await opts.click("#delete-yes");
+  await waitFor(async () => { const s = await storage(); return !s.settings && !s.chats; });
+  await opts.waitForSelector("#consent-box:not([hidden])"); // back to the welcome page, off
+  await opts.close();
+  await worker.evaluate((s) => chrome.storage.local.set({ chats: {}, settings: s }), before);
+});

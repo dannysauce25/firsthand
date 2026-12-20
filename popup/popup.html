@@ -17,6 +17,11 @@ header h1{font-size:30px;margin:0}
 .tab-ok{font-size:14px;color:var(--mute);margin:0 0 8px}.tab-ok.bad{color:#a3402a}
 nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
 .pause{text-align:center;margin:10px 0 0}
+.first-week h2{font-size:24px;margin:0 0 2px}.first-week p{margin:0}
+.days{display:flex;gap:7px;margin:8px 0 4px}
+.days span{width:16px;height:16px;border:1.6px solid var(--ink);border-radius:60% 40% 55% 45%/45% 60% 40% 55%;background:var(--panel)}
+.days span.done{background:var(--teal)}.days span.today{background:var(--mustard)}
+.feedback{text-align:center;margin:2px 0 0}
 .paused-banner{font:700 18px var(--hand);background:var(--teal);padding:4px 12px;border-radius:var(--wobble);margin:0 0 10px;text-align:center}
 </style>
 </head>
@@ -28,6 +33,12 @@ nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
   <button class="primary" id="turn-on">See what it saves</button>
 </div>
 <p class="paused-banner" id="paused" hidden>Paused until tomorrow. Nothing is being recorded.</p>
+<div class="card first-week" id="first-week" hidden>
+  <h2 id="fw-title">The water's still cool.</h2>
+  <p id="fw-text">Your first week starts now.</p>
+  <div class="days" id="fw-days" role="img"></div>
+  <p class="note" id="fw-day"></p>
+</div>
 <div class="card">
   <div class="today">
     <div id="pot"></div>
@@ -48,6 +59,7 @@ nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
 </div>
 <nav><button id="open-report">This week</button><button id="open-settings">Settings</button></nav>
 <p class="pause"><button class="link" id="pause">Pause for today</button> <span class="note" id="pause-note"></span></p>
+<p class="feedback"><button class="link" id="feedback">How's it going? Tell daniel</button></p>
 <script type="module" src="popup.js"></script>
 </body>
 </html>

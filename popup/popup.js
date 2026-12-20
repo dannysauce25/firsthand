@@ -1,5 +1,5 @@
 // popup.js — what you see when you click the Firsthand icon.
-import { getChats, getSettings, saveSettings, isPaused, endOfToday, SITE_HOSTS } from "../src/store.js";
+import { getChats, getSettings, saveSettings, isPaused, endOfToday, SITE_HOSTS, FEEDBACK_URL, firstWeekDay } from "../src/store.js";
 import { dayKey, previousDay, summarizeDay, pickCheckinChats, formatTemp } from "../src/temperature.js";
 import { usage, formatMinutes } from "../src/quantity.js";
 import { renderCheckin } from "../shared/checkin.js";
@@ -28,6 +28,7 @@ async function render() {
   // Not turned on yet: say so first.
   const off = !settings.consentAt;
   document.getElementById("off-card").hidden = !off;
+  showFirstWeek(off ? 0 : firstWeekDay(settings));
 
   // Pause for today.
   const paused = isPaused(settings);
@@ -37,8 +38,26 @@ async function render() {
 
   // Setup or check-in.
   document.getElementById("setup-card").hidden = off || settings.keepList.length > 0;
-  document.getElementById("checkin-card").hidden = settings.keepList.length === 0;
+  // Day 1 has no yesterday to ask about.
+  document.getElementById("checkin-card").hidden = settings.keepList.length === 0 || firstWeekDay(settings) === 1;
   renderCheckin(document.getElementById("checkin"), pickCheckinChats(chats, settings, yesterday), settings, refreshNumbersSoon);
+}
+
+// Your first seven days: so a new popup never looks empty or broken.
+function showFirstWeek(day) {
+  document.getElementById("first-week").hidden = !day;
+  if (!day) return;
+  document.getElementById("fw-title").textContent = day === 1 ? "The water's still cool." : "Your first week";
+  document.getElementById("fw-text").textContent = day === 1 ? "Your first week starts now." :
+    day === 7 ? "Last day. Tomorrow your water has a full week behind it." : "Firsthand is getting to know your water.";
+  const days = document.getElementById("fw-days");
+  days.setAttribute("aria-label", `Day ${day} of 7`);
+  days.replaceChildren(...Array.from({ length: 7 }, (_, i) => {
+    const dot = document.createElement("span");
+    if (i + 1 < day) dot.className = "done"; else if (i + 1 === day) dot.className = "today";
+    return dot;
+  }));
+  document.getElementById("fw-day").textContent = `Day ${day} of 7`;
 }
 
 // One number. "Warming up" until there's enough to go on; "≈" while it's rough.
@@ -92,6 +111,7 @@ function refreshNumbersSoon() {
   }, 300);
 }
 
+document.getElementById("feedback").addEventListener("click", () => { chrome.tabs.create({ url: FEEDBACK_URL }); window.close(); });
 document.getElementById("open-report").addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html") }));
 document.getElementById("open-settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
 document.getElementById("pause").addEventListener("click", async () => {

@@ -94,6 +94,7 @@ async function init() {
   renderConsent();
   $("consent").addEventListener("click", async () => {
     settings.consentAt = Date.now();
+    if (!settings.startedAt) settings.startedAt = settings.consentAt;
     await save();
     renderConsent();
     $("presets").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -148,18 +149,13 @@ async function init() {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   });
 
-  // Two clicks to delete, so one stray click can't wipe your data.
-  let armed = false;
-  $("delete").addEventListener("click", async () => {
-    if (!armed) {
-      armed = true;
-      $("delete").textContent = "Click again to delete all chats";
-      setTimeout(() => { armed = false; $("delete").textContent = "Delete everything"; }, 4000);
-      return;
-    }
+  // Delete asks once, in words, before anything is erased.
+  $("delete").addEventListener("click", () => { $("delete-confirm").hidden = false; $("delete-no").focus(); });
+  $("delete-no").addEventListener("click", () => { $("delete-confirm").hidden = true; });
+  $("delete-yes").addEventListener("click", async () => {
     await chrome.runtime.sendMessage({ type: "delete-everything" });
-    $("delete").textContent = "Deleted";
-    $("data-count").textContent = "0 chats saved so far.";
+    location.hash = "welcome";
+    location.reload(); // starts over, as after a fresh install
   });
 }
 

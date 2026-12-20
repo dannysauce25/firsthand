@@ -90,3 +90,16 @@ test("every tag has a plain-word label people see", () => {
   for (const info of Object.values(TAGS)) assert.ok(PLAIN[info.outcome].label);
   assert.deepEqual(Object.values(PLAIN).map((p) => p.label), ["I did it", "Outsourced", "Chore"]);
 });
+
+import { firstWeekDay } from "../src/store.js";
+test("first week: day 1 to 7 from the first time it was turned on, then nothing", () => {
+  const start = new Date(2026, 0, 5, 22, 30).getTime(); // late evening
+  const at = (d, h = 9) => new Date(2026, 0, 5 + d, h).getTime();
+  assert.equal(firstWeekDay({ startedAt: 0, consentAt: 0 }, at(0)), 0, "not turned on");
+  assert.equal(firstWeekDay({ startedAt: start }, at(0, 23)), 1);
+  assert.equal(firstWeekDay({ startedAt: start }, at(1, 0)), 2, "a new calendar day, not 24 hours");
+  assert.equal(firstWeekDay({ startedAt: start }, at(6)), 7);
+  assert.equal(firstWeekDay({ startedAt: start }, at(7)), 0, "over after a week");
+  assert.equal(firstWeekDay({ startedAt: start, consentAt: at(3) }, at(4)), 5, "turning off and on doesn't restart it");
+  assert.equal(firstWeekDay({ consentAt: start }, at(2)), 3, "older installs fall back to consentAt");
+});

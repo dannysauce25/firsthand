@@ -21,7 +21,21 @@ export const DEFAULT_SETTINGS = {
   pausedUntil: 0,   // while Date.now() < this, nothing is recorded
   tryFirst: false,  // the optional "Try first?" note
   consentAt: 0,     // when you said yes on the welcome page; nothing is recorded before that
+  startedAt: 0,     // the first time you turned it on: day 1 of your first week
 };
+
+/** Where "How's it going?" in the popup goes. Replace before sharing the store link. */
+export const FEEDBACK_URL = "https://forms.gle/REPLACE-WITH-FIRSTHAND-FEEDBACK-FORM";
+
+/** Day 1 to 7 of your first week, or 0 once it's over (or before you turn it on). */
+export function firstWeekDay(settings, now = Date.now()) {
+  const start = settings.startedAt || settings.consentAt;
+  if (!start) return 0;
+  const a = new Date(start); a.setHours(0, 0, 0, 0);
+  const b = new Date(now); b.setHours(0, 0, 0, 0);
+  const day = Math.round((b - a) / 86400000) + 1;
+  return day >= 1 && day <= 7 ? day : 0;
+}
 
 /** Midnight tonight, local time: "pause for today" lasts until then. */
 export function endOfToday(now = Date.now()) {
@@ -111,7 +125,7 @@ export function updateChat(key, fn) {
 
 /** The chat sites and their hosts. Must match src/sites.js (a test checks). */
 export const SITE_HOSTS = {
-  chatgpt: ["chatgpt.com", "chat.openai.com"],
+  chatgpt: ["chatgpt.com"],
   claude: ["claude.ai"],
   gemini: ["gemini.google.com"],
 };

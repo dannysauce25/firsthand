@@ -81,8 +81,10 @@ async function handleMessage(msg) {
       return { ok: true };
     }
     case "delete-everything": {
+      // Everything: chats, answers, keep-list, settings and consent. Like a fresh install.
       await updateChats(() => ({}));
-      await chrome.storage.local.remove("health");
+      await chrome.storage.local.clear();
+      await scheduleMorningAlarm();
       await refreshBadge();
       return { ok: true };
     }

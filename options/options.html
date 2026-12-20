@@ -88,11 +88,17 @@ label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18
   <p class="saved" id="saved-try" aria-live="polite"></p>
  </section>
 
- <section class="card">
+ <section class="card" id="your-data">
   <h2>Your data</h2>
-  <p class="note">Everything lives in this browser only. <span id="data-count"></span></p>
-  <div class="row"><button id="replay-tour">Replay the tour</button><button id="export">Export as JSON</button><button class="danger" id="delete">Delete everything</button><button id="turn-off" hidden>Turn Firsthand off</button></div>
+  <p>Everything stays on this computer, in this browser. Nothing is ever sent anywhere. <span class="note" id="data-count"></span></p>
+  <div class="row"><button id="export">Export my data</button><button class="danger" id="delete">Delete everything</button></div>
+  <div id="delete-confirm" style="margin-top:12px" hidden>
+   <p><b>Delete everything?</b> This erases your saved chats, check-in answers, keep-list and settings, and turns Firsthand off. It can't be undone.</p>
+   <div class="row"><button class="danger" id="delete-yes">Yes, delete everything</button><button id="delete-no">Cancel</button></div>
+  </div>
+  <p class="saved" id="saved-data" aria-live="polite"></p>
  </section>
+ <div class="row"><button id="replay-tour">Replay the tour</button><button id="turn-off" hidden>Turn Firsthand off</button></div>
  <p class="sendoff">Here's to never ending up like the hoverchair people in <i>WALL-E</i>.</p>
 </main>
 <script type="module" src="options.js"></script>

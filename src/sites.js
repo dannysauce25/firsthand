@@ -11,7 +11,7 @@
   const SITES = {
     chatgpt: {
       label: "ChatGPT",
-      hosts: ["chatgpt.com", "chat.openai.com"],
+      hosts: ["chatgpt.com"],
       // Chat pages look like /c/<id> or /g/<custom-gpt>/c/<id>.
       chatIdPattern: /\/c\/([a-zA-Z0-9-]+)/,
       // The tab title is the chat title. A brand-new chat is just "ChatGPT".
