@@ -26,6 +26,17 @@ a{color:inherit;text-decoration-color:var(--heat);text-underline-offset:3px}
 .card{position:relative;isolation:isolate;padding:18px 20px;margin-bottom:16px}
 .card::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--panel);
   border:1.8px solid var(--ink);border-radius:18px 12px 20px 10px/12px 20px 10px 18px;filter:url(#fh-rough)}
+/* A card washed in light green watercolour (used for "Try first?"). Pigment
+   pools darker toward the edges and blooms lighter in the middle, like a
+   real wash; the fh-wash filter roughens the edge and adds paper grain. */
+.card.green-wash::after{content:"";position:absolute;inset:5px;z-index:-1;border-radius:20px 14px 22px 12px/14px 22px 12px 20px;
+  background:
+    radial-gradient(ellipse 60% 70% at 72% 40%,rgba(255,255,240,.55),transparent 70%),
+    radial-gradient(ellipse 45% 55% at 18% 70%,rgba(70,150,80,.30),transparent 75%),
+    radial-gradient(ellipse 50% 60% at 90% 85%,rgba(60,140,70,.28),transparent 70%),
+    radial-gradient(ellipse 120% 120% at 50% 50%,rgba(150,205,140,.55) 40%,rgba(95,165,95,.6) 100%);
+  filter:url(#fh-wash);opacity:.85}
+
 /* A watercolour wash behind something, e.g. a big number. */
 .wash{position:relative;isolation:isolate}
 .wash::before{content:"";position:absolute;inset:-10px -16px;z-index:-1;background:var(--wash,var(--mustard));opacity:.35;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;filter:url(#fh-wash)}

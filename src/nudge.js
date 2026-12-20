@@ -29,7 +29,7 @@
     :host{all:initial}
     .n{position:fixed;right:24px;bottom:132px;z-index:2147483646;width:300px;box-sizing:border-box;
       font:15px/1.45 "Iowan Old Style",Palatino,Georgia,serif;color:#2b2118;padding:16px 18px 14px}
-    .bg{position:absolute;inset:0;z-index:-1;background:#fffaf0;border:1.8px solid #2b2118;
+    .bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 70% at 70% 35%,rgba(255,255,240,.6),transparent 70%),radial-gradient(ellipse 120% 120% at 50% 50%,#d3ead0 40%,#b5d9ae 100%);border:1.8px solid #2b2118;
       border-radius:18px 12px 20px 10px/12px 20px 10px 18px;box-shadow:0 8px 24px rgba(43,33,24,.18);filter:url(#w)}
     h2{font:700 22px/1.1 "Comic Sans MS","Chalkboard SE",cursive;margin:0 22px 6px 0}
     p{margin:0 0 10px}
