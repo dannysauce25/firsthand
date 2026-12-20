@@ -172,7 +172,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await refreshBadge();
   const settings = await getSettings();
   if (details.reason === "install" || !settings.onboarded) {
-    chrome.tabs.create({ url: chrome.runtime.getURL("options/options.html#welcome") });
+    chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html?tour=1") });
   }
 });
 

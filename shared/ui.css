@@ -52,3 +52,21 @@ details[open]>summary::before{content:"↓ "}
 .checkin-chat .t{font-weight:700}
 .done{font:700 20px var(--hand);color:#4f7a3c}
 @media (prefers-reduced-motion:reduce){button{transition:none}button:hover{transform:none}}
+
+/* ---- First-time tour ---- */
+.tour-shade{position:fixed;inset:0;z-index:50;pointer-events:auto}
+.tour-shade.dim{background:rgba(43,33,24,.5)}
+.tour-spot{position:fixed;z-index:51;border-radius:22px 16px 24px 14px/16px 24px 14px 22px;box-shadow:0 0 0 9999px rgba(43,33,24,.5);pointer-events:none;transition:all .25s ease}
+.tour-spot::after{content:"";position:absolute;inset:-4px;border:2px dashed var(--paper);border-radius:inherit;filter:url(#fh-rough)}
+.tour-note{position:fixed;z-index:52;width:min(340px,calc(100vw - 32px));margin:0;padding:20px 22px 18px}
+.tour-note.center{left:50%!important;top:50%!important;transform:translate(-50%,-50%);text-align:center;width:min(380px,calc(100vw - 32px))}
+.tour-note.center .tour-buttons{justify-content:center}
+.tour-note h3{font-size:26px;margin-right:18px}
+.tour-note p{font-size:15px}
+.tour-close{position:absolute;top:8px;right:12px;font-size:18px;text-decoration:none}
+.tour-art svg{width:150px;height:auto;display:block;margin:0 auto 6px}
+.tour-progress{height:8px;margin:12px 0 14px;border-radius:99px;background:var(--rule);overflow:hidden;filter:url(#fh-rough)}
+.tour-progress i{display:block;height:100%;background:var(--heat);border-radius:99px;transition:width .25s}
+.tour-buttons{justify-content:flex-end}
+.demo-ribbon{display:inline-block;font:700 18px var(--hand);background:var(--mustard);padding:2px 12px 3px;border-radius:var(--wobble);margin-left:10px}
+@media (prefers-reduced-motion:reduce){.tour-spot,.tour-progress i{transition:none}}

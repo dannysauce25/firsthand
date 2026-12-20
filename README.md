@@ -1,4 +1,4 @@
-# Firsthand v0.1
+# Firsthand
 
 A Chrome extension that notices how you use ChatGPT and Claude.ai, guesses whether each chat was
 **augment, delegate, reflex, offload** (or **defer**, off by default), asks you about at most 3 of
@@ -13,7 +13,7 @@ type, never the AI's replies.
 2. In Chrome, open `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose the unzipped `firsthand` folder.
-5. A welcome page opens. Pick up to 3 skills for your keep-list.
+5. A 30-second tour opens over an example week (skip it any time). Then pick up to 3 skills for your keep-list.
 6. Pin the frog icon (puzzle-piece menu → pin).
 
 Then use ChatGPT or Claude as usual. After your first message, click the frog icon: the site's dot

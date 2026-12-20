@@ -105,3 +105,5 @@ async function init() {
 }
 
 init();
+
+document.getElementById("replay-tour").addEventListener("click", () => { location.href = chrome.runtime.getURL("report/report.html?tour=1"); });

@@ -41,7 +41,7 @@ function choiceRow(options, onPick) {
  * Render the check-in for `chats` (from pickCheckinChats) into `container`.
  * `onChange` runs after each saved answer, so the page can refresh numbers.
  */
-export function renderCheckin(container, chats, settings, onChange = () => {}) {
+export function renderCheckin(container, chats, settings, onChange = () => {}, { demo = false } = {}) {
   container.replaceChildren();
   if (chats.length === 0) {
     container.append(el("p", { class: "note" }, "Nothing to check in on. Nice."));
@@ -56,12 +56,13 @@ export function renderCheckin(container, chats, settings, onChange = () => {}) {
       return;
     }
     const answered = () => { onChange(); i += 1; setTimeout(show, 900); };
-    container.append(el("p", { class: "note" }, `${i + 1} of ${chats.length}`), renderOne(chats[i], settings, answered));
+    container.append(el("p", { class: "note" }, `${i + 1} of ${chats.length}`), renderOne(chats[i], settings, answered, demo));
   };
   show();
 }
 
-function renderOne(chat, settings, onChange) {
+function renderOne(chat, settings, onChange, demo) {
+  const send = (msg) => (demo ? Promise.resolve() : chrome.runtime.sendMessage(msg)); // the tour saves nothing
   const box = el("div", { class: "checkin-chat" });
   const answer = { skill: undefined, triedFirst: undefined, glad: undefined };
   const guess = el("p", { class: "note" }, "Firsthand guessed ", tagPill(chat.result.tag), ` · ${chat.result.why}`);
@@ -89,7 +90,7 @@ function renderOne(chat, settings, onChange) {
 
   const skip = el("button", { type: "button", class: "link", style: "margin-top:10px" }, "Skip this one");
   skip.addEventListener("click", async () => {
-    await chrome.runtime.sendMessage({ type: "skip-checkin", key: chat.key });
+    await send({ type: "skip-checkin", key: chat.key });
     box.replaceChildren(el("p", { class: "note" }, "Skipped."));
     onChange();
   });
@@ -99,7 +100,7 @@ function renderOne(chat, settings, onChange) {
     const complete = answer.skill !== undefined && answer.glad !== undefined && (answer.skill === null || answer.triedFirst !== undefined);
     if (!complete) return;
     const self = { skill: answer.skill, triedFirst: answer.triedFirst ?? null, glad: answer.glad };
-    await chrome.runtime.sendMessage({ type: "self-label", key: chat.key, self });
+    await send({ type: "self-label", key: chat.key, self });
     box.replaceChildren(el("div", { class: "t" }, chat.title || "Chat"), el("p", { class: "done" }, "Saved as ", tagPill(tagFromSelfLabel(self))));
     onChange();
   }

@@ -41,7 +41,7 @@ const CLAUDE_PAGE = `<!doctype html><title>Claude</title>
   document.getElementById("send").addEventListener("click", send);
 </script>`;
 
-let context, worker, extId, userDir;
+let context, worker, extId, userDir, tourOpenedOnInstall;
 const errors = [];
 
 async function storage() {
@@ -69,9 +69,12 @@ test.before(async () => {
   await context.route(/^https:\/\/claude\.ai\//, (r) => r.fulfill({ contentType: "text/html", body: CLAUDE_PAGE }));
   worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"));
   extId = new URL(worker.url()).host;
-  // Skip the welcome page and start clean, with a keep-list.
+  // The first-time tour opens by itself on install.
+  await new Promise((r) => setTimeout(r, 1000));
+  tourOpenedOnInstall = context.pages().some((p) => p.url().includes("report/report.html?tour=1"));
+  // Start clean, with a keep-list.
   await worker.evaluate(() => chrome.storage.local.set({ chats: {}, settings: { onboarded: true, keepList: [{ name: "Essay writing", keywords: ["essay", "intro"] }] } }));
-  for (const p of context.pages()) if (p.url().includes("options.html")) await p.close();
+  for (const p of context.pages()) if (p.url().startsWith("chrome-extension://")) await p.close();
 });
 
 test.after(async () => {
@@ -232,6 +235,31 @@ test("Save image downloads a 1080 x 1920 PNG of the weekly card", async () => {
   assert.equal(png.readUInt32BE(16), 1080);
   assert.equal(png.readUInt32BE(20), 1920);
   if (process.env.KEEP_CARD) fs.copyFileSync(file, process.env.KEEP_CARD);
+  await page.close();
+});
+
+test("first-time tour: opens on install, steps through, saves nothing, can be skipped", async () => {
+  assert.equal(tourOpenedOnInstall, true);
+  const before = JSON.stringify((await storage()).chats);
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extId}/report/report.html?tour=1`);
+  await page.waitForSelector(".tour-note");
+  assert.match(await page.textContent(".tour-note"), /quick tour/);
+  let steps = 0;
+  while (await page.$(".tour-note")) {
+    await page.click(".tour-note .primary");
+    steps += 1;
+    await page.waitForTimeout(150);
+    if (steps > 20) break;
+  }
+  assert.equal(steps, 8);
+  await page.waitForURL(/report\/report\.html$|options\.html/);
+  assert.equal(JSON.stringify((await storage()).chats), before, "the example week was never saved");
+
+  await page.goto(`chrome-extension://${extId}/report/report.html?tour=1`);
+  await page.waitForSelector(".tour-note");
+  await page.keyboard.press("Escape");
+  await page.waitForURL(/report\/report\.html$|options\.html/);
   await page.close();
 });
 

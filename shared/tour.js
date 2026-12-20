@@ -1,0 +1,87 @@
+// tour.js — the first-time tour: a few skippable steps over an example week.
+// Each step either opens a note in the middle of the page or lights up one
+// part of the page with a note beside it. Back, Next, Skip, and the keyboard
+// (← → Esc) all work.
+
+import { el } from "./checkin.js";
+import { frogPot } from "./art.js";
+
+/**
+ * steps: [{ target?: "#css-selector", title, body, next?: "button text" }]
+ * onDone(skipped): runs when the tour ends.
+ */
+export function startTour(steps, onDone) {
+  const shade = el("div", { class: "tour-shade" });
+  const spot = el("div", { class: "tour-spot", hidden: "" });
+  const note = el("div", { class: "tour-note card", role: "dialog", "aria-modal": "true", "aria-labelledby": "tour-title" });
+  document.body.append(shade, spot, note);
+  let i = 0;
+
+  function end(skipped) {
+    document.removeEventListener("keydown", onKey);
+    window.removeEventListener("resize", place);
+    shade.remove(); spot.remove(); note.remove();
+    onDone(skipped);
+  }
+
+  function onKey(e) {
+    if (e.key === "Escape") end(true);
+    else if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
+  }
+
+  function go(d) {
+    const n = i + d;
+    if (n < 0) return;
+    if (n >= steps.length) return end(false);
+    i = n;
+    show();
+  }
+
+  function place() {
+    const step = steps[i];
+    const target = step.target && document.querySelector(step.target);
+    if (!target) {
+      spot.hidden = true;
+      shade.classList.add("dim");
+      note.classList.add("center");
+      note.style.left = note.style.top = "";
+      return;
+    }
+    shade.classList.remove("dim");
+    note.classList.remove("center");
+    const r = target.getBoundingClientRect();
+    const pad = 10;
+    spot.hidden = false;
+    Object.assign(spot.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px` });
+    // The note goes beside the target if there's room, otherwise below or above it.
+    const w = note.offsetWidth, h = note.offsetHeight, vw = innerWidth, vh = innerHeight;
+    let left, top;
+    if (r.right + pad + 20 + w < vw) { left = r.right + pad + 20; top = Math.min(Math.max(16, r.top), vh - h - 16); }
+    else if (r.bottom + pad + 16 + h < vh) { left = Math.min(Math.max(16, r.left), vw - w - 16); top = r.bottom + pad + 16; }
+    else { left = Math.min(Math.max(16, r.left), vw - w - 16); top = Math.max(16, r.top - pad - 16 - h); }
+    note.style.left = `${left}px`;
+    note.style.top = `${top}px`;
+  }
+
+  function show() {
+    const step = steps[i];
+    const first = i === 0, last = i === steps.length - 1;
+    const progress = el("div", { class: "tour-progress", "aria-label": `Step ${i + 1} of ${steps.length}` }, el("i", { style: `width:${(100 * (i + 1)) / steps.length}%` }));
+    const buttons = el("div", { class: "row tour-buttons" });
+    if (!first) buttons.append(el("button", { type: "button", onclick: () => go(-1) }, "Back"));
+    buttons.append(el("button", { type: "button", class: "primary", onclick: () => go(1) }, step.next || (last ? "Done" : "Next")));
+    const close = el("button", { type: "button", class: "tour-close link", "aria-label": "Skip the tour", onclick: () => end(true) }, "✕");
+    const art = step.art ? el("div", { class: "tour-art" }, frogPot(15, { title: "A frog in cool water" })) : "";
+    note.replaceChildren(close, art, el("h3", { id: "tour-title" }, step.title), ...[].concat(step.body).map((p) => el("p", {}, p)), first ? "" : progress, buttons);
+    if (first) note.append(el("button", { type: "button", class: "link", style: "display:block;margin:10px auto 0", onclick: () => end(true) }, "Skip this short tour"));
+    const target = step.target && document.querySelector(step.target);
+    if (target) target.scrollIntoView({ block: "center", behavior: "instant" });
+    requestAnimationFrame(place);
+    note.querySelector(".primary").focus();
+  }
+
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("resize", place);
+  show();
+}

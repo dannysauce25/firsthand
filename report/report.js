@@ -7,14 +7,23 @@ import { usage, formatMinutes, conversationEquivalent, waterMood, skillTally } f
 import { renderCheckin, el, tagPill } from "../shared/checkin.js";
 import { installFilters, summaryCardMarkup, inlineFontCss, downloadCardPng, waterColor } from "../shared/art.js";
 import { timeOfDay, siteLabel } from "../shared/format.js";
+import { startTour } from "../shared/tour.js";
+import { demoChats, DEMO_SETTINGS } from "../src/demo.js";
 
 installFilters();
 const $ = (id) => document.getElementById(id);
 const dayName = (key, opts) => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, opts); };
 let cardData = null;
+// ?tour=1: the first-time tour, over a made-up example week (never saved).
+const TOUR = new URLSearchParams(location.search).has("tour");
+
+async function load() {
+  if (TOUR) return [demoChats(Date.now()), DEMO_SETTINGS];
+  return Promise.all([getChats(), getSettings()]);
+}
 
 async function render() {
-  const [chats, settings] = await Promise.all([getChats(), getSettings()]);
+  const [chats, settings] = await load();
   const today = dayKey(Date.now());
   const all = classifyAll(chats, settings);
   const week = summarizeWeek(chats, settings, today, all);
@@ -27,7 +36,7 @@ async function render() {
   // ---- Check-in for yesterday
   const waiting = pickCheckinChats(chats, settings, previousDay(today));
   $("checkin-section").hidden = waiting.length === 0 || settings.keepList.length === 0;
-  renderCheckin($("checkin-box"), waiting, settings, () => setTimeout(renderNumbersOnly, 300));
+  renderCheckin($("checkin-box"), waiting, settings, () => setTimeout(renderNumbersOnly, 300), { demo: TOUR });
   if (location.hash === "#checkin" && waiting.length) $("checkin").scrollIntoView();
 
   renderBody(week, settings);
@@ -113,7 +122,8 @@ function renderBody(week, settings) {
 }
 
 async function renderNumbersOnly() {
-  const [chats, settings] = await Promise.all([getChats(), getSettings()]);
+  if (TOUR) return;
+  const [chats, settings] = await load();
   const today = dayKey(Date.now());
   const all = classifyAll(chats, settings);
   const week = summarizeWeek(chats, settings, today, all);
@@ -132,4 +142,22 @@ $("save").addEventListener("click", async () => {
   }
 });
 
-render();
+render().then(() => { if (TOUR) runTour(); });
+
+async function runTour() {
+  document.querySelector(".top h1").append(el("span", { class: "demo-ribbon" }, "example week"));
+  startTour([
+    { art: true, title: "Let's take a quick tour", body: "It takes about 30 seconds. We'll walk through an example week, so you know what to expect.", next: "Take the tour" },
+    { target: "#card", title: "Your week, as a card", body: ["Every week Firsthand draws your water.", "Cooler water means you did more of your own thinking on the skills you care about. Hotter means you handed more of them to AI."] },
+    { target: "#story", title: "How much, in real life", body: "Time with AI, how many back-and-forths, and what that would be as a real conversation." },
+    { target: "#save", title: "Share it if you like", body: "Save the card as an image for your story. It shows totals only, never your chats." },
+    { target: "#checkin-section", title: "Three taps each morning", body: "Firsthand guesses how each chat went. For a few of yesterday's chats it asks you, and your answer always wins." },
+    { target: "#skills", title: "Your keep-list", body: "Up to 3 skills you want to keep doing yourself. One circle a day shows whether you handed it over." },
+    { title: "Everything stays here", body: ["Firsthand reads only what you type into ChatGPT or Claude, never the AI's replies.", "Nothing is sent anywhere. Message text is deleted after 60 days."] },
+    { title: "Pick your keep-list", body: "Choose up to 3 skills, then use AI as you normally would. Tip: pin the frog to your toolbar (puzzle-piece menu → pin).", next: "Choose my skills" },
+  ], async (skipped) => {
+    const settings = await getSettings();
+    if (!settings.onboarded) location.href = chrome.runtime.getURL("options/options.html#welcome");
+    else location.href = chrome.runtime.getURL("report/report.html");
+  });
+}
