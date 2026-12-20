@@ -30,12 +30,43 @@
   }
   const tokens = (s) => (String(s || "").toLowerCase().match(/[a-z0-9]+/g) || []).map(stem);
 
+  /**
+   * Typos count as a match when the word is close enough: same first letter,
+   * and at most 1 letter off for words of 5-7 letters, 2 for 8 or more
+   * ("summahrase" -> "summarise"). Words of 4 letters or fewer must be exact,
+   * so "math" never matches "path". A swap of two letters counts as one.
+   */
+  function typoDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        let d = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, prev2[j - 2] + 1);
+        cur.push(d);
+        best = Math.min(best, d);
+      }
+      if (best > max) return max + 1; // already too far
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+  function sameWord(word, key) {
+    if (word === key) return true;
+    const a = word.replace(/z/g, "s"), b = key.replace(/z/g, "s");
+    const shorter = Math.min(a.length, b.length);
+    const max = shorter >= 8 ? 2 : shorter >= 5 ? 1 : 0;
+    return max > 0 && a[0] === b[0] && typoDistance(a, b, max) <= max;
+  }
+
   /** True if the keyword (a word or a phrase) appears in the text's words. */
   function hasKeyword(words, keyword) {
     const k = tokens(keyword);
     if (!k.length) return false;
     outer: for (let i = 0; i + k.length <= words.length; i++) {
-      for (let j = 0; j < k.length; j++) if (words[i + j] !== k[j]) continue outer;
+      for (let j = 0; j < k.length; j++) if (!sameWord(words[i + j], k[j])) continue outer;
       return true;
     }
     return false;
