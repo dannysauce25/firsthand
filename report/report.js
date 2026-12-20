@@ -1,7 +1,7 @@
 // report.js — the weekly report page. Works from day one ("this week so far").
 import { getChats, getSettings } from "../src/store.js";
-import { TAGS } from "../src/classify.js";
-import { dayKey, previousDay, summarizeWeek, pickCheckinChats } from "../src/temperature.js";
+import { TAGS, OUTCOME_LABELS } from "../src/classify.js";
+import { dayKey, previousDay, summarizeWeek, pickCheckinChats, classifyAll, formatTemp, tempChange } from "../src/temperature.js";
 import { renderCheckin, el, tagPill } from "../shared/checkin.js";
 import { timeOfDay, siteLabel } from "../shared/format.js";
 
@@ -11,18 +11,18 @@ const dayName = (key, opts) => { const [y, m, d] = key.split("-").map(Number); r
 async function render() {
   const [chats, settings] = await Promise.all([getChats(), getSettings()]);
   const today = dayKey(Date.now());
-  const week = summarizeWeek(chats, settings, today);
-  const lastWeek = summarizeWeek(chats, settings, previousDay(today, 7));
+  const all = classifyAll(chats, settings);
+  const week = summarizeWeek(chats, settings, today, all);
+  const lastWeek = summarizeWeek(chats, settings, previousDay(today, 7), all);
 
   // ---- Hero
   $("range").textContent = `${dayName(week.days[0].day, { month: "short", day: "numeric" })} to ${dayName(today, { month: "short", day: "numeric" })}`;
-  $("temp").textContent = week.temp == null ? "–" : `${week.temp}°`;
+  $("temp").textContent = formatTemp(week.temp);
+  const diff = tempChange(week.temp, lastWeek.temp);
   if (week.temp == null) $("change").textContent = "No chats captured yet. Use ChatGPT or Claude as usual and come back.";
-  else if (lastWeek.temp == null) $("change").textContent = "Your first week. Next week you'll see the change.";
-  else {
-    const diff = week.temp - lastWeek.temp;
-    $("change").textContent = diff === 0 ? "Same as last week." : diff < 0 ? `Down ${-diff}° from last week. Cooler water.` : `Up ${diff}° from last week.`;
-  }
+  else if (week.temp.warmingUp) $("change").textContent = "Warming up: a few more chats and Firsthand can read your temperature.";
+  else if (diff == null) $("change").textContent = "Your first week. Next week you'll see the change.";
+  else $("change").textContent = diff === 0 ? "Same as last week." : diff < 0 ? `Down ${-diff}° from last week. Cooler water.` : `Up ${diff}° from last week.`;
   const labelled = week.chats.filter((c) => c.result.source === "you").length;
   $("figs").replaceChildren(
     el("div", {}, el("b", {}, String(week.count)), "chats"),
@@ -30,7 +30,7 @@ async function render() {
     el("div", {}, el("b", {}, String(week.counts.augment)), "augments"),
     el("div", {}, el("b", {}, `${labelled}`), "labelled by you"),
   );
-  const level = week.temp == null ? 0 : Math.max(8, week.temp) / 100;
+  const level = !week.temp || week.temp.warmingUp ? 0 : Math.max(8, week.temp.temp) / 100;
   $("water").setAttribute("y", String(220 - 160 * level));
   $("water").setAttribute("height", String(160 * level));
 
@@ -45,9 +45,11 @@ async function render() {
 
 function renderBody(week, settings) {
   // ---- Day bars
+  // Each bar = the temperature at the end of that day.
   $("bars").replaceChildren(...week.days.map((d) => {
-    const bar = el("div", { class: d.temp == null ? "empty" : "", style: `height:${d.temp == null ? 2 : Math.max(4, d.temp)}%`, title: `${d.day}: ${d.temp == null ? "no chats" : d.temp + "°"}` });
-    if (d.temp != null) bar.append(el("span", {}, `${d.temp}°`));
+    const readable = d.temp && !d.temp.warmingUp;
+    const bar = el("div", { class: readable ? "" : "empty", style: `height:${readable ? Math.max(4, d.temp.temp) : 2}%`, title: `${d.day}: ${formatTemp(d.temp)}, ${d.count} chat${d.count === 1 ? "" : "s"}` });
+    if (readable) bar.append(el("span", {}, formatTemp(d.temp)));
     return bar;
   }));
   $("bar-labels").replaceChildren(...week.days.map((d) => el("span", {}, dayName(d.day, { weekday: "short" }))));
@@ -72,7 +74,7 @@ function renderBody(week, settings) {
   // ---- Every chat
   const days = [...week.days].reverse().filter((d) => d.count);
   $("days").replaceChildren(...(days.length ? days.map((d) => el("div", { class: "day" },
-    el("h3", {}, `${dayName(d.day, { weekday: "long", month: "short", day: "numeric" })} · ${d.temp}°`),
+    el("h3", {}, `${dayName(d.day, { weekday: "long", month: "short", day: "numeric" })} · ${d.handedOver} of ${d.count} handed over`),
     ...d.chats.map((c) => el("div", { class: "chat" },
       el("time", {}, timeOfDay(c.firstSendAt)),
       tagPill(c.result.tag),
@@ -82,13 +84,13 @@ function renderBody(week, settings) {
   )) : [el("p", { class: "note" }, "No chats this week yet.")]));
 
   // ---- Rubric
-  $("rubric").tBodies[0].replaceChildren(...Object.entries(TAGS).map(([t, info]) => el("tr", {}, el("td", {}, tagPill(t)), el("td", {}, String(info.weight)), el("td", {}, info.meaning + (t === "defer" && !settings.deferEnabled ? " (off; turn on in Settings)" : "")))));
+  $("rubric").tBodies[0].replaceChildren(...Object.entries(TAGS).map(([t, info]) => el("tr", {}, el("td", {}, tagPill(t)), el("td", {}, OUTCOME_LABELS[info.outcome]), el("td", {}, info.meaning + (t === "defer" && !settings.deferEnabled ? " (off; turn on in Settings)" : "")))));
 }
 
 async function renderNumbersOnly() {
   const [chats, settings] = await Promise.all([getChats(), getSettings()]);
   const week = summarizeWeek(chats, settings, dayKey(Date.now()));
-  $("temp").textContent = week.temp == null ? "–" : `${week.temp}°`;
+  $("temp").textContent = formatTemp(week.temp);
   renderBody(week, settings);
 }
 

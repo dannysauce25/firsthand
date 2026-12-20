@@ -1,11 +1,28 @@
 // temperature.js — the frog's water temperature, daily summaries, and the
 // morning notice text. Pure logic, unit tested in tests/.
 //
-// Water temperature = 100 × sum(weight × confidence) ÷ number of chats
-// Cooler is better. 0° means every chat was augment; 100° means every chat
-// was a confident offload. The weights live in classify.js and are guesses.
+// Water temperature = a recency-weighted handover rate. Of the recent times a
+// task you care about came up, what share did you hand to AI without a first
+// try? It is the mean of a Beta posterior over that probability:
+//
+//   a = A0 + sum(r × m × P(handed over))     r = 2^(-days ago / HALF_LIFE_DAYS)
+//   b = B0 + sum(r × m × P(kept))            m = 1 for keep-list chats, KAPPA otherwise
+//   temperature = 100 × a / (a + b)
+//
+// Chores (delegate) are not counted at all, so asking for more chores can't
+// cool the water. Cooler is better. The reasoning and the literature behind it
+// are in the design doc linked from the README. Every constant below is a
+// first guess, to be refit with pilot data.
 
-import { TAGS, classify } from "./classify.js";
+import { TAGS, classify, fitWeights } from "./classify.js";
+
+export const HALF_LIFE_DAYS = 7;  // last week counts half as much as yesterday
+export const KAPPA = 0.3;         // a chat outside the keep-list counts 0.3 of one inside it (a value judgment)
+export const PRIOR = { a: 0.6, b: 1.4 }; // weak prior: 30°, worth 2 chats
+export const WARMUP_N = 5;        // below this much evidence, show "warming up"
+export const APPROX_HALF_WIDTH = 15; // show "≈" when the 80% interval is wider than ±15°
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** "2026-12-19" for a timestamp, in the computer's local time zone. */
 export function dayKey(ts) {
@@ -21,20 +38,74 @@ export function previousDay(key, n = 1) {
   return dayKey(new Date(y, m - 1, d - n, 12).getTime());
 }
 
-/** Chats whose first message was sent on that day, each with its tag attached. */
-export function chatsOnDay(chats, settings, day) {
-  return Object.values(chats)
-    .filter((c) => c.firstSendAt && dayKey(c.firstSendAt) === day)
-    .map((c) => ({ ...c, result: classify(c, settings) }))
-    .sort((a, b) => a.firstSendAt - b.firstSendAt);
+/** Midnight at the end of a "YYYY-MM-DD" day, local time. */
+export function endOfDay(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d + 1).getTime();
 }
 
-/** Water temperature for a list of classified chats, or null if there are none. */
-export function temperature(classified) {
-  if (classified.length === 0) return null;
-  let sum = 0;
-  for (const c of classified) sum += TAGS[c.result.tag].weight * c.result.confidence;
-  return Math.round((100 * sum) / classified.length);
+/**
+ * Every chat with its result attached, oldest first. The handover model is
+ * tuned to your check-in answers once here, then used for every chat.
+ */
+export function classifyAll(chats, settings) {
+  const list = Object.values(chats).filter((c) => c.firstSendAt);
+  const weights = fitWeights(list, settings);
+  return list.map((c) => ({ ...c, result: classify(c, settings, weights) })).sort((a, b) => a.firstSendAt - b.firstSendAt);
+}
+
+/** Chats whose first message was sent on that day, each with its result attached. */
+export function chatsOnDay(chats, settings, day, all = classifyAll(chats, settings)) {
+  return all.filter((c) => dayKey(c.firstSendAt) === day);
+}
+
+/** How much a chat counts: 1 if it touched a keep-list skill, KAPPA otherwise. */
+const chatWeight = (c) => (c.result.skill ? 1 : KAPPA);
+
+/**
+ * Water temperature as of `asOf` (a timestamp), from classified chats.
+ * Returns null if there are no chats before `asOf`, otherwise
+ *   { temp, low, high, n, warmingUp, approx }
+ * temp/low/high are degrees (low–high = 80% interval, normal approximation to
+ * the Beta posterior); n is the weighted amount of evidence.
+ */
+export function temperature(classified, asOf) {
+  const before = classified.filter((c) => c.firstSendAt < asOf);
+  if (before.length === 0) return null;
+  let a = PRIOR.a;
+  let b = PRIOR.b;
+  for (const c of before) {
+    const days = (asOf - c.firstSendAt) / DAY_MS;
+    if (days > 8 * HALF_LIFE_DAYS) continue; // weight below 0.4%
+    const w = Math.pow(2, -days / HALF_LIFE_DAYS) * chatWeight(c);
+    a += w * c.result.handover;
+    b += w * c.result.kept;
+  }
+  const mean = a / (a + b);
+  const sd = Math.sqrt((a * b) / ((a + b) ** 2 * (a + b + 1)));
+  const half = 1.2816 * sd;
+  const n = a + b - PRIOR.a - PRIOR.b;
+  return {
+    temp: Math.round(100 * mean),
+    low: Math.round(100 * Math.max(0, mean - half)),
+    high: Math.round(100 * Math.min(1, mean + half)),
+    n: Math.round(n * 10) / 10,
+    warmingUp: n < WARMUP_N,
+    approx: 100 * half > APPROX_HALF_WIDTH,
+  };
+}
+
+/** "–", "Warming up", "≈40°" or "40°" for a temperature() result. */
+export function formatTemp(t) {
+  if (!t) return "–";
+  if (t.warmingUp) return "Warming up";
+  return `${t.approx ? "≈" : ""}${t.temp}°`;
+}
+
+/** Degrees of change between two temperatures, or null if either can't be read yet. */
+export function tempChange(now, before) {
+  if (!now || !before || now.warmingUp || before.warmingUp) return null;
+  return now.temp - before.temp;
 }
 
 /** Counts of each tag. */
@@ -44,15 +115,19 @@ export function tagCounts(classified) {
   return counts;
 }
 
-/** Everything the popup and morning notice need about one day. */
-export function summarizeDay(chats, settings, day) {
-  const list = chatsOnDay(chats, settings, day);
+/**
+ * Everything the popup and morning notice need about one day. `temp` is the
+ * temperature at the end of that day, so it includes earlier days, faded.
+ */
+export function summarizeDay(chats, settings, day, all = classifyAll(chats, settings)) {
+  const list = chatsOnDay(chats, settings, day, all);
   const counts = tagCounts(list);
-  // The main cause: the tag that added the most heat.
+  // The main cause: the handover tag that added the most heat that day.
   let mainCause = null;
   let mostHeat = 0;
   for (const [tag, info] of Object.entries(TAGS)) {
-    const heat = list.filter((c) => c.result.tag === tag).reduce((s, c) => s + info.weight * c.result.confidence, 0);
+    if (info.outcome !== "handover") continue;
+    const heat = list.filter((c) => c.result.tag === tag).reduce((s, c) => s + chatWeight(c) * c.result.handover, 0);
     if (heat > mostHeat) { mostHeat = heat; mainCause = tag; }
   }
   // Which keep-list skill was offloaded most?
@@ -61,44 +136,40 @@ export function summarizeDay(chats, settings, day) {
     if (c.result.tag === "offload" && c.result.skill) offloadedSkills[c.result.skill] = (offloadedSkills[c.result.skill] || 0) + 1;
   }
   const topSkill = Object.entries(offloadedSkills).sort((a, b) => b[1] - a[1])[0] || null;
-  return { day, chats: list, count: list.length, temp: temperature(list), counts, mainCause, topSkill };
+  const handedOver = list.filter((c) => TAGS[c.result.tag].outcome === "handover").length;
+  return { day, chats: list, count: list.length, temp: temperature(all, endOfDay(day)), counts, mainCause, topSkill, handedOver };
 }
 
 /**
  * Which chats to ask about in the morning check-in: at most `max`, unlabelled,
- * likeliest offloads first, then the ones the rules are least sure about.
+ * the ones where your answer would move the temperature most. That is the
+ * chat's weight × P(handed over) × P(kept): keep-list chats the model is
+ * unsure about come first.
  */
 export function pickCheckinChats(chats, settings, day, max = 3) {
+  const value = (c) => chatWeight(c) * c.result.handover * c.result.kept;
   return chatsOnDay(chats, settings, day)
     .filter((c) => !c.self && !c.checkinSkipped)
-    .sort((a, b) => {
-      const aRisk = TAGS[a.result.tag].weight;
-      const bRisk = TAGS[b.result.tag].weight;
-      if (aRisk !== bRisk) return bRisk - aRisk;
-      return a.result.confidence - b.result.confidence;
-    })
+    .sort((a, b) => value(b) - value(a) || a.firstSendAt - b.firstSendAt)
     .slice(0, max);
 }
 
 const NUDGES = {
   offload: (skill) => `Today: give your next ${skill || "keep-list"} task five minutes on your own before you ask.`,
   reflex: () => "Today: before opening a chat, guess the answer first. Ask only if your guess feels shaky.",
-  delegate: () => "Mostly chores yesterday. That's fine. Keep it that way.",
   defer: () => "Today: write down your own answer to the decision before asking anyone, AI included.",
 };
 
 /** The text of the morning notice about `day`, or null if there were no chats. */
 export function morningNotice(chats, settings, day) {
-  const today = summarizeDay(chats, settings, day);
+  const all = classifyAll(chats, settings);
+  const today = summarizeDay(chats, settings, day, all);
   if (today.count === 0) return null;
-  const before = summarizeDay(chats, settings, previousDay(day));
+  const before = summarizeDay(chats, settings, previousDay(day), all);
 
-  let change = "";
-  if (before.temp != null) {
-    const diff = today.temp - before.temp;
-    change = diff === 0 ? " (same as the day before)" : diff < 0 ? ` (down ${-diff}°)` : ` (up ${diff}°)`;
-  }
-  const title = `Yesterday's water: ${today.temp}°${change}`;
+  const diff = tempChange(today.temp, before.temp);
+  const change = diff == null ? "" : diff === 0 ? " (same as the day before)" : diff < 0 ? ` (down ${-diff}°)` : ` (up ${diff}°)`;
+  const title = `Yesterday's water: ${today.temp.warmingUp ? "warming up" : formatTemp(today.temp)}${change}`;
 
   let cause;
   if (today.topSkill) {
@@ -108,16 +179,16 @@ export function morningNotice(chats, settings, day) {
     const n = today.counts[today.mainCause];
     cause = `${n} of ${today.count} chats were ${TAGS[today.mainCause].label.toLowerCase()}.`;
   } else {
-    cause = `${today.count} chat${today.count > 1 ? "s" : ""}, all augment. Cool water.`;
+    cause = `${today.count} chat${today.count > 1 ? "s" : ""}, none handed over. Cool water.`;
   }
   const nudge = today.mainCause ? NUDGES[today.mainCause](today.topSkill && today.topSkill[0]) : "Keep it up.";
   return { title, message: `${cause} ${nudge}` };
 }
 
 /** Summary of the 7 days ending on `endDay`, for the report page. */
-export function summarizeWeek(chats, settings, endDay) {
+export function summarizeWeek(chats, settings, endDay, all = classifyAll(chats, settings)) {
   const days = [];
-  for (let i = 6; i >= 0; i--) days.push(summarizeDay(chats, settings, previousDay(endDay, i)));
-  const all = days.flatMap((d) => d.chats);
-  return { days, chats: all, count: all.length, temp: temperature(all), counts: tagCounts(all) };
+  for (let i = 6; i >= 0; i--) days.push(summarizeDay(chats, settings, previousDay(endDay, i), all));
+  const week = days.flatMap((d) => d.chats);
+  return { days, chats: week, count: week.length, temp: days.at(-1).temp, counts: tagCounts(week) };
 }

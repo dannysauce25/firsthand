@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classify, matchSkill, tagFromSelfLabel, SKILL_PRESETS } from "../src/classify.js";
+import { classify, matchSkill, tagFromSelfLabel, features, handoverProb, fitWeights, PRIOR_WEIGHTS, SKILL_PRESETS } from "../src/classify.js";
 
 const settings = { keepList: SKILL_PRESETS.slice(0, 3), deferEnabled: false };
 
@@ -50,4 +50,35 @@ test("defer only fires when turned on", () => {
   const chat = { firstMsg: "should i drop my stats course or keep going this term, I am really unsure what to do", firstMsgLen: 90, msgCount: 4 };
   assert.notEqual(classify(chat, settings).tag, "defer");
   assert.equal(classify(chat, { ...settings, deferEnabled: true }).tag, "defer");
+});
+
+test("your answer sets the handover probability exactly", () => {
+  const off = classify({ firstMsg: "x", self: { skill: "Math", triedFirst: false } }, settings);
+  assert.deepEqual([off.handover, off.kept], [1, 0]);
+  const chore = classify({ firstMsg: "x", self: { skill: null, glad: "yes" } }, settings);
+  assert.deepEqual([chore.handover, chore.kept], [0, 0]);
+});
+
+test("handover probability rises with offload signals", () => {
+  const plain = classify({ firstMsg: "my essay about rivers", thinkMs: 600000, msgCount: 1 }, settings);
+  const heavy = classify({ firstMsg: "write my essay about rivers", firstPasteChars: 900, thinkMs: 5000, copyChars: 1500 }, settings);
+  const learning = classify({ firstMsg: "explain why my essay thesis is weak", thinkMs: 600000, msgCount: 12 }, settings);
+  assert.ok(heavy.handover > 0.9);
+  assert.ok(plain.handover > learning.handover);
+  assert.ok(Math.abs(plain.handover + plain.kept - 1) < 1e-9); // keep-list chats are never chores
+});
+
+test("chores outside the keep-list are mostly not counted", () => {
+  const r = classify({ firstMsg: "format this into a table please" }, settings);
+  assert.ok(r.handover + r.kept <= 0.4 + 1e-9);
+});
+
+test("check-in answers tune the weights toward what you said", () => {
+  // You keep saying big pastes were your own drafts, tried first.
+  const labelled = Array.from({ length: 12 }, () => ({ firstMsg: "my essay", firstPasteChars: 900, self: { skill: "Essay writing", triedFirst: true } }));
+  const w = fitWeights(labelled, settings);
+  assert.ok(w.bigPaste < PRIOR_WEIGHTS.bigPaste);
+  const x = features({ firstMsg: "my essay", firstPasteChars: 900 }, settings);
+  assert.ok(handoverProb(x, w) < handoverProb(x));
+  assert.deepEqual(fitWeights([], settings), PRIOR_WEIGHTS);
 });

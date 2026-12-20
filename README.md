@@ -33,8 +33,14 @@ a big paste, or under 30 seconds of think time, is guessed as offload. Asking to
 augment. Chores outside your keep-list are delegate. Quick one-offs are reflex. Your check-in
 answer always replaces the guess.
 
-Water temperature = 100 × sum(weight × confidence) ÷ chats. Weights: augment 0, delegate 0.2,
-reflex 0.5, offload 1, defer 1. They are first guesses.
+Water temperature is a recency-weighted handover rate: of the recent times a task you care about
+came up, the share you handed to AI without a first try (offload, reflex, defer) rather than kept
+(augment). Chores (delegate) are not counted. Each chat counts by its age (half-life 7 days) and
+by whether it touched your keep-list (1) or not (0.3). A weak prior (30°) and a "warming up" state
+stop a single chat from reading 100°. The guess for each chat is a probability from a small
+logistic model that your check-in answers tune over time. Constants are in `src/temperature.js`
+and `src/classify.js`; they are first guesses. Design doc with the math and the research behind
+it: https://claude.ai/artifact/T2e1prHiDza9wPBh4KKRkm
 
 ## For developers
 
