@@ -2,6 +2,10 @@
 import { getSettings, saveSettings, getChats } from "../src/store.js";
 import { SKILL_PRESETS } from "../src/classify.js";
 import { el } from "../shared/checkin.js";
+import { installFilters, frogPot } from "../shared/art.js";
+
+installFilters();
+document.getElementById("welcome-pot").append(frogPot(15, { title: "A frog relaxing in cool water" }));
 
 const $ = (id) => document.getElementById(id);
 const MAX_SKILLS = 3;

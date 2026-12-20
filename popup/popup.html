@@ -5,35 +5,40 @@
 <title>Firsthand</title>
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
-body{width:360px;padding:14px}
-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.temp{font:700 44px/1 var(--display);color:var(--heat)}
-.temp.small{font-size:24px;line-height:44px}
-.lights{display:flex;gap:14px;font-size:13px;margin:4px 0 12px}
-.lights i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--mute)}
-.lights i.ok{background:var(--augment)}.lights i.bad{background:var(--defer)}
-nav{display:flex;gap:8px;margin-top:6px}nav button{flex:1}
+body{width:360px;padding:14px 16px 16px}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+header h1{font-size:30px;margin:0}
+.today{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;align-items:center}
+.today svg{width:120px;height:auto;display:block}
+.temp{font:700 42px/1 var(--hand)}
+.temp.small{font-size:26px}
+.amount{font-size:14px;color:var(--mute);margin-top:4px}
+.problem{font-size:14px;color:#a3402a;margin:0 0 10px}
+nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
 </style>
 </head>
 <body>
-<header><h1 style="font-size:22px">Firsthand</h1><span class="note" id="today-label"></span></header>
-<div class="lights" id="lights" aria-label="Is capture working on each site?"></div>
+<header><h1>firsthand</h1><span class="note" id="today-label"></span></header>
+<p class="problem" id="problem" hidden></p>
 <div class="card">
-  <div class="note">Your water</div>
-  <div class="row" style="gap:16px;align-items:flex-end">
-    <div class="temp" id="temp">–</div>
-    <div class="note" id="today-detail">No chats yet today.</div>
+  <div class="today">
+    <div id="pot"></div>
+    <div>
+      <div class="label">Your water</div>
+      <div class="temp" id="temp">–</div>
+      <div class="amount" id="today-detail">No chats yet today.</div>
+    </div>
   </div>
 </div>
 <div class="card" id="checkin-card">
-  <h2 style="font-size:17px">Yesterday, a quick check-in</h2>
+  <h2 style="font-size:24px">Yesterday, a quick check-in</h2>
   <div id="checkin"></div>
 </div>
 <div class="card" id="setup-card" hidden>
   <p><b>Pick your keep-list first.</b> Choose up to 3 skills you want to keep doing yourself.</p>
   <button class="primary" id="setup">Set up</button>
 </div>
-<nav><button id="open-report">Weekly report</button><button id="open-settings">Settings</button></nav>
+<nav><button id="open-report">This week</button><button id="open-settings">Settings</button></nav>
 <script type="module" src="popup.js"></script>
 </body>
 </html>

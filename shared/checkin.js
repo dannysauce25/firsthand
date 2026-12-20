@@ -87,7 +87,7 @@ function renderOne(chat, settings, onChange) {
   gladBox.append(el("div", { class: "q" }, "Glad you used AI here?"), choiceRow([["yes", "Yes"], ["meh", "Meh"], ["no", "No"]], (g) => { answer.glad = g; maybeSave(); }));
   box.append(gladBox);
 
-  const skip = el("button", { type: "button", class: "note", style: "margin-top:8px;border:0;background:none;padding:4px 0" }, "Skip this one");
+  const skip = el("button", { type: "button", class: "link", style: "margin-top:10px" }, "Skip this one");
   skip.addEventListener("click", async () => {
     await chrome.runtime.sendMessage({ type: "skip-checkin", key: chat.key });
     box.replaceChildren(el("p", { class: "note" }, "Skipped."));

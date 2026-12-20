@@ -5,6 +5,7 @@
 //   - how much you paste into the message box, and how much you copy out
 //   - the chat's title and address
 //   - how long you spent on a new chat before your first send ("think time")
+//   - how long the chat tab was in front of you and in use ("active time")
 //
 // It never reads the AI's replies, and it never sends anything over the
 // network. Every observation goes to background.js, which saves it locally.
@@ -77,7 +78,8 @@
     const isFirstSendOfNewChat = sentInThisChat === 0 && !chatId;
     sentInThisChat += 1;
 
-    const update = { inc: { msgCount: 1, pasteChars: pasteSinceLastSend }, set: { lastSendAt: now, url: location.href } };
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const update = { inc: { msgCount: 1, pasteChars: pasteSinceLastSend, wordsTyped: words }, set: { lastSendAt: now, url: location.href } };
     if (isFirstSendOfNewChat) {
       const thinkMs = now - openedAt;
       update.setOnce = {
@@ -153,6 +155,7 @@
         report({ set: { url: location.href } });
       } else if (newId !== chatId) {
         // You switched to another chat (or to "new chat").
+        flushActive();
         chatId = newId;
         pendingKey = null;
         openedAt = Date.now();
@@ -168,6 +171,28 @@
       report({ set: { title } });
     }
   }, 1000);
+
+  // ---- Active time ------------------------------------------------------
+  // A second counts when this tab is visible, the window is focused, and you
+  // did something (typed, clicked, scrolled, moved the mouse) in the last
+  // 3 minutes. That covers reading a long answer, but not a tab left open.
+  // Seconds are sent in small batches, and only for chats you've sent in.
+  const IDLE_MS = 3 * 60 * 1000;
+  let lastActivity = Date.now();
+  let unsentActiveMs = 0;
+  for (const ev of ["keydown", "pointerdown", "pointermove", "wheel", "scroll"]) {
+    document.addEventListener(ev, () => { lastActivity = Date.now(); }, { capture: true, passive: true });
+  }
+  function flushActive() {
+    if (unsentActiveMs >= 1000 && (sentInThisChat > 0 || chatId)) report({ inc: { activeMs: unsentActiveMs } });
+    unsentActiveMs = 0;
+  }
+  setInterval(() => {
+    if (document.visibilityState === "visible" && document.hasFocus() && Date.now() - lastActivity < IDLE_MS) unsentActiveMs += 1000;
+    if (unsentActiveMs >= 15000) flushActive();
+  }, 1000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushActive(); });
+  window.addEventListener("pagehide", flushActive);
 
   reportHealth(true, "page loaded");
 })();

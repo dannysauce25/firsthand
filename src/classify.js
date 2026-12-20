@@ -12,11 +12,11 @@
  * over without a first try, "none" = an endorsed chore, not counted at all.
  */
 export const TAGS = {
-  augment:  { label: "Augment",  outcome: "kept",     color: "#3b8f6e", meaning: "You used AI to think better, not to skip the thinking." },
-  delegate: { label: "Delegate", outcome: "none",     color: "#7aa6c2", meaning: "A chore you don't need to get good at." },
-  reflex:   { label: "Reflex",   outcome: "handover", color: "#e8b33a", meaning: "Asked out of habit; you could have done it in your head." },
-  offload:  { label: "Offload",  outcome: "handover", color: "#ff6b2c", meaning: "A skill on your keep-list, handed over without a first try." },
-  defer:    { label: "Defer",    outcome: "handover", color: "#c2366b", meaning: "You let AI make a judgment call that was yours." },
+  augment:  { label: "Augment",  outcome: "kept",     color: "#9dbb84", meaning: "You used AI to think better, not to skip the thinking." },
+  delegate: { label: "Delegate", outcome: "none",     color: "#9cc5d6", meaning: "A chore you don't need to get good at." },
+  reflex:   { label: "Reflex",   outcome: "handover", color: "#e9b949", meaning: "Asked out of habit; you could have done it in your head." },
+  offload:  { label: "Offload",  outcome: "handover", color: "#e8603c", meaning: "A skill on your keep-list, handed over without a first try." },
+  defer:    { label: "Defer",    outcome: "handover", color: "#c97a9a", meaning: "You let AI make a judgment call that was yours." },
 };
 
 export const OUTCOME_LABELS = { kept: "Kept", handover: "Handed over", none: "Not counted" };

@@ -8,6 +8,7 @@
 // A saved chat looks like:
 //   { key, site, url, title, openedAt, firstSendAt, lastSendAt, thinkMs,
 //     firstMsg, firstMsgLen, firstPasteChars, msgCount, pasteChars, copyChars,
+//     activeMs, wordsTyped,
 //     self: { skill, triedFirst, glad, at } | undefined, checkinSkipped }
 
 export const DEFAULT_SETTINGS = {
@@ -39,7 +40,7 @@ export function applyUpdate(chat, update, { storeFirstMsg = true } = {}) {
 export function mergeChats(older, newer) {
   const merged = { ...newer };
   for (const [k, v] of Object.entries(older)) {
-    if (typeof v === "number" && ["msgCount", "pasteChars", "copyChars"].includes(k)) merged[k] = (merged[k] || 0) + v;
+    if (typeof v === "number" && ["msgCount", "pasteChars", "copyChars", "activeMs", "wordsTyped"].includes(k)) merged[k] = (merged[k] || 0) + v;
     else if (merged[k] === undefined || merged[k] === null) merged[k] = v;
   }
   return merged;

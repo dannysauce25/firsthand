@@ -199,3 +199,19 @@ test("popup, report and settings render without errors", async () => {
     await page.close();
   }
 });
+
+test("Save image downloads a 1080 x 1920 PNG of the weekly card", async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extId}/report/report.html`);
+  await page.waitForTimeout(600);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#save")]);
+  const file = path.join(userDir, "card.png");
+  await download.saveAs(file);
+  const png = fs.readFileSync(file);
+  assert.equal(png.subarray(1, 4).toString(), "PNG");
+  assert.equal(png.readUInt32BE(16), 1080);
+  assert.equal(png.readUInt32BE(20), 1920);
+  if (process.env.KEEP_CARD) fs.copyFileSync(file, process.env.KEEP_CARD);
+  await page.close();
+});
+
