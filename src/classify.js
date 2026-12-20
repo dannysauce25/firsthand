@@ -6,14 +6,20 @@
 // v0.1 uses simple, readable rules. They will be wrong sometimes, which is
 // why your own morning check-in answer always wins over the rules.
 
-/** The five tags. `weight` feeds the water temperature (see temperature.js). */
+/**
+ * The five tags. `outcome` says how a tag feeds the water temperature
+ * (see temperature.js): "kept" = you did the thinking, "handover" = handed
+ * over without a first try, "none" = an endorsed chore, not counted at all.
+ */
 export const TAGS = {
-  augment:  { label: "Augment",  weight: 0.0, color: "#3b8f6e", meaning: "You used AI to think better, not to skip the thinking." },
-  delegate: { label: "Delegate", weight: 0.2, color: "#7aa6c2", meaning: "A chore you don't need to get good at." },
-  reflex:   { label: "Reflex",   weight: 0.5, color: "#e8b33a", meaning: "Asked out of habit; you could have done it in your head." },
-  offload:  { label: "Offload",  weight: 1.0, color: "#ff6b2c", meaning: "A skill on your keep-list, handed over without a first try." },
-  defer:    { label: "Defer",    weight: 1.0, color: "#c2366b", meaning: "You let AI make a judgment call that was yours." },
+  augment:  { label: "Augment",  outcome: "kept",     color: "#3b8f6e", meaning: "You used AI to think better, not to skip the thinking." },
+  delegate: { label: "Delegate", outcome: "none",     color: "#7aa6c2", meaning: "A chore you don't need to get good at." },
+  reflex:   { label: "Reflex",   outcome: "handover", color: "#e8b33a", meaning: "Asked out of habit; you could have done it in your head." },
+  offload:  { label: "Offload",  outcome: "handover", color: "#ff6b2c", meaning: "A skill on your keep-list, handed over without a first try." },
+  defer:    { label: "Defer",    outcome: "handover", color: "#c2366b", meaning: "You let AI make a judgment call that was yours." },
 };
+
+export const OUTCOME_LABELS = { kept: "Kept", handover: "Handed over", none: "Not counted" };
 
 /** Skills people can pick for their keep-list, with starter keywords. */
 export const SKILL_PRESETS = [
@@ -67,13 +73,111 @@ export function tagFromSelfLabel(self) {
   return self.glad === "yes" ? "delegate" : "reflex";
 }
 
+// ---- Handover probability ---------------------------------------------------
+// The temperature needs a real probability that a chat was handed over, not a
+// tag with a confidence. A small logistic model in log-odds does that:
+//   logit P(handover) = bias + sum(weight × signal)
+// Each starting weight is the log of a guessed likelihood ratio (e.g. a "do it
+// for me" ask makes a handover 3× likelier). Your check-in answers then nudge
+// the weights (fitWeights), pulled back toward these guesses so a handful of
+// answers can't swing them wildly. All values are first guesses.
+export const PRIOR_WEIGHTS = {
+  bias: 0,
+  doIt: Math.log(3),       // "write / solve / fix ..." wording
+  learn: Math.log(0.3),    // "explain / why / check my ..." wording
+  bigPaste: Math.log(2),   // first paste of 300+ characters
+  quick: Math.log(1.5),    // under 30 s on the page before the first send (weak)
+  copyOut: Math.log(2.5),  // per 500 characters copied out of the chat (max 2)
+  longChat: Math.log(0.7), // per 5 messages sent (max 2): back-and-forth = engaged
+  oneOff: Math.log(2),     // short one-off question
+  judgment: Math.log(3),   // "should I ..." wording (only when defer is on)
+};
+
+// How likely a chat outside the keep-list is an endorsed chore (guesses).
+const CHORE_PROB = 0.6;
+const OTHER_CHORE_PROB = 0.15;
+
+/** The signals the handover model reads from a saved chat. */
+export function features(chat, settings = {}) {
+  const opening = (chat.firstMsg || chat.title || "").slice(0, 160);
+  const doIt = DO_IT.test(opening);
+  return {
+    bias: 1,
+    doIt: doIt ? 1 : 0,
+    learn: ASK_TO_LEARN.test(opening) && !doIt ? 1 : 0,
+    bigPaste: (chat.firstPasteChars || 0) >= BIG_PASTE ? 1 : 0,
+    quick: chat.thinkMs != null && chat.thinkMs < QUICK_THINK_MS ? 1 : 0,
+    copyOut: Math.min((chat.copyChars || 0) / 500, 2),
+    longChat: Math.min(Math.max((chat.msgCount || 1) - 1, 0) / 5, 2),
+    oneOff: (chat.firstMsgLen || opening.length) < 80 && (chat.msgCount || 1) <= 2 ? 1 : 0,
+    judgment: settings.deferEnabled && JUDGMENT.test(opening) ? 1 : 0,
+  };
+}
+
+function logistic(z) {
+  return 1 / (1 + Math.exp(-z));
+}
+
+/** P(handed over | signals), ignoring whether it was a chore. */
+export function handoverProb(x, weights = PRIOR_WEIGHTS) {
+  let z = 0;
+  for (const k of Object.keys(PRIOR_WEIGHTS)) z += (weights[k] ?? PRIOR_WEIGHTS[k]) * (x[k] || 0);
+  return logistic(z);
+}
+
+/**
+ * Tune the weights to your check-in answers. Only keep-list answers are used:
+ * "tried first: no" = handed over (1), "yes" = kept (0). Penalized logistic
+ * regression by gradient descent, pulled toward PRIOR_WEIGHTS with strength
+ * `lambda`. Pure and deterministic, so nothing extra needs to be stored.
+ */
+export function fitWeights(chats, settings = {}, { lambda = 1, steps = 200, rate = 0.05 } = {}) {
+  const examples = chats
+    .filter((c) => c.self && c.self.skill && c.self.triedFirst != null)
+    .map((c) => ({ x: features(c, settings), y: c.self.triedFirst ? 0 : 1 }));
+  const w = { ...PRIOR_WEIGHTS };
+  if (examples.length === 0) return w;
+  const keys = Object.keys(PRIOR_WEIGHTS);
+  for (let s = 0; s < steps; s++) {
+    const grad = Object.fromEntries(keys.map((k) => [k, lambda * (w[k] - PRIOR_WEIGHTS[k])]));
+    for (const { x, y } of examples) {
+      const err = handoverProb(x, w) - y;
+      for (const k of keys) grad[k] += err * (x[k] || 0);
+    }
+    for (const k of keys) w[k] -= rate * grad[k];
+  }
+  return w;
+}
+
+/** P(handed over) and P(kept) for a chat; the rest is P(chore). */
+function outcomeProbs(tag, skill, chat, settings, weights) {
+  const choreProb = skill ? 0 : tag === "delegate" ? CHORE_PROB : OTHER_CHORE_PROB;
+  const h = handoverProb(features(chat, settings), weights);
+  return { handover: (1 - choreProb) * h, kept: (1 - choreProb) * (1 - h) };
+}
+
+function selfOutcome(tag) {
+  const outcome = TAGS[tag].outcome;
+  return { handover: outcome === "handover" ? 1 : 0, kept: outcome === "kept" ? 1 : 0 };
+}
+
 /**
  * Classify one chat.
  * @param {object} chat      a saved chat (see background.js for its fields)
  * @param {object} settings  { keepList: [{name, keywords}], deferEnabled }
- * @returns {{tag: string, confidence: number, why: string, skill: string|null, source: "you"|"rules"}}
+ * @param {object} weights   handover-model weights (default: the starting guesses)
+ * @returns {{tag, confidence, why, skill, source: "you"|"rules", handover, kept}}
+ *   `tag` and `why` are for display; `handover` and `kept` are probabilities
+ *   that feed the temperature.
  */
-export function classify(chat, settings) {
+export function classify(chat, settings, weights = PRIOR_WEIGHTS) {
+  const r = classifyTag(chat, settings);
+  const probs = r.source === "you" ? selfOutcome(r.tag) : outcomeProbs(r.tag, r.skill, chat, settings, weights);
+  return { ...r, ...probs };
+}
+
+/** The display tag: your answer if you gave one, otherwise the keyword rules. */
+function classifyTag(chat, settings) {
   // 1. Your own answer always wins.
   if (chat.self) {
     const tag = tagFromSelfLabel(chat.self);
