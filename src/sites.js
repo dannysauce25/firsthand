@@ -1,6 +1,6 @@
 // sites.js — the ONLY file that knows about specific chat websites.
 //
-// When ChatGPT or Claude.ai change their page and capture breaks, this is the
+// When ChatGPT, Claude or Gemini.ai change their page and capture breaks, this is the
 // file to fix. Everything else in the extension is site-independent.
 //
 // This is a "classic" script (not an ES module) because Chrome content scripts

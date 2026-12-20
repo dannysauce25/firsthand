@@ -1,4 +1,4 @@
-// content.js — runs inside ChatGPT and Claude.ai tabs.
+// content.js — runs inside ChatGPT, Claude and Gemini.ai tabs.
 //
 // It watches YOUR side of the conversation only:
 //   - the message you type, at the moment you press send
