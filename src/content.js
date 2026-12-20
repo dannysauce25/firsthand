@@ -47,9 +47,11 @@
   }
 
   // ---- Finding the message box -------------------------------------------
+  // Only the site's own message box counts. Other text boxes on the page
+  // (custom instructions, renaming a chat, search) are never read.
   function isComposer(el) {
-    if (!el) return false;
-    return el.tagName === "TEXTAREA" || el.isContentEditable === true;
+    if (!el || !el.closest) return false;
+    return site.composerSelectors.some((sel) => el.closest(sel));
   }
 
   function findComposer() {
@@ -57,13 +59,14 @@
     if (isComposer(active)) return active;
     for (const sel of site.composerSelectors) {
       const el = document.querySelector(sel);
-      if (el) return el;
+      if (el) return el.matches(sel) ? el : null;
     }
     return null;
   }
 
   function composerText(el) {
     if (!el) return "";
+    el = site.composerSelectors.map((sel) => el.closest(sel)).find(Boolean) || el;
     return (el.tagName === "TEXTAREA" ? el.value : el.innerText || "").trim();
   }
 
@@ -103,7 +106,7 @@
   // Enter (without Shift) inside the message box. We listen in the "capture"
   // phase so we read the text before the site clears the box.
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+    if (!e.isTrusted || e.key !== "Enter" || e.shiftKey || e.isComposing) return; // only real key presses
     const target = e.target;
     if (!isComposer(target)) return;
     handleSend(target);
@@ -111,6 +114,7 @@
 
   // Clicking the send button.
   document.addEventListener("click", (e) => {
+    if (!e.isTrusted) return;
     const button = e.target.closest && e.target.closest("button");
     if (!Sites.looksLikeSendButton(button)) return;
     const composer = findComposer();

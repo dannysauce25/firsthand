@@ -26,6 +26,26 @@ Site, chat address, title, time from opening a new chat to your first send ("thi
 your first message (first 500 characters; can be turned off in Settings), how many messages you
 sent, characters pasted into the box, characters copied out of the page.
 
+## Privacy and security
+
+Firsthand sits next to private conversations, so it is built to read as little as possible and keep it
+safe:
+
+- **No network at all.** No servers, no analytics. The pages' security policy blocks network requests
+  (`connect-src 'self'`), and the extension asks for no website access beyond the two chat sites.
+- **Only your message box.** It reads the site's own message box when you press send, nothing else on
+  the page: not the AI's replies, not custom instructions or other text boxes. Fake key presses made by
+  a page script are ignored. Paste and copy are counted in characters; their content is never kept.
+- **Text is deleted after 60 days.** Your first message (first 500 characters, can be turned off) and
+  chat titles are removed after 60 days. Counts and times stay.
+- **Checked before saving.** Chat tabs can only report observations, and every field is checked for
+  type and size. Only Firsthand's own pages can save check-in answers, change settings or delete data.
+- **Never in incognito.** The extension can't be turned on in incognito windows.
+- **The shareable image** shows skill names and totals only, never chat titles or messages.
+- **What it can't protect against:** anyone who can use your Chrome profile can open the report. Data
+  sits in Chrome's local extension storage, which is not encrypted. Use Delete everything in Settings
+  before handing over the computer.
+
 ## How the guess works
 
 See `src/classify.js`. In short: a chat that touches a keep-list skill, with a "do it for me" ask,

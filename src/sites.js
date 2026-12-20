@@ -19,8 +19,9 @@
         const t = (raw || "").trim();
         return t === "" || t === "ChatGPT" ? null : t;
       },
-      // Where you type. Used only when the focused element isn't obviously it.
-      composerSelectors: ["#prompt-textarea", "div[contenteditable='true']", "textarea"],
+      // The message box. Only these are ever read; no catch-all, so other
+      // text boxes on the page (custom instructions, search) are never read.
+      composerSelectors: ["#prompt-textarea", "form textarea[name='prompt-textarea']"],
     },
     claude: {
       label: "Claude",
@@ -32,7 +33,7 @@
         const t = (raw || "").replace(/\s*[-–]\s*Claude\s*$/, "").trim();
         return t === "" || t === "Claude" || t === "New chat" ? null : t;
       },
-      composerSelectors: ["div.ProseMirror[contenteditable='true']", "div[contenteditable='true']", "textarea"],
+      composerSelectors: ["div.ProseMirror[contenteditable='true']", "fieldset div[contenteditable='true']"],
     },
   };
 

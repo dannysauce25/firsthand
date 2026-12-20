@@ -21,7 +21,7 @@ const { chromium } = require("playwright");
 const EXT = path.resolve(__dirname, "../..");
 
 const CHATGPT_PAGE = `<!doctype html><title>ChatGPT</title>
-<textarea id="prompt-textarea"></textarea><button data-testid="send-button" id="send">Send</button>
+<textarea id="prompt-textarea"></textarea><textarea id="custom-instructions"></textarea><button data-testid="send-button" id="send">Send</button>
 <script>
   const box = document.getElementById("prompt-textarea");
   function send(){ if(!box.value.trim()) return; box.value="";
@@ -117,6 +117,26 @@ test("ChatGPT: Enter send is captured once, with paste, think time, title and re
 
   const { health } = await storage();
   assert.equal(health.chatgpt.ok, true);
+  await page.close();
+});
+
+test("other text boxes and fake key presses are never read", async () => {
+  await new Promise((r) => setTimeout(r, 500)); // let the last test's tab finish saving its active time
+  await worker.evaluate(() => chrome.storage.local.set({ chats: {} }));
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(500);
+  // Enter in a different box on the page (like custom instructions).
+  await page.fill("#custom-instructions", "my private custom instructions");
+  await page.focus("#custom-instructions");
+  await page.keyboard.press("Enter");
+  // A script on the page faking an Enter in the real message box.
+  await page.fill("#prompt-textarea", "forged by a script");
+  await page.evaluate(() => document.getElementById("prompt-textarea").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+  await page.waitForTimeout(1500);
+  const { chats } = await storage();
+  const captured = Object.values(chats).filter((c) => c.msgCount || c.firstMsg);
+  assert.deepEqual(captured, []);
   await page.close();
 });
 
