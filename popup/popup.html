@@ -23,6 +23,10 @@ nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
 <body>
 <header><h1>firsthand, <span class="byline">by daniel</span></h1><span class="note" id="today-label"></span></header>
 <p class="tab-ok" id="tab-status" hidden></p>
+<div class="card" id="off-card" hidden>
+  <p><b>Firsthand is off.</b> It saves nothing until you see what it keeps and turn it on.</p>
+  <button class="primary" id="turn-on">See what it saves</button>
+</div>
 <p class="paused-banner" id="paused" hidden>Paused until tomorrow. Nothing is being recorded.</p>
 <div class="card">
   <div class="today">

@@ -25,6 +25,10 @@ async function render() {
   document.getElementById("today-detail").textContent = s.count === 0 ? "No chats yet today." :
     `Today: ${formatMinutes(u.minutes)} with AI, ${u.turns} back-and-forth${u.turns === 1 ? "" : "s"} in ${s.count} chat${s.count > 1 ? "s" : ""}.`;
 
+  // Not turned on yet: say so first.
+  const off = !settings.consentAt;
+  document.getElementById("off-card").hidden = !off;
+
   // Pause for today.
   const paused = isPaused(settings);
   document.getElementById("paused").hidden = !paused;
@@ -32,7 +36,7 @@ async function render() {
   document.getElementById("pause-note").textContent = paused ? "" : "Stops recording until midnight.";
 
   // Setup or check-in.
-  document.getElementById("setup-card").hidden = settings.keepList.length > 0;
+  document.getElementById("setup-card").hidden = off || settings.keepList.length > 0;
   document.getElementById("checkin-card").hidden = settings.keepList.length === 0;
   renderCheckin(document.getElementById("checkin"), pickCheckinChats(chats, settings, yesterday), settings, refreshNumbersSoon);
 }
@@ -71,6 +75,11 @@ async function checkThisTab() {
   const today = mine.filter((c) => dayKey(c.lastSendAt || 0) === dayKey(Date.now())).length;
   line.title = `${answer ? `Message box: ${answer.how}. Try first: ${answer.tryFirst}. ` : ""}${label} chats saved: ${mine.length} (${today} today)${last ? `, last send ${ago(last)}` : ""}.`;
 }
+
+document.getElementById("turn-on").addEventListener("click", () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("options/options.html#welcome") });
+  window.close();
+});
 
 let timer;
 function refreshNumbersSoon() {

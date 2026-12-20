@@ -15,6 +15,9 @@ label.line{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
 label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18px;height:18px}
 #welcome .inner{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
 #welcome-pot svg{width:150px;height:auto;display:block}
+#consent-box{border-top:1.5px dashed var(--ink,#2b2118);margin-top:14px;padding-top:12px}
+#consent-box h3{font:700 22px/1.2 var(--hand);margin:0 0 6px}
+#consent-box ul{margin:4px 0 10px;padding-left:20px}#consent-box li{margin:3px 0}
 .saved{color:#4f7a3c;font-size:14px;min-height:1.2em}
 .sendoff{font:700 22px/1.3 var(--hand);text-align:center;margin:28px auto 0;color:var(--mute)}
 @media(max-width:560px){#welcome .inner{grid-template-columns:minmax(0,1fr)}}
@@ -27,8 +30,22 @@ label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18
   <div class="inner"><div id="welcome-pot"></div><div>
   <h2>Welcome to Firsthand</h2>
   <p>Firsthand notices how you use ChatGPT, Claude and Gemini, so you can see which skills you're keeping and which you're handing over. It can only see what you type, not what the AI replies back. Also, nothing leaves your computer!</p>
-  <p class="note">Start by picking up to 3 skills you want to keep doing yourself. Then use AI as you normally would.</p>
   </div></div>
+  <div id="consent-box">
+   <h3>Before Firsthand starts, here's exactly what it saves</h3>
+   <p>Only on ChatGPT, Claude and Gemini, and only on this computer:</p>
+   <ul>
+    <li>the first message you type in each chat (up to 500 characters), and the chat's title and web address</li>
+    <li>when you send, how many messages you send, and how long the chat is open and in use</li>
+    <li>how many characters you paste in or copy out (only the number, never the text)</li>
+    <li>your morning check-in answers</li>
+   </ul>
+   <p>While you type, it also checks your words against your keep-list so it can show "Try first?". That text isn't saved.</p>
+   <p>It never sees the AI's replies or any other website. Nothing is sent anywhere: no servers, no accounts, no analytics. Message text and titles are deleted after 60 days, and you can pause or delete everything at any time.</p>
+   <div class="row"><button class="primary" id="consent">Turn on Firsthand</button> <a href="../privacy.html" target="_blank">Read the privacy policy</a></div>
+  </div>
+  <p class="note" id="consent-done" hidden></p>
+  <p class="note" id="pick-first" hidden>Next, pick up to 3 skills you want to keep doing yourself. Then use AI as you normally would.</p>
  </section>
 
  <section class="card">
@@ -74,7 +91,7 @@ label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18
  <section class="card">
   <h2>Your data</h2>
   <p class="note">Everything lives in this browser only. <span id="data-count"></span></p>
-  <div class="row"><button id="replay-tour">Replay the tour</button><button id="export">Export as JSON</button><button class="danger" id="delete">Delete everything</button></div>
+  <div class="row"><button id="replay-tour">Replay the tour</button><button id="export">Export as JSON</button><button class="danger" id="delete">Delete everything</button><button id="turn-off" hidden>Turn Firsthand off</button></div>
  </section>
  <p class="sendoff">Here's to never ending up like the hoverchair people in <i>WALL-E</i>.</p>
 </main>

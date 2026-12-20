@@ -149,7 +149,7 @@ test.before(async () => {
   await new Promise((r) => setTimeout(r, 1000));
   tourOpenedOnInstall = context.pages().some((p) => p.url().includes("report/report.html?tour=1"));
   // Start clean, with a keep-list.
-  await worker.evaluate(() => chrome.storage.local.set({ chats: {}, settings: { onboarded: true, keepList: [{ name: "Essay writing", keywords: ["essay", "intro"] }] } }));
+  await worker.evaluate(() => chrome.storage.local.set({ chats: {}, settings: { onboarded: true, consentAt: Date.now(), keepList: [{ name: "Essay writing", keywords: ["essay", "intro"] }] } }));
   for (const p of context.pages()) if (p.url().startsWith("chrome-extension://")) await p.close();
 });
 
@@ -608,6 +608,60 @@ test("Try first?: after ✕ it comes back once you clear the box and type a matc
     await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
   });
   assert.ok(closedByX, "the ✕ click closed the note");
+});
+
+test("nothing is recorded until you turn Firsthand on from the welcome page; turning it off stops it again", async () => {
+  await new Promise((r) => setTimeout(r, 500));
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, consentAt: 0, pausedUntil: 0 } });
+  });
+  let page = await context.newPage();
+  await page.goto("https://chatgpt.com/?id=before-consent");
+  await page.waitForTimeout(400);
+  await page.fill("#prompt-textarea", "write my essay intro");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(1500);
+  assert.deepEqual(Object.values((await storage()).chats).filter((c) => c.msgCount), [], "nothing saved before consent");
+  await page.close();
+
+  // The popup says it's off.
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extId}/popup/popup.html`);
+  await popup.waitForSelector("#off-card:not([hidden])");
+  await popup.close();
+
+  // The welcome page lists what's saved; the button turns it on.
+  const opts = await context.newPage();
+  await opts.goto(`chrome-extension://${extId}/options/options.html#welcome`);
+  await opts.waitForSelector("#consent-box:not([hidden])");
+  assert.match(await opts.textContent("#consent-box"), /never sees the AI's replies/);
+  await opts.click("#consent");
+  await waitFor(async () => (await storage()).settings.consentAt > 0);
+  assert.ok(await opts.isHidden("#consent-box"));
+
+  page = await context.newPage();
+  await page.goto("https://chatgpt.com/?id=after-consent");
+  await page.waitForTimeout(400);
+  await page.fill("#prompt-textarea", "write my essay intro");
+  await page.keyboard.press("Enter");
+  assert.ok(await waitFor(async () => (await storage()).chats["chatgpt:after-consent"]), "saved after consent");
+  await page.close();
+
+  // Turning it off again.
+  await opts.click("#turn-off");
+  await waitFor(async () => !(await storage()).settings.consentAt);
+  await opts.click("#consent"); // back on for the other tests
+  await waitFor(async () => (await storage()).settings.consentAt > 0);
+  await opts.close();
+});
+
+test("the bundled privacy policy opens from the welcome page", async () => {
+  const p = await context.newPage();
+  await p.goto(`chrome-extension://${extId}/privacy.html`);
+  assert.match(await p.textContent("h1"), /privacy policy/i);
+  assert.match(await p.textContent("body"), /never sends anything over the network/);
+  await p.close();
 });
 
 test("popup, report and settings render without errors", async () => {
