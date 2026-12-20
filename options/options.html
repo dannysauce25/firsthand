@@ -42,6 +42,16 @@ label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18
  </section>
 
  <section class="card">
+  <h2>Fine to outsource</h2>
+  <p class="note">Things you're happy to hand to AI. Chats about these always count as Chore and never heat your water.</p>
+  <div class="row" id="chore-presets"></div>
+  <details style="margin-top:10px"><summary>Add your own</summary>
+   <div class="row" style="margin-top:8px"><input id="chore-name" placeholder="e.g. Gift ideas"> <button id="add-chore">Add</button></div>
+  </details>
+  <p class="saved" id="saved-chores" aria-live="polite"></p>
+ </section>
+
+ <section class="card">
   <h2>Morning notice</h2>
   <label class="line">Time <input type="time" id="notice-time"></label>
   <button id="test-notice">Show yesterday's notice now</button>

@@ -13,7 +13,7 @@ import { dayKey, previousDay, morningNotice, pickCheckinChats } from "./temperat
 // Who may send what: chat tabs may only report observations; only our own
 // pages (popup, report, settings) may label, skip, delete or change settings.
 const CHAT_TAB_MESSAGES = new Set(["chat-update", "chat-rename", "health"]);
-const PAGE_MESSAGES = new Set(["self-label", "skip-checkin", "delete-everything", "settings-changed", "test-notice"]);
+const PAGE_MESSAGES = new Set(["self-label", "set-label", "skip-checkin", "delete-everything", "settings-changed", "test-notice"]);
 const EXTENSION_ORIGIN = chrome.runtime.getURL("");
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -66,6 +66,12 @@ async function handleMessage(msg) {
       if (typeof msg.key !== "string" || !["yes", "meh", "no"].includes(self.glad)) return { error: "bad label" };
       msg.self = { skill: typeof self.skill === "string" ? self.skill.slice(0, 80) : null, triedFirst: typeof self.triedFirst === "boolean" ? self.triedFirst : null, glad: self.glad };
       await updateChat(msg.key, (c) => ({ ...c, self: { ...msg.self, at: Date.now() } }));
+      await refreshBadge();
+      return { ok: true };
+    }
+    case "set-label": {
+      if (typeof msg.key !== "string" || !["augment", "offload", "delegate"].includes(msg.tag)) return { error: "bad label" };
+      await updateChat(msg.key, (c) => ({ ...c, self: { override: msg.tag, at: Date.now() } }));
       await refreshBadge();
       return { ok: true };
     }

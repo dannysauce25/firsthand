@@ -25,7 +25,10 @@ section{margin:0 0 36px}
 .day h3{font-size:20px;margin:20px 0 4px;color:var(--mute)}
 .chat{display:grid;grid-template-columns:70px 96px minmax(0,1fr);gap:2px 12px;padding:7px 0;align-items:baseline}
 .chat time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
-.chat .t{font-weight:700}.chat .w{grid-column:3;font-size:14px;color:var(--mute)}
+.chat .t{font-weight:700}
+.label-btn{padding:0;border:0;background:none;min-height:0;cursor:pointer}
+.label-btn:hover{transform:rotate(-2deg)}
+.label-menu{gap:4px}.label-menu button{min-height:0;padding:2px 9px}.chat .w{grid-column:3;font-size:14px;color:var(--mute)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0}
 th{font-weight:400;color:var(--mute)}
@@ -72,7 +75,7 @@ th{font-weight:400;color:var(--mute)}
  <section>
   <details id="all-chats">
    <summary id="all-chats-label">Every chat this week</summary>
-   <p class="note" style="margin-top:10px">"You" means you labelled it in a check-in. "Guess" means Firsthand's rules did, and they can be wrong. Only you can see this list.</p>
+   <p class="note" style="margin-top:10px">"You" means you labelled it. "Guess" means Firsthand's rules did, and they can be wrong: tap a label to fix it. Only you can see this list.</p>
    <div id="days"></div>
   </details>
  </section>

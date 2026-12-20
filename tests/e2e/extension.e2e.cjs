@@ -312,6 +312,19 @@ test("popup, report and settings render without errors", async () => {
   }
 });
 
+test("tap a label in the weekly list to change it", async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extId}/report/report.html`);
+  await page.waitForTimeout(500);
+  await page.click("#all-chats summary");
+  const first = await page.$(".chat .label-btn");
+  await first.click();
+  await page.click(".label-menu button:has-text('Chore')");
+  const labelled = await waitFor(async () => Object.values((await storage()).chats).find((c) => c.self && c.self.override === "delegate") || null);
+  assert.ok(labelled, "override saved");
+  await page.close();
+});
+
 test("Save image downloads a 1080 x 1920 PNG of the weekly card", async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extId}/report/report.html`);

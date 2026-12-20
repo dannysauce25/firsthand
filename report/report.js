@@ -116,7 +116,7 @@ function renderBody(week, settings) {
     el("h3", {}, `${dayName(d.day, { weekday: "long", month: "short", day: "numeric" })} · ${d.handedOver} of ${d.count} handed over`),
     ...d.chats.map((c) => el("div", { class: "chat" },
       el("time", {}, timeOfDay(c.firstSendAt)),
-      tagPill(c.result.tag),
+      labelButton(c),
       el("span", { class: "t" }, c.title || (c.firstMsg || "Untitled chat").slice(0, 90)),
       el("span", { class: "w" }, `${siteLabel(c.site)} · ${c.msgCount || 0} message${c.msgCount === 1 ? "" : "s"} · ${c.result.source === "you" ? "You" : "Guess"}: ${c.result.why}`),
     )),
@@ -124,6 +124,26 @@ function renderBody(week, settings) {
 
   // ---- Rubric
   $("rubric").tBodies[0].replaceChildren(...Object.entries(TAGS).filter(([t]) => t !== "defer" || settings.deferEnabled).map(([t, info]) => el("tr", {}, el("td", {}, tagPill(t)), el("td", {}, info.label), el("td", {}, info.meaning))));
+}
+
+/** A chat's label as a button: tap it to choose I did it / Outsourced / Chore. */
+function labelButton(chat) {
+  const pillEl = tagPill(chat.result.tag);
+  const b = el("button", { type: "button", class: "label-btn", "aria-label": `Label: ${pillEl.textContent}. Change it`, title: "Change this label" }, pillEl);
+  b.addEventListener("click", () => {
+    const menu = el("span", { class: "row label-menu", role: "group", "aria-label": "Choose a label" },
+      ...[["augment", "kept"], ["offload", "handover"], ["delegate", "none"]].map(([tag, outcome]) => {
+        const opt = el("button", { type: "button", class: "tag", style: `background:${PLAIN[outcome].color};border:0` }, PLAIN[outcome].label);
+        opt.addEventListener("click", async () => {
+          if (!TOUR) await chrome.runtime.sendMessage({ type: "set-label", key: chat.key, tag });
+          renderNumbersOnly();
+        });
+        return opt;
+      }));
+    b.replaceWith(menu);
+    menu.querySelector("button").focus();
+  });
+  return b;
 }
 
 async function renderNumbersOnly() {

@@ -13,6 +13,7 @@
 
 export const DEFAULT_SETTINGS = {
   keepList: [],
+  choreList: [],     // "fine to outsource": these never heat the water
   noticeTime: "09:00",
   storeFirstMsg: true,
   deferEnabled: false,
