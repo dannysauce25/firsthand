@@ -1,0 +1,64 @@
+# Firsthand v0.1
+
+A Chrome extension that notices how you use ChatGPT and Claude.ai, guesses whether each chat was
+**augment, delegate, reflex, offload** (or **defer**, off by default), asks you about at most 3 of
+yesterday's chats each morning, and shows the frog's water temperature. Cooler is better.
+
+**Nothing leaves your computer.** The extension makes no network requests. It reads only what you
+type, never the AI's replies.
+
+## Install (about 2 minutes)
+
+1. Unzip `firsthand-v0.1.zip` somewhere you won't delete it.
+2. In Chrome, open `chrome://extensions`.
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and choose the unzipped `firsthand` folder.
+5. A welcome page opens. Pick up to 3 skills for your keep-list.
+6. Pin the frog icon (puzzle-piece menu → pin).
+
+Then use ChatGPT or Claude as usual. After your first message, click the frog icon: the site's dot
+should be green. **If it stays grey after you send a message, capture is broken on that site.**
+Tell whoever gave you the extension, and include the site name.
+
+## What it captures, per chat
+
+Site, chat address, title, time from opening a new chat to your first send ("think time"),
+your first message (first 500 characters; can be turned off in Settings), how many messages you
+sent, characters pasted into the box, characters copied out of the page.
+
+## How the guess works
+
+See `src/classify.js`. In short: a chat that touches a keep-list skill, with a "do it for me" ask,
+a big paste, or under 30 seconds of think time, is guessed as offload. Asking to understand is
+augment. Chores outside your keep-list are delegate. Quick one-offs are reflex. Your check-in
+answer always replaces the guess.
+
+Water temperature = 100 × sum(weight × confidence) ÷ chats. Weights: augment 0, delegate 0.2,
+reflex 0.5, offload 1, defer 1. They are first guesses.
+
+## For developers
+
+No build step. Plain JavaScript; edit a file, then press the reload arrow on `chrome://extensions`.
+
+| File | What it does |
+|---|---|
+| `manifest.json` | Tells Chrome what the extension is and which sites it runs on |
+| `src/sites.js` | **The only site-specific code.** Fix this when a site redesign breaks capture |
+| `src/content.js` | Runs in chat tabs; watches the message box, paste and copy |
+| `src/background.js` | Saves data, morning notice, toolbar badge |
+| `src/store.js` | Reading and writing local storage |
+| `src/classify.js` | The tagging rules (pure, tested) |
+| `src/temperature.js` | Temperature, daily and weekly summaries, notice text (pure, tested) |
+| `shared/` | Styles, the check-in component, small helpers |
+| `popup/`, `report/`, `options/` | The three pages |
+| `tests/` | `npm test` (needs Node 20+; no installs) |
+
+## Known limits of v0.1
+
+- Tested end to end in Chrome against stand-in pages shaped like ChatGPT and Claude.ai, **not yet on
+  the live sites**. The first real-world check is the green dots.
+- Only chats where you send a message in this browser are counted. Phone apps and other browsers
+  are invisible, so treat the numbers as a lower bound.
+- Titles appear a few seconds after the first message; if you close the tab instantly, the chat may
+  have no title.
+- The rules are keyword-based and will be wrong sometimes. That's what the check-in is for.
