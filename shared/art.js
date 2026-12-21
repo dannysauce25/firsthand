@@ -166,16 +166,54 @@ export function frogPot(temp, { title = "A frog in a pot of water" } = {}) {
 
 // ---- The weekly summary card (Wrapped-style) -----------------------------------
 /**
+ * Width of `text` at `size` px, estimated on the wide side (serif Latin about
+ * 0.6 em a letter, Korean a full em), so text cut to fit never spills over.
+ */
+export function textWidth(text, size) {
+  let em = 0;
+  for (const ch of String(text)) {
+    if (/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3\u3000-\u9fff]/.test(ch)) em += 1;
+    else if (/[A-Z@%&MWmw]/.test(ch)) em += 0.8;
+    else if (/[ .,:;'!|il1]/.test(ch)) em += 0.32;
+    else em += 0.6;
+  }
+  return em * size;
+}
+
+/** `text`, cut with "…" so it fits in `width` px at `size` px. */
+export function fitText(text, width, size) {
+  const s = String(text);
+  if (textWidth(s, size) <= width) return s;
+  const chars = [...s];
+  while (chars.length > 1 && textWidth(chars.join("") + "…", size) > width) chars.pop();
+  return chars.join("").trimEnd() + "…";
+}
+
+/**
  * The weekly card as SVG markup, 360 × 640 (a phone-story shape).
  * data: { range, temp (temperature() result or null), mood, minutesText,
  *         equivalent, busiest, usage: {chats, turns}, skills: [{name, chats, kept}], other }
  * fontCss: optional @font-face rules, inlined so the saved image keeps the fonts.
  */
 export function summaryCardMarkup(data, fontCss = "") {
-  const tempText = !data.temp ? "–" : data.temp.warmingUp ? "warming up" : `${data.temp.approx ? "≈" : ""}${data.temp.temp}°`;
-  const tempSize = data.temp && !data.temp.warmingUp ? 54 : 30;
-  const short = (s, n = 17) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-  const skillRows = data.skills.slice(0, 3).map((s, i) => `<text x="28" y="${383 + i * 22}">${i + 1}  ${esc(short(s.name))}</text><text x="170" y="${383 + i * 22}" text-anchor="end" class="c-dim">${s.chats ? `${s.kept}/${s.chats} kept` : "–"}</text>`);
+  const tempText = !data.temp ? "–" : data.temp.warmingUp ? (data.warmingText || "warming up") : `${data.temp.temp}°`;
+  // The temperature sits top right, in the space clear of the frog's head
+  // (x 232 to 332): sized down, or split over two lines, to fit there.
+  const TEMP_RIGHT = 332, TEMP_ROOM = 100;
+  const handWidth = (s) => [...String(s)].reduce((w, ch) => w + (/[\uac00-\ud7a3\u3130-\u318f]/.test(ch) ? 0.85 : ch === "°" ? 0.4 : 0.52), 0);
+  // Words stack downward from below the header (first baseline 86); the
+  // number sits a little lower, beside the frog's head, never on it.
+  const tempLines = handWidth(tempText) * 24 > TEMP_ROOM && tempText.includes(" ") ? tempText.split(/\s+/) : [tempText];
+  const tempSize = Math.min(data.temp && !data.temp.warmingUp ? 54 : 28, ...tempLines.map((l) => Math.floor(TEMP_ROOM / handWidth(l))));
+  const firstBaseline = tempSize > 40 ? 108 : 86;
+  const tempSvg = tempLines.map((l, i) => `<text x="${TEMP_RIGHT}" y="${firstBaseline + i * Math.round(tempSize * 0.95)}" class="c-hand" text-anchor="end" style="font-size:${tempSize}px">${esc(l)}</text>`).join("");
+    // Each skill name gets the room left of its "kept" count (right edge x=182),
+  // measured on the generous side so a long name is cut, never overlapping.
+  const skillRows = data.skills.slice(0, 3).map((s, i) => {
+    const count = s.chats ? `${s.kept}/${s.chats}` : "–";
+    const room = 182 - 28 - textWidth(count, 14) - 10;
+    return `<text x="28" y="${383 + i * 22}">${esc(fitText(`${i + 1}  ${s.name}`, room, 14))}</text><text x="182" y="${383 + i * 22}" text-anchor="end" class="c-dim">${esc(count)}</text>`;
+  });
   if (data.skills.length === 0) skillRows.push(`<text x="28" y="383" class="c-dim">No keep-list yet</text>`);
   skillRows.push(`<text x="28" y="${383 + Math.min(Math.max(data.skills.length, 1), 3) * 22}" class="c-dim">+ ${data.other} other chat${data.other === 1 ? "" : "s"}</text>`);
   const n = (v) => Number(v).toLocaleString("en-US");
@@ -193,9 +231,10 @@ export function summaryCardMarkup(data, fontCss = "") {
 <text x="28" y="50" class="c-label">THIS WEEK'S WATER</text>
 <text x="332" y="50" class="c-label" text-anchor="end">${esc(data.range)}</text>
 <g transform="translate(30 64)">${frogPotMarkup(data.temp && !data.temp.warmingUp ? data.temp.temp : null)}</g>
-<text x="300" y="${tempSize > 40 ? 112 : 104}" class="c-hand" text-anchor="end" style="font-size:${tempSize}px">${esc(tempText)}</text>
+${tempSvg}
 <path d="M28 344 Q180 338 332 343" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
 <text x="28" y="362" class="c-label">TOP SKILLS</text>
+<text x="182" y="362" class="c-label" text-anchor="end">KEPT</text>
 ${skillRows.join("\n")}
 <text x="196" y="362" class="c-label">YOUR WEEK</text>
 <text x="196" y="383">${n(data.usage.chats)} chats</text>

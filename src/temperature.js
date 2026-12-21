@@ -95,11 +95,11 @@ export function temperature(classified, asOf) {
   };
 }
 
-/** "–", "Warming up", "≈40°" or "40°" for a temperature() result. */
+/** "–", "Warming up" or "40°" for a temperature() result. Always a plain number (no "≈"). */
 export function formatTemp(t) {
   if (!t) return "–";
   if (t.warmingUp) return "Warming up";
-  return `${t.approx ? "≈" : ""}${t.temp}°`;
+  return `${t.temp}°`;
 }
 
 /** Degrees of change between two temperatures, or null if either can't be read yet. */

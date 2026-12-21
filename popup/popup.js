@@ -60,7 +60,7 @@ function showFirstWeek(day) {
   document.getElementById("fw-day").textContent = `Day ${day} of 7`;
 }
 
-// One number. "Warming up" until there's enough to go on; "≈" while it's rough.
+// One number. "Warming up" until there's enough to go on; the likely range is in the tooltip.
 function showTemp(t) {
   const node = document.getElementById("temp");
   node.textContent = formatTemp(t);
