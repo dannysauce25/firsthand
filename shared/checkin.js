@@ -6,7 +6,8 @@
 // Answers go to background.js, which saves them. Your answer always beats
 // the automatic guess.
 
-import { TAGS, PLAIN, tagFromSelfLabel } from "../src/classify.js";
+import { TAGS, PLAIN, tagFromSelfLabel, skillLabel, explainWhy } from "../src/classify.js";
+import { t } from "../src/i18n.js";
 import { siteLabel } from "./format.js";
 
 /** Make an element: el("button", {class: "x"}, "text") */
@@ -22,7 +23,7 @@ export function el(tag, attrs = {}, ...children) {
 
 export function tagPill(tag) {
   const plain = PLAIN[TAGS[tag].outcome];
-  return el("span", { class: "tag", style: `background:${plain.color}`, title: `${TAGS[tag].label}: ${TAGS[tag].meaning}` }, plain.label);
+  return el("span", { class: "tag", style: `background:${plain.color}`, title: `${t(TAGS[tag].label)}: ${t(TAGS[tag].meaning)}` }, t(plain.label));
 }
 
 function choiceRow(options, onPick) {
@@ -46,7 +47,7 @@ function choiceRow(options, onPick) {
 export function renderCheckin(container, chats, settings, onChange = () => {}, { demo = false } = {}) {
   container.replaceChildren();
   if (chats.length === 0) {
-    container.append(el("p", { class: "note" }, "Nothing to check in on. Nice."));
+    container.append(el("p", { class: "note" }, t("Nothing to check in on. Nice.")));
     return;
   }
   // One chat at a time, so the check-in never looks like homework.
@@ -54,11 +55,11 @@ export function renderCheckin(container, chats, settings, onChange = () => {}, {
   const show = () => {
     container.replaceChildren();
     if (i >= chats.length) {
-      container.append(el("p", { class: "done" }, "All done for yesterday. Thanks."));
+      container.append(el("p", { class: "done" }, t("All done for yesterday. Thanks.")));
       return;
     }
     const answered = () => { onChange(); i += 1; setTimeout(show, 900); };
-    container.append(el("p", { class: "note" }, `${i + 1} of ${chats.length}`), renderOne(chats[i], settings, answered, demo));
+    container.append(el("p", { class: "note" }, t("{n} of {total}", { n: i + 1, total: chats.length })), renderOne(chats[i], settings, answered, demo));
   };
   show();
 }
@@ -67,33 +68,33 @@ function renderOne(chat, settings, onChange, demo) {
   const send = (msg) => (demo ? Promise.resolve() : chrome.runtime.sendMessage(msg)); // the tour saves nothing
   const box = el("div", { class: "checkin-chat" });
   const answer = { skill: undefined, triedFirst: undefined, glad: undefined };
-  const guess = el("p", { class: "note" }, "Firsthand guessed ", tagPill(chat.result.tag), ` · ${chat.result.why}`);
+  const guess = el("p", { class: "note" }, t("Firsthand guessed"), " ", tagPill(chat.result.tag), ` · ${explainWhy(chat.result)}`);
   const site = siteLabel(chat.site);
-  box.append(el("div", { class: "t" }, chat.title || (chat.firstMsg || "Untitled chat").slice(0, 80)), el("div", { class: "note" }, site), guess);
+  box.append(el("div", { class: "t" }, chat.title || (chat.firstMsg || t("Untitled chat")).slice(0, 80)), el("div", { class: "note" }, site), guess);
 
-  const skills = settings.keepList.map((s) => [s.name, s.name]);
-  skills.push([null, "None of them"]);
+  const skills = settings.keepList.map((s) => [s.name, skillLabel(s.name)]);
+  skills.push([null, t("None of them")]);
 
   const triedBox = el("div");
   const gladBox = el("div");
 
-  box.append(el("div", { class: "q" }, "Which keep-list skill did this touch?"), choiceRow(skills, (v) => {
+  box.append(el("div", { class: "q" }, t("Which keep-list skill did this touch?")), choiceRow(skills, (v) => {
     answer.skill = v;
     answer.triedFirst = undefined;
     triedBox.replaceChildren();
     if (v) {
-      triedBox.append(el("div", { class: "q" }, "Did you try it yourself first?"), choiceRow([[true, "Yes"], [false, "No"]], (t) => { answer.triedFirst = t; maybeSave(); }));
+      triedBox.append(el("div", { class: "q" }, t("Did you try it yourself first?")), choiceRow([[true, t("Yes")], [false, t("No")]], (v) => { answer.triedFirst = v; maybeSave(); }));
     }
     maybeSave();
   }), triedBox);
 
-  gladBox.append(el("div", { class: "q" }, "Glad you used AI here?"), choiceRow([["yes", "Yes"], ["meh", "Meh"], ["no", "No"]], (g) => { answer.glad = g; maybeSave(); }));
+  gladBox.append(el("div", { class: "q" }, t("Glad you used AI here?")), choiceRow([["yes", t("Yes")], ["meh", t("Meh")], ["no", t("No")]], (g) => { answer.glad = g; maybeSave(); }));
   box.append(gladBox);
 
-  const skip = el("button", { type: "button", class: "link", style: "margin-top:10px" }, "Skip this one");
+  const skip = el("button", { type: "button", class: "link", style: "margin-top:10px" }, t("Skip this one"));
   skip.addEventListener("click", async () => {
     await send({ type: "skip-checkin", key: chat.key });
-    box.replaceChildren(el("p", { class: "note" }, "Skipped."));
+    box.replaceChildren(el("p", { class: "note" }, t("Skipped.")));
     onChange();
   });
   box.append(skip);
@@ -103,7 +104,7 @@ function renderOne(chat, settings, onChange, demo) {
     if (!complete) return;
     const self = { skill: answer.skill, triedFirst: answer.triedFirst ?? null, glad: answer.glad };
     await send({ type: "self-label", key: chat.key, self });
-    box.replaceChildren(el("div", { class: "t" }, chat.title || "Chat"), el("p", { class: "done" }, "Saved as ", tagPill(tagFromSelfLabel(self))));
+    box.replaceChildren(el("div", { class: "t" }, chat.title || t("Chat")), el("p", { class: "done" }, t("Saved as"), " ", tagPill(tagFromSelfLabel(self))));
     onChange();
   }
   return box;

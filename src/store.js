@@ -10,6 +10,7 @@
 //     firstMsg, firstMsgLen, firstPasteChars, msgCount, pasteChars, copyChars,
 //     activeMs, nudge,
 //     self: { skill, triedFirst, glad, at } | undefined, checkinSkipped }
+import { defaultChatLangs, resolveUiLang } from "./i18n.js";
 
 export const DEFAULT_SETTINGS = {
   keepList: [],
@@ -21,6 +22,9 @@ export const DEFAULT_SETTINGS = {
   pausedUntil: 0,   // while Date.now() < this, nothing is recorded
   tryFirst: false,  // the optional "Try first?" note
   consentAt: 0,     // when you said yes on the welcome page; nothing is recorded before that
+  uiLang: "auto",   // "auto" (the computer's language), "en" or "ko"
+  chatLangs: null,  // languages your chats are in, e.g. ["ko", "en"]; null = from uiLang
+  koKeywords: false, // preset skills have their Korean keywords (added once, on update)
   startedAt: 0,     // the first time you turned it on: day 1 of your first week
 };
 
@@ -84,7 +88,10 @@ export function mergeChats(older, newer) {
 
 export async function getSettings() {
   const { settings } = await chrome.storage.local.get("settings");
-  return { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  const merged = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  // Not chosen yet: listen for the languages that go with Firsthand's own.
+  if (!Array.isArray(merged.chatLangs) || !merged.chatLangs.length) merged.chatLangs = defaultChatLangs(resolveUiLang(merged.uiLang));
+  return merged;
 }
 
 export async function saveSettings(settings) {

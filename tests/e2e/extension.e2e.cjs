@@ -822,3 +822,67 @@ test("popup: first-week card and feedback link; settings: delete asks first, the
   await opts.close();
   await worker.evaluate((s) => chrome.storage.local.set({ chats: {}, settings: s }), before);
 });
+
+test("Korean: every page speaks Korean, Korean chats match the keep-list, Try first? is in Korean", async () => {
+  const before = (await storage()).settings;
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    const now = Date.now(), day = 86400000, chats = {};
+    const msgs = ["에세이 서론 써줘", "이 증명이 왜 틀렸는지 설명해 줘", "이걸 표로 정리해줘", "페루 수도가 어디야"];
+    for (let i = 0; i < 12; i++) {
+      const t = now - (i % 6) * day - 3600000;
+      chats[`chatgpt:ko-${i}`] = { key: `chatgpt:ko-${i}`, site: i % 2 ? "claude" : "chatgpt", firstSendAt: t, lastSendAt: t, title: `채팅 ${i}`, firstMsg: msgs[i % 4], firstMsgLen: 20, thinkMs: 5000 + i * 20000, msgCount: 1 + i, firstPasteChars: i % 3 ? 0 : 900 };
+    }
+    await chrome.storage.local.set({ chats, settings: { ...settings, keepList: [{ name: "Essay writing", keywords: ["essay", "intro", "에세이", "서론"] }], uiLang: "ko", chatLangs: ["ko", "en"], startedAt: now - 20 * day, pausedUntil: 0 } });
+  });
+  // Words that stay as they are in Korean: product and site names, and the like.
+  const allowed = /\b([Ff]irsthand|ChatGPT|Claude|Gemini|Grok|AI|daniel|Chrome|English|PNG)\b/g;
+  for (const pagePath of ["popup/popup.html", "report/report.html", "options/options.html"]) {
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", (e) => pageErrors.push(String(e)));
+    await page.goto(`chrome-extension://${extId}/${pagePath}`);
+    await page.waitForTimeout(800);
+    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+    assert.deepEqual(pageErrors, [], `${pagePath} had errors`);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), "ko");
+    const text = await page.evaluate(() => document.body.innerText + " " + document.title);
+    const english = (text.replace(allowed, "").match(/[A-Za-z]{3,}/g) || []);
+    assert.deepEqual([...new Set(english)], [], `${pagePath} has English left`);
+    assert.match(text, /[가-힣]/);
+    await page.close();
+  }
+
+  // Settings: switching the interface language takes effect at once.
+  const opts = await context.newPage();
+  await opts.goto(`chrome-extension://${extId}/options/options.html`);
+  await opts.selectOption("#ui-lang", "en");
+  await opts.waitForFunction(() => document.documentElement.lang === "en");
+  assert.match(await opts.textContent("h1"), /settings/);
+  assert.equal((await storage()).settings.uiLang, "en");
+  await opts.selectOption("#ui-lang", "ko");
+  await opts.waitForFunction(() => document.documentElement.lang === "ko");
+  await opts.close();
+
+  // Try first? on a Korean message, in Korean.
+  await worker.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, tryFirst: true } });
+  });
+  const page = await context.newPage();
+  await page.goto("https://chatgpt.com/");
+  await page.waitForTimeout(400);
+  await page.click("#prompt-textarea");
+  await page.keyboard.type("에세이 서론 좀");
+  await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 4000 });
+  // The note lives in a closed shadow root; read its text through DevTools.
+  const cdp = await context.newCDPSession(page);
+  const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true });
+  const texts = [];
+  (function walk(n) { if (n.nodeType === 3) texts.push(n.nodeValue); for (const c of [...(n.children || []), ...(n.shadowRoots || [])]) walk(c); })(root);
+  const note = texts.join(" ");
+  assert.match(note, /먼저/);
+  assert.match(note, /에세이·글쓰기/);
+  await page.close();
+  await worker.evaluate((s) => chrome.storage.local.set({ chats: {}, settings: s }), before);
+});

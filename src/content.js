@@ -346,14 +346,31 @@
     chrome.storage.onChanged.addListener((changes) => { if (changes.settings) liveSettings = changes.settings.newValue || {}; });
   } catch (e) {}
 
+  // Language, as on Firsthand's pages: your choice, or the browser's.
+  function noteLang(s) {
+    if (s && (s.uiLang === "en" || s.uiLang === "ko")) return s.uiLang;
+    return /^ko\b/i.test(navigator.language || "") ? "ko" : "en";
+  }
+  function chatLangs(s, lang) {
+    return s && Array.isArray(s.chatLangs) && s.chatLangs.length ? s.chatLangs : lang === "ko" ? ["ko", "en"] : ["en"];
+  }
+  // Preset skills have Korean names (copied from classify.js SKILL_PRESETS; a test checks they agree).
+  const KO_SKILL_NAMES = { "Essay writing": "에세이·글쓰기", "Coding": "코딩", "Math": "수학", "Reading": "읽기", "Writing messages": "메시지 쓰기", "Language learning": "언어 공부" };
+  function skillName(name, lang) {
+    return lang === "ko" && KO_SKILL_NAMES[name] ? KO_SKILL_NAMES[name] : name;
+  }
+
   function checkNudge() {
     if (nudge && !nudge.open()) nudge = null;
     const text = composerText(findComposer());
     if (!text) snoozed = false; // an empty box ends the snooze
     const s = liveSettings;
     const on = s && s.consentAt && s.tryFirst && Date.now() >= (s.pausedUntil || 0);
-    const skill = on && text.length >= 8 ? globalThis.FirsthandNudge.matchSkill(text, s.keepList) : null;
-    lastNudgeReason = !s ? "settings not loaded" : !s.consentAt ? "Firsthand not turned on yet" : !s.tryFirst ? "off in settings" : !on ? "paused" : !text ? "box empty" : snoozed ? "you closed it; clear the box to reset" : text.length < 8 ? "too short" : skill ? `matched ${skill}` : "no keep-list match";
+    // Korean packs more into fewer letters, so it needs fewer before checking.
+    const lang = noteLang(s);
+    const minLen = /[\uac00-\ud7a3]/.test(text) ? 4 : 8;
+    const skill = on && text.length >= minLen ? globalThis.FirsthandNudge.matchSkill(text, s.keepList, chatLangs(s, lang)) : null;
+    lastNudgeReason = !s ? "settings not loaded" : !s.consentAt ? "Firsthand not turned on yet" : !s.tryFirst ? "off in settings" : !on ? "paused" : !text ? "box empty" : snoozed ? "you closed it; clear the box to reset" : text.length < minLen ? "too short" : skill ? `matched ${skill}` : "no keep-list match";
     debug("try first:", lastNudgeReason);
     if (nudge) {
       if (!skill) closeNudgeIfIdle();
@@ -361,10 +378,10 @@
     }
     if (!skill || snoozed) return;
     const keyAtShow = currentKey();
-    nudge = globalThis.FirsthandNudge.show(skill, (choice) => {
+    nudge = globalThis.FirsthandNudge.show(skillName(skill, lang), (choice) => {
       if (choice === "dismissed") { nudge = null; snoozed = true; }
       try { chrome.runtime.sendMessage({ type: "chat-update", key: keyAtShow, site: siteId, setOnce: { nudge: choice } }); } catch (err) {}
-    });
+    }, lang);
   }
 
   let explained = null;

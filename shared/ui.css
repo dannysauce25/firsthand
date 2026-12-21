@@ -5,6 +5,9 @@
    requests. */
 @font-face{font-family:Gaegu;font-weight:400;src:url(fonts/gaegu-400.woff2) format("woff2")}
 @font-face{font-family:Gaegu;font-weight:700;src:url(fonts/gaegu-700.woff2) format("woff2")}
+/* Korean letters in the same hand: a separate file, loaded only when a page shows Korean. */
+@font-face{font-family:Gaegu;font-weight:400;src:url(fonts/gaegu-ko-400.woff2) format("woff2");unicode-range:U+AC00-D7A3,U+3131-318E,U+3000-303F,U+FF01-FF5E}
+@font-face{font-family:Gaegu;font-weight:700;src:url(fonts/gaegu-ko-700.woff2) format("woff2");unicode-range:U+AC00-D7A3,U+3131-318E,U+3000-303F,U+FF01-FF5E}
 :root{color-scheme:light;
 --paper:#fbf4e6;--panel:#fffaf0;--ink:#2b2118;--mute:#6b5b4d;--rule:#d9c9b0;
 --heat:#e8603c;--mustard:#e9b949;--sage:#9dbb84;--teal:#8cc3bd;--rose:#d98a8a;
@@ -83,3 +86,6 @@ html.touring,html.touring body{overflow:hidden;overscroll-behavior:none}
 .tour-buttons{justify-content:flex-end}
 .demo-ribbon{display:inline-block;font:700 18px var(--hand);background:var(--mustard);padding:2px 12px 3px;border-radius:var(--wobble);margin-left:10px}
 @media (prefers-reduced-motion:reduce){.tour-spot,.tour-progress i{transition:none}}
+
+/* Korean wraps between words, not inside them. */
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }

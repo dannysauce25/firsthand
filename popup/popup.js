@@ -5,6 +5,9 @@ import { usage, formatMinutes } from "../src/quantity.js";
 import { renderCheckin } from "../shared/checkin.js";
 import { installFilters, frogPot } from "../shared/art.js";
 import { SITES_FOR_UI, ago } from "../shared/format.js";
+import { t, initLang, locale, getLang } from "../src/i18n.js";
+
+initLang(await getSettings());
 
 installFilters();
 checkThisTab();
@@ -19,11 +22,13 @@ async function render() {
 
   // Today so far.
   const s = summarizeDay(chats, settings, today);
-  document.getElementById("today-label").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  document.getElementById("today-label").textContent = new Date().toLocaleDateString(locale(), { weekday: getLang() === "ko" ? "short" : "long", month: "short", day: "numeric" });
   showTemp(s.temp);
   const u = usage(s.chats);
-  document.getElementById("today-detail").textContent = s.count === 0 ? "No chats yet today." :
-    `Today: ${formatMinutes(u.minutes)} with AI, ${u.turns} back-and-forth${u.turns === 1 ? "" : "s"} in ${s.count} chat${s.count > 1 ? "s" : ""}.`;
+  document.getElementById("today-detail").textContent = s.count === 0 ? t("No chats yet today.") :
+    t("Today: {time} with AI, {turns} in {chats}.", { time: formatMinutes(u.minutes),
+      turns: t(u.turns === 1 ? "{n} back-and-forth" : "{n} back-and-forths", { n: u.turns }),
+      chats: t(s.count === 1 ? "{n} chat" : "{n} chats", { n: s.count }) });
 
   // Not turned on yet: say so first.
   const off = !settings.consentAt;
@@ -33,8 +38,8 @@ async function render() {
   // Pause for today.
   const paused = isPaused(settings);
   document.getElementById("paused").hidden = !paused;
-  document.getElementById("pause").textContent = paused ? "Resume now" : "Pause for today";
-  document.getElementById("pause-note").textContent = paused ? "" : "Stops recording until midnight.";
+  document.getElementById("pause").textContent = paused ? t("Resume now") : t("Pause for today");
+  document.getElementById("pause-note").textContent = paused ? "" : t("Stops recording until midnight.");
 
   // Setup or check-in.
   document.getElementById("setup-card").hidden = off || settings.keepList.length > 0;
@@ -47,26 +52,26 @@ async function render() {
 function showFirstWeek(day) {
   document.getElementById("first-week").hidden = !day;
   if (!day) return;
-  document.getElementById("fw-title").textContent = day === 1 ? "The water's still cool." : "Your first week";
-  document.getElementById("fw-text").textContent = day === 1 ? "Your first week starts now." :
-    day === 7 ? "Last day. Tomorrow your water has a full week behind it." : "Firsthand is getting to know your water.";
+  document.getElementById("fw-title").textContent = day === 1 ? t("The water's still cool.") : t("Your first week");
+  document.getElementById("fw-text").textContent = day === 1 ? t("Your first week starts now.") :
+    day === 7 ? t("Last day. Tomorrow your water has a full week behind it.") : t("Firsthand is getting to know your water.");
   const days = document.getElementById("fw-days");
-  days.setAttribute("aria-label", `Day ${day} of 7`);
+  days.setAttribute("aria-label", t("Day {n} of 7", { n: day }));
   days.replaceChildren(...Array.from({ length: 7 }, (_, i) => {
     const dot = document.createElement("span");
     if (i + 1 < day) dot.className = "done"; else if (i + 1 === day) dot.className = "today";
     return dot;
   }));
-  document.getElementById("fw-day").textContent = `Day ${day} of 7`;
+  document.getElementById("fw-day").textContent = t("Day {n} of 7", { n: day });
 }
 
 // One number. "Warming up" until there's enough to go on; the likely range is in the tooltip.
-function showTemp(t) {
+function showTemp(temp) {
   const node = document.getElementById("temp");
-  node.textContent = formatTemp(t);
-  node.classList.toggle("small", !t || t.warmingUp);
-  node.title = !t ? "" : t.warmingUp ? "Firsthand needs a few more chats before it can read your temperature." : `Likely between ${t.low}° and ${t.high}°.`;
-  document.getElementById("pot").replaceChildren(frogPot(t && !t.warmingUp ? t.temp : null, { title: `Your water: ${formatTemp(t)}` }));
+  node.textContent = formatTemp(temp);
+  node.classList.toggle("small", !temp || temp.warmingUp);
+  node.title = !temp ? "" : temp.warmingUp ? t("Firsthand needs a few more chats before it can read your temperature.") : t("Likely between {low}° and {high}°.", { low: temp.low, high: temp.high });
+  document.getElementById("pot").replaceChildren(frogPot(temp && !temp.warmingUp ? temp.temp : null, { title: t("Your water: {temp}", { temp: formatTemp(temp) }) }));
 }
 
 // One line about the tab you're on: is Firsthand watching it?
@@ -85,9 +90,9 @@ async function checkThisTab() {
   ]);
   line.hidden = false;
   line.classList.toggle("bad", !answer || !answer.box);
-  if (!answer) line.textContent = `Firsthand isn't running in this ${label} tab yet. Refresh the page.`;
-  else if (!answer.box) line.textContent = `Firsthand can't find the message box on this ${label} page.`;
-  else line.textContent = `✓ Watching this ${label} tab.`;
+  if (!answer) line.textContent = t("Firsthand isn't running in this {site} tab yet. Refresh the page.", { site: label });
+  else if (!answer.box) line.textContent = t("Firsthand can't find the message box on this {site} page.", { site: label });
+  else line.textContent = t("✓ Watching this {site} tab.", { site: label });
   // Tooltip, for troubleshooting: what this tab sees, and what's saved for this site.
   const mine = Object.values(await getChats()).filter((c) => c.site === site);
   const last = Math.max(0, ...mine.map((c) => c.lastSendAt || 0));

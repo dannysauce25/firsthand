@@ -6,6 +6,7 @@
 //   turns    messages you sent: each one is a back-and-forth with the AI
 //
 // The "real life" comparisons are deliberately round and labelled "about".
+import { t } from "./i18n.js";
 
 const MIN = 60 * 1000;
 export const COFFEE_CHAT_MIN = 30;    // one coffee with a friend
@@ -34,28 +35,28 @@ export function usage(chats) {
 
 /** "1 h 20 min", "45 min", "under a minute" */
 export function formatMinutes(min) {
-  if (min < 1) return "under a minute";
-  if (min < 60) return `${Math.round(min)} min`;
+  if (min < 1) return t("under a minute");
+  if (min < 60) return t("{m} min", { m: Math.round(min) });
   const h = Math.floor(min / 60), m = Math.round(min % 60);
-  return m ? `${h} h ${m} min` : `${h} h`;
+  return m ? t("{h} h {m} min", { h, m }) : t("{h} h", { h });
 }
 
 /** The time with AI as a real-life conversation. */
 export function conversationEquivalent(min) {
-  if (min < 1) return "less than saying hello";
-  if (min < 10) return "about a quick hallway chat";
-  if (min < 45) return `about a ${Math.round(min / 5) * 5}-minute phone call`;
+  if (min < 1) return t("less than saying hello");
+  if (min < 10) return t("about a quick hallway chat");
+  if (min < 45) return t("about a {n}-minute phone call", { n: Math.round(min / 5) * 5 });
   const n = Math.round(min / COFFEE_CHAT_MIN);
-  return `about ${n} coffee chats with a friend`;
+  return t(n === 1 ? "about 1 coffee chat with a friend" : "about {n} coffee chats with a friend", { n });
 }
 
 /** A Wrapped-style one-word read of the temperature. Cooler is better. */
-export function waterMood(t) {
-  if (!t || t.warmingUp) return "Warming up";
-  if (t.temp < 25) return "Cool-headed";
-  if (t.temp < 50) return "Lukewarm";
-  if (t.temp < 75) return "Getting warm";
-  return "Simmering";
+export function waterMood(temp) {
+  if (!temp || temp.warmingUp) return t("Warming up");
+  if (temp.temp < 25) return t("Cool-headed");
+  if (temp.temp < 50) return t("Lukewarm");
+  if (temp.temp < 75) return t("Getting warm");
+  return t("Simmering");
 }
 
 /**

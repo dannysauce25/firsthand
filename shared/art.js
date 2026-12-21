@@ -4,6 +4,10 @@
 //
 // installFilters() adds the "wobble" and "wash" filters to a page; the pages'
 // cards and buttons use them through CSS (see ui.css).
+import { t as tr, locale } from "../src/i18n.js";
+
+// Hangul and Korean punctuation: the range the Korean Gaegu file covers.
+const KO_RANGE = "U+AC00-D7A3,U+3131-318E,U+3000-303F,U+FF01-FF5E";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -156,7 +160,7 @@ export function frogPotMarkup(temp) {
 }
 
 /** An <svg> element with the frog in its pot, for the popup and pages. */
-export function frogPot(temp, { title = "A frog in a pot of water" } = {}) {
+export function frogPot(temp, { title = tr("A frog in a pot of water") } = {}) {
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", "0 0 300 260");
   svg.setAttribute("role", "img");
@@ -196,7 +200,7 @@ export function fitText(text, width, size) {
  * fontCss: optional @font-face rules, inlined so the saved image keeps the fonts.
  */
 export function summaryCardMarkup(data, fontCss = "") {
-  const tempText = !data.temp ? "–" : data.temp.warmingUp ? (data.warmingText || "warming up") : `${data.temp.temp}°`;
+  const tempText = !data.temp ? "–" : data.temp.warmingUp ? (data.warmingText || tr("warming up")) : `${data.temp.temp}°`;
   // The temperature sits top right, in the space clear of the frog's head
   // (x 232 to 332): sized down, or split over two lines, to fit there.
   const TEMP_RIGHT = 332, TEMP_ROOM = 100;
@@ -214,12 +218,12 @@ export function summaryCardMarkup(data, fontCss = "") {
     const room = 182 - 28 - textWidth(count, 14) - 10;
     return `<text x="28" y="${383 + i * 22}">${esc(fitText(`${i + 1}  ${s.name}`, room, 14))}</text><text x="182" y="${383 + i * 22}" text-anchor="end" class="c-dim">${esc(count)}</text>`;
   });
-  if (data.skills.length === 0) skillRows.push(`<text x="28" y="383" class="c-dim">No keep-list yet</text>`);
-  skillRows.push(`<text x="28" y="${383 + Math.min(Math.max(data.skills.length, 1), 3) * 22}" class="c-dim">+ ${data.other} other chat${data.other === 1 ? "" : "s"}</text>`);
-  const n = (v) => Number(v).toLocaleString("en-US");
+  if (data.skills.length === 0) skillRows.push(`<text x="28" y="383" class="c-dim">${esc(tr("No keep-list yet"))}</text>`);
+  skillRows.push(`<text x="28" y="${383 + Math.min(Math.max(data.skills.length, 1), 3) * 22}" class="c-dim">${esc(tr(data.other === 1 ? "+ {n} other chat" : "+ {n} other chats", { n: data.other }))}</text>`);
+  const n = (v) => Number(v).toLocaleString(locale());
   // Gaegu is about 0.52 em wide per letter; shrink long words to fit a column.
   const fit = (text, width, max) => Math.min(max, Math.floor(width / (String(text).length * 0.52)));
-  return `<svg xmlns="${NS}" class="fh-card" viewBox="0 0 360 640" width="360" height="640" role="img" aria-label="Your Firsthand week: ${esc(tempText)}, ${esc(data.minutesText)} with AI">
+  return `<svg xmlns="${NS}" class="fh-card" viewBox="0 0 360 640" width="360" height="640" role="img" aria-label="${esc(tr("Your Firsthand week: {temp}, {time} with AI", { temp: tempText, time: data.minutesText }))}">
 <defs>${FILTER_DEFS}<style>${fontCss}
  .fh-card text{font-family:Georgia,"Iowan Old Style",serif;font-size:14px;fill:${INK}}
  .fh-card .c-hand{font-family:Gaegu,"Comic Sans MS",cursive;font-weight:700}
@@ -228,26 +232,26 @@ export function summaryCardMarkup(data, fontCss = "") {
 </style></defs>
 <rect width="360" height="640" fill="${PAPER}"/>
 <path d="M14 18 Q180 10 346 16 Q352 320 345 624 Q180 632 15 625 Q8 320 14 18Z" fill="none" stroke="${INK}" stroke-width="2" filter="url(#fh-ink)"/>
-<text x="28" y="50" class="c-label">THIS WEEK'S WATER</text>
+<text x="28" y="50" class="c-label">${esc(tr("THIS WEEK'S WATER"))}</text>
 <text x="332" y="50" class="c-label" text-anchor="end">${esc(data.range)}</text>
 <g transform="translate(30 64)">${frogPotMarkup(data.temp && !data.temp.warmingUp ? data.temp.temp : null)}</g>
 ${tempSvg}
 <path d="M28 344 Q180 338 332 343" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
-<text x="28" y="362" class="c-label">TOP SKILLS</text>
-<text x="182" y="362" class="c-label" text-anchor="end">KEPT</text>
+<text x="28" y="362" class="c-label">${esc(tr("TOP SKILLS"))}</text>
+<text x="182" y="362" class="c-label" text-anchor="end">${esc(tr("KEPT"))}</text>
 ${skillRows.join("\n")}
-<text x="196" y="362" class="c-label">YOUR WEEK</text>
-<text x="196" y="383">${n(data.usage.chats)} chats</text>
-<text x="196" y="405">${n(data.usage.turns)} back-and-forths</text>
-<text x="196" y="427">${data.busiest ? `busiest on ${esc(data.busiest)}` : "no chats yet"}</text>
-<text x="28" y="488" class="c-label">TIME WITH AI</text>
+<text x="196" y="362" class="c-label">${esc(tr("YOUR WEEK"))}</text>
+<text x="196" y="383">${esc(tr(data.usage.chats === 1 ? "{n} chat" : "{n} chats", { n: n(data.usage.chats) }))}</text>
+<text x="196" y="405">${esc(tr(data.usage.turns === 1 ? "{n} back-and-forth" : "{n} back-and-forths", { n: n(data.usage.turns) }))}</text>
+<text x="196" y="427">${esc(data.busiest ? tr("busiest on {day}", { day: data.busiest }) : tr("no chats yet"))}</text>
+<text x="28" y="488" class="c-label">${esc(tr("TIME WITH AI"))}</text>
 <text x="28" y="524" class="c-hand" style="font-size:${fit(data.minutesText, 160, 36)}px">${esc(data.minutesText)}</text>
-<text x="196" y="488" class="c-label">WATER</text>
+<text x="196" y="488" class="c-label">${esc(tr("WATER"))}</text>
 <text x="196" y="524" class="c-hand" style="font-size:${fit(data.mood, 140, 36)}px">${esc(data.mood)}</text>
-<text x="28" y="560" class="c-dim" font-style="italic">That's ${esc(data.equivalent)}.</text>
+<text x="28" y="560" class="c-dim" font-style="italic">${esc(tr("That's {what}.", { what: data.equivalent }))}</text>
 <path d="M28 584 Q180 579 332 583" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
-<text x="28" y="610" class="c-hand" style="font-size:24px">firsthand<tspan class="c-dim" style="font-size:16px;font-weight:400">, by daniel</tspan></text>
-<text x="332" y="608" class="c-label" text-anchor="end">cooler is better</text>
+<text x="28" y="610" class="c-hand" style="font-size:24px">firsthand<tspan class="c-dim" style="font-size:16px;font-weight:400">, ${esc(tr("by daniel"))}</tspan></text>
+<text x="332" y="608" class="c-label" text-anchor="end">${esc(tr("cooler is better"))}</text>
 </svg>`;
 }
 
@@ -260,7 +264,10 @@ export async function inlineFontCss() {
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     return `data:font/woff2;base64,${btoa(bin)}`;
   };
-  return `@font-face{font-family:Gaegu;font-weight:700;src:url(${await toData("shared/fonts/gaegu-700.woff2")}) format("woff2")}`;
+  const latin = `@font-face{font-family:Gaegu;font-weight:700;src:url(${await toData("shared/fonts/gaegu-700.woff2")}) format("woff2")}`;
+  // The Korean letters are a separate, larger file: only added when the card is in Korean.
+  if (locale() !== "ko-KR") return latin;
+  return `${latin}@font-face{font-family:Gaegu;font-weight:700;src:url(${await toData("shared/fonts/gaegu-ko-700.woff2")}) format("woff2");unicode-range:${KO_RANGE}}`;
 }
 
 /** Turn card markup into a PNG download, 3× size (1080 × 1920). */
