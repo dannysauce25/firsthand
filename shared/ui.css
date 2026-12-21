@@ -9,7 +9,7 @@
 @font-face{font-family:Gaegu;font-weight:400;src:url(fonts/gaegu-ko-400.woff2) format("woff2");unicode-range:U+AC00-D7A3,U+3131-318E,U+3000-303F,U+FF01-FF5E}
 @font-face{font-family:Gaegu;font-weight:700;src:url(fonts/gaegu-ko-700.woff2) format("woff2");unicode-range:U+AC00-D7A3,U+3131-318E,U+3000-303F,U+FF01-FF5E}
 :root{color-scheme:light;
---paper:#fbf4e6;--panel:#fffaf0;--ink:#2b2118;--mute:#6b5b4d;--rule:#d9c9b0;
+--paper:#eef5e8;--panel:#fafdf6;--ink:#2b2118;--mute:#5f6356;--rule:#c9d7bd;
 --heat:#e8603c;--mustard:#e9b949;--sage:#9dbb84;--teal:#8cc3bd;--rose:#d98a8a;
 --augment:#9dbb84;--delegate:#9cc5d6;--reflex:#e9b949;--offload:#e8603c;--defer:#c97a9a;
 --hand:Gaegu,"Comic Sans MS",cursive;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;

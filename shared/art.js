@@ -43,7 +43,7 @@ export function installFilters(doc = document) {
 
 // ---- Colours -----------------------------------------------------------------
 export const INK = "#2b2118";
-export const PAPER = "#fbf4e6";
+export const PAPER = "#eef5e8";
 const COOL = [140, 195, 189];   // teal
 const MID = [233, 185, 73];     // mustard
 const HOT = [232, 96, 60];      // tomato
@@ -222,7 +222,7 @@ export function summaryCardMarkup(data, fontCss = "") {
   skillRows.push(`<text x="28" y="${383 + Math.min(Math.max(data.skills.length, 1), 3) * 22}" class="c-dim">${esc(tr(data.other === 1 ? "+ {n} other chat" : "+ {n} other chats", { n: data.other }))}</text>`);
   const n = (v) => Number(v).toLocaleString(locale());
   // Gaegu is about 0.52 em wide per letter; shrink long words to fit a column.
-  const fit = (text, width, max) => Math.min(max, Math.floor(width / (String(text).length * 0.52)));
+  const fit = (text, width, max) => Math.min(max, Math.floor((max * width) / Math.max(1, textWidth(text, max))));
   return `<svg xmlns="${NS}" class="fh-card" viewBox="0 0 360 640" width="360" height="640" role="img" aria-label="${esc(tr("Your Firsthand week: {temp}, {time} with AI", { temp: tempText, time: data.minutesText }))}">
 <defs>${FILTER_DEFS}<style>${fontCss}
  .fh-card text{font-family:Georgia,"Iowan Old Style",serif;font-size:14px;fill:${INK}}

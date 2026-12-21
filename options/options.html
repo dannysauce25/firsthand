@@ -13,6 +13,7 @@ section{margin-bottom:24px}
 .skillcard textarea{width:100%;min-height:52px;margin-top:6px}
 label.line{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
 label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18px;height:18px}
+label.line.pick{align-items:center}
 #welcome .inner{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
 #welcome-pot svg{width:150px;height:auto;display:block}
 #consent-box{border-top:1.5px dashed var(--ink,#2b2118);margin-top:14px;padding-top:12px}
@@ -50,7 +51,7 @@ label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18
 
  <section class="card" id="language">
   <h2 data-i18n>Language</h2>
-  <label class="line"><span data-i18n>Firsthand's language</span>
+  <label class="line pick"><span data-i18n>Firsthand's language</span>
    <select id="ui-lang">
     <option value="auto" id="ui-lang-auto"></option>
     <option value="en">English</option>

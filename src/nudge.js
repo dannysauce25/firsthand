@@ -99,7 +99,7 @@
     h2{font:700 24px/1.1 "Firsthand Gaegu","Chalkboard SE","Comic Sans MS",cursive;margin:0 22px 6px 0}
     p{margin:0 0 10px}
     .row{display:flex;gap:8px;flex-wrap:wrap}
-    button{font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer;color:#2b2118;background:#fffaf0;border:1.8px solid #2b2118;
+    button{font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer;color:#2b2118;background:#fafdf6;border:1.8px solid #2b2118;
       border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:7px 12px}
     button.p{background:#e8603c;color:#fffaf0}
     .x{position:absolute;top:6px;right:10px;border:0;background:none;font-size:18px;padding:4px}
