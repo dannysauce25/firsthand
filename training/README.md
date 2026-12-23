@@ -3,9 +3,9 @@
 It guesses one of three labels from the start of a message, in English or Korean.
 The question behind every label is: **whose thinking is in the message?**
 
-- `mine` (I did it): you brought an attempt or an idea, or you want to understand something.
+- `mine` (I did it): you brought an attempt or an idea, or you want to know or understand something.
 - `outsourced`: you asked for the finished thinking, wording or decision, with no attempt shown.
-- `chore`: AI only looks up, converts or tidies something.
+- `chore`: AI only converts or tidies something.
 
 ## Train it
 

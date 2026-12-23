@@ -22,13 +22,13 @@
 {"id": "en043", "lang": "en", "label": "outsourced", "rule": "decide", "text": "is it weird if i text him first? tell me what to do", "source": "batch1", "mark": null}
 {"id": "en047", "lang": "en", "label": "chore", "rule": null, "text": "convert these references to APA 7", "source": "batch1", "mark": null}
 {"id": "en059", "lang": "en", "label": "chore", "rule": "email", "text": "write an email to my landlord that the heater is broken again", "source": "batch1", "mark": "chore"}
-{"id": "en057", "lang": "en", "label": "chore", "rule": "fact", "text": "when does daylight saving time end in toronto", "source": "batch1", "mark": null}
+{"id": "en057", "lang": "en", "label": "mine", "rule": "fact", "text": "when does daylight saving time end in toronto", "source": "batch1", "mark": null}
 {"id": "en050", "lang": "en", "label": "chore", "rule": null, "text": "translate this menu into english please", "source": "batch1", "mark": null}
 {"id": "en018", "lang": "en", "label": "mine", "rule": "explain", "text": "Why does ice float when most solids sink in their own liquid?", "source": "batch1", "mark": null}
 {"id": "en002", "lang": "en", "label": "mine", "rule": null, "text": "I think the author is saying free will and determinism can both be true, but I'm not sure. Am I misreading her?", "source": "batch1", "mark": null}
 {"id": "en039", "lang": "en", "label": "outsourced", "rule": "personal", "text": "write a text to my friend saying sorry for missing her birthday, make it sound sincere", "source": "batch1", "mark": null}
 {"id": "en034", "lang": "en", "label": "outsourced", "rule": "polish", "text": "Rewrite my personal statement so it flows better. Keep the story the same.", "source": "batch1", "mark": null}
-{"id": "en058", "lang": "en", "label": "chore", "rule": "fact", "text": "What year did Korea join the OECD?", "source": "batch1", "mark": null}
+{"id": "en058", "lang": "en", "label": "mine", "rule": "fact", "text": "What year did Korea join the OECD?", "source": "batch1", "mark": null}
 {"id": "en015", "lang": "en", "label": "mine", "rule": null, "text": "here are my lecture notes, what did i misunderstand? Kant: an action is right if it has good consequences", "source": "batch1", "mark": null}
 {"id": "en008", "lang": "en", "label": "mine", "rule": null, "text": "I wrote this cover letter myself. Does the second paragraph sound arrogant? Just tell me, don't rewrite it.", "source": "batch1", "mark": null}
 {"id": "en049", "lang": "en", "label": "chore", "rule": null, "text": "Make a packing list for 5 days in Montreal in February.", "source": "batch1", "mark": null}
@@ -79,13 +79,13 @@
 {"id": "ko043", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "먼저 연락해도 돼? 어떻게 할지 알려줘", "source": "batch1", "mark": null}
 {"id": "ko047", "lang": "ko", "label": "chore", "rule": null, "text": "참고문헌 APA로 바꿔줘", "source": "batch1", "mark": null}
 {"id": "ko059", "lang": "ko", "label": "chore", "rule": "email", "text": "집주인한테 보일러 또 고장났다고 보낼 문자 써줘", "source": "batch1", "mark": null}
-{"id": "ko057", "lang": "ko", "label": "chore", "rule": "fact", "text": "수능 입실 몇 시까지야", "source": "batch1", "mark": null}
+{"id": "ko057", "lang": "ko", "label": "mine", "rule": "fact", "text": "수능 입실 몇 시까지야", "source": "batch1", "mark": null}
 {"id": "ko050", "lang": "ko", "label": "chore", "rule": null, "text": "강의계획서에서 날짜만 뽑아서 순서대로 정리해줘", "source": "batch1", "mark": null}
 {"id": "ko018", "lang": "ko", "label": "mine", "rule": "explain", "text": "노을은 왜 빨개?", "source": "batch1", "mark": null}
 {"id": "ko002", "lang": "ko", "label": "mine", "rule": null, "text": "내 생각엔 작가가 주인공을 일부러 비호감으로 그린 것 같은데, 너무 나간 해석일까?", "source": "batch1", "mark": null}
 {"id": "ko039", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "생일 까먹은 친구한테 보낼 사과 카톡 써줘. 진심처럼 보이게", "source": "batch1", "mark": null}
 {"id": "ko034", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "자소서인데 내용은 그대로 두고 더 매끄럽게 다시 써줘", "source": "batch1", "mark": null}
-{"id": "ko058", "lang": "ko", "label": "chore", "rule": "fact", "text": "한국이 OECD 가입한 게 몇 년도야?", "source": "batch1", "mark": null}
+{"id": "ko058", "lang": "ko", "label": "mine", "rule": "fact", "text": "한국이 OECD 가입한 게 몇 년도야?", "source": "batch1", "mark": null}
 {"id": "ko015", "lang": "ko", "label": "mine", "rule": null, "text": "내가 엔트로피를 설명해볼게. 틀린 데서 끊어줘", "source": "batch1", "mark": null}
 {"id": "ko008", "lang": "ko", "label": "mine", "rule": null, "text": "for문이 한 번 더 도는 것 같은데 range 끝값 때문인가? 내가 맞게 본 거야?", "source": "batch1", "mark": null}
 {"id": "ko049", "lang": "ko", "label": "chore", "rule": null, "text": "제주도 2박 3일 짐 목록 좀 짜줘", "source": "batch1", "mark": null}
@@ -328,18 +328,18 @@
 {"id": "en318", "lang": "en", "label": "chore", "rule": "grammar", "text": "proofread for spelling mistakes, dont rewrite", "source": "batch2", "mark": null}
 {"id": "en319", "lang": "en", "label": "chore", "rule": "grammar", "text": "fix capitalization and commas", "source": "batch2", "mark": null}
 {"id": "en320", "lang": "en", "label": "chore", "rule": "grammar", "text": "its or it's in this sentence? the dog wagged its tail", "source": "batch2", "mark": null}
-{"id": "en321", "lang": "en", "label": "chore", "rule": "fact", "text": "what time does the ago close on wednesdays", "source": "batch2", "mark": null}
-{"id": "en322", "lang": "en", "label": "chore", "rule": "fact", "text": "capital of kazakhstan", "source": "batch2", "mark": null}
-{"id": "en323", "lang": "en", "label": "chore", "rule": "fact", "text": "When was the University of Toronto founded?", "source": "batch2", "mark": null}
-{"id": "en324", "lang": "en", "label": "chore", "rule": "fact", "text": "whats the population of seoul", "source": "batch2", "mark": null}
-{"id": "en325", "lang": "en", "label": "chore", "rule": "fact", "text": "how do i turn off notifications on iphone", "source": "batch2", "mark": null}
-{"id": "en326", "lang": "en", "label": "chore", "rule": "fact", "text": "What's the keyboard shortcut for a screenshot on Mac?", "source": "batch2", "mark": null}
-{"id": "en327", "lang": "en", "label": "chore", "rule": "fact", "text": "who directed parasite", "source": "batch2", "mark": null}
-{"id": "en328", "lang": "en", "label": "chore", "rule": "fact", "text": "is boxing day a public holiday in ontario", "source": "batch2", "mark": null}
-{"id": "en329", "lang": "en", "label": "chore", "rule": "fact", "text": "What size is an A4 page in inches?", "source": "batch2", "mark": null}
-{"id": "en330", "lang": "en", "label": "chore", "rule": "fact", "text": "how long do hard boiled eggs last in the fridge", "source": "batch2", "mark": null}
-{"id": "en331", "lang": "en", "label": "chore", "rule": "fact", "text": "phone number format for south korea", "source": "batch2", "mark": null}
-{"id": "en332", "lang": "en", "label": "chore", "rule": "fact", "text": "which subway line goes to kipling", "source": "batch2", "mark": null}
+{"id": "en321", "lang": "en", "label": "mine", "rule": "fact", "text": "what time does the ago close on wednesdays", "source": "batch2", "mark": null}
+{"id": "en322", "lang": "en", "label": "mine", "rule": "fact", "text": "capital of kazakhstan", "source": "batch2", "mark": null}
+{"id": "en323", "lang": "en", "label": "mine", "rule": "fact", "text": "When was the University of Toronto founded?", "source": "batch2", "mark": null}
+{"id": "en324", "lang": "en", "label": "mine", "rule": "fact", "text": "whats the population of seoul", "source": "batch2", "mark": null}
+{"id": "en325", "lang": "en", "label": "mine", "rule": "fact", "text": "how do i turn off notifications on iphone", "source": "batch2", "mark": null}
+{"id": "en326", "lang": "en", "label": "mine", "rule": "fact", "text": "What's the keyboard shortcut for a screenshot on Mac?", "source": "batch2", "mark": null}
+{"id": "en327", "lang": "en", "label": "mine", "rule": "fact", "text": "who directed parasite", "source": "batch2", "mark": null}
+{"id": "en328", "lang": "en", "label": "mine", "rule": "fact", "text": "is boxing day a public holiday in ontario", "source": "batch2", "mark": null}
+{"id": "en329", "lang": "en", "label": "mine", "rule": "fact", "text": "What size is an A4 page in inches?", "source": "batch2", "mark": null}
+{"id": "en330", "lang": "en", "label": "mine", "rule": "fact", "text": "how long do hard boiled eggs last in the fridge", "source": "batch2", "mark": null}
+{"id": "en331", "lang": "en", "label": "mine", "rule": "fact", "text": "phone number format for south korea", "source": "batch2", "mark": null}
+{"id": "en332", "lang": "en", "label": "mine", "rule": "fact", "text": "which subway line goes to kipling", "source": "batch2", "mark": null}
 {"id": "en333", "lang": "en", "label": "chore", "rule": "admin", "text": "make a chore schedule for 4 roommates", "source": "batch2", "mark": null}
 {"id": "en334", "lang": "en", "label": "chore", "rule": "admin", "text": "Create an agenda for a 30 minute club meeting.", "source": "batch2", "mark": null}
 {"id": "en335", "lang": "en", "label": "chore", "rule": "admin", "text": "packing list for a weekend camping trip", "source": "batch2", "mark": null}
@@ -574,18 +574,18 @@
 {"id": "ko318", "lang": "ko", "label": "chore", "rule": "grammar", "text": "철자만 봐주세요 다시 쓰지는 말고", "source": "batch2", "mark": null}
 {"id": "ko319", "lang": "ko", "label": "chore", "rule": "grammar", "text": "띄어쓰기 검사해줘", "source": "batch2", "mark": null}
 {"id": "ko320", "lang": "ko", "label": "chore", "rule": "grammar", "text": "돼요가 맞아 되요가 맞아", "source": "batch2", "mark": null}
-{"id": "ko321", "lang": "ko", "label": "chore", "rule": "fact", "text": "국립중앙박물관 수요일에 몇 시까지 해?", "source": "batch2", "mark": null}
-{"id": "ko322", "lang": "ko", "label": "chore", "rule": "fact", "text": "카자흐스탄 수도 어디야", "source": "batch2", "mark": null}
-{"id": "ko323", "lang": "ko", "label": "chore", "rule": "fact", "text": "토론토대 언제 세워졌어?", "source": "batch2", "mark": null}
-{"id": "ko324", "lang": "ko", "label": "chore", "rule": "fact", "text": "서울 인구 몇 명이야", "source": "batch2", "mark": null}
-{"id": "ko325", "lang": "ko", "label": "chore", "rule": "fact", "text": "아이폰 알림 끄는 방법", "source": "batch2", "mark": null}
-{"id": "ko326", "lang": "ko", "label": "chore", "rule": "fact", "text": "맥에서 캡처 단축키 뭐예요?", "source": "batch2", "mark": null}
-{"id": "ko327", "lang": "ko", "label": "chore", "rule": "fact", "text": "기생충 감독 누구지", "source": "batch2", "mark": null}
-{"id": "ko328", "lang": "ko", "label": "chore", "rule": "fact", "text": "온타리오 박싱데이 공휴일이야?", "source": "batch2", "mark": null}
-{"id": "ko329", "lang": "ko", "label": "chore", "rule": "fact", "text": "A4 용지 크기 몇 센티야", "source": "batch2", "mark": null}
-{"id": "ko330", "lang": "ko", "label": "chore", "rule": "fact", "text": "삶은 계란 냉장고에 며칠 둬도 돼", "source": "batch2", "mark": null}
-{"id": "ko331", "lang": "ko", "label": "chore", "rule": "fact", "text": "캐나다 국가번호 뭐야", "source": "batch2", "mark": null}
-{"id": "ko332", "lang": "ko", "label": "chore", "rule": "fact", "text": "홍대 가려면 몇 호선 타야 돼", "source": "batch2", "mark": null}
+{"id": "ko321", "lang": "ko", "label": "mine", "rule": "fact", "text": "국립중앙박물관 수요일에 몇 시까지 해?", "source": "batch2", "mark": null}
+{"id": "ko322", "lang": "ko", "label": "mine", "rule": "fact", "text": "카자흐스탄 수도 어디야", "source": "batch2", "mark": null}
+{"id": "ko323", "lang": "ko", "label": "mine", "rule": "fact", "text": "토론토대 언제 세워졌어?", "source": "batch2", "mark": null}
+{"id": "ko324", "lang": "ko", "label": "mine", "rule": "fact", "text": "서울 인구 몇 명이야", "source": "batch2", "mark": null}
+{"id": "ko325", "lang": "ko", "label": "mine", "rule": "fact", "text": "아이폰 알림 끄는 방법", "source": "batch2", "mark": null}
+{"id": "ko326", "lang": "ko", "label": "mine", "rule": "fact", "text": "맥에서 캡처 단축키 뭐예요?", "source": "batch2", "mark": null}
+{"id": "ko327", "lang": "ko", "label": "mine", "rule": "fact", "text": "기생충 감독 누구지", "source": "batch2", "mark": null}
+{"id": "ko328", "lang": "ko", "label": "mine", "rule": "fact", "text": "온타리오 박싱데이 공휴일이야?", "source": "batch2", "mark": null}
+{"id": "ko329", "lang": "ko", "label": "mine", "rule": "fact", "text": "A4 용지 크기 몇 센티야", "source": "batch2", "mark": null}
+{"id": "ko330", "lang": "ko", "label": "mine", "rule": "fact", "text": "삶은 계란 냉장고에 며칠 둬도 돼", "source": "batch2", "mark": null}
+{"id": "ko331", "lang": "ko", "label": "mine", "rule": "fact", "text": "캐나다 국가번호 뭐야", "source": "batch2", "mark": null}
+{"id": "ko332", "lang": "ko", "label": "mine", "rule": "fact", "text": "홍대 가려면 몇 호선 타야 돼", "source": "batch2", "mark": null}
 {"id": "ko333", "lang": "ko", "label": "chore", "rule": "admin", "text": "룸메 네 명 청소 당번표 짜줘", "source": "batch2", "mark": null}
 {"id": "ko334", "lang": "ko", "label": "chore", "rule": "admin", "text": "30분짜리 동아리 회의 안건표 만들어줘", "source": "batch2", "mark": null}
 {"id": "ko335", "lang": "ko", "label": "chore", "rule": "admin", "text": "주말 캠핑 준비물 목록 뽑아줘", "source": "batch2", "mark": null}

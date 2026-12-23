@@ -2,57 +2,57 @@
  {
   "text": "Is step 3 of my proof valid?",
   "probs": {
-   "chore": 0.200742,
-   "mine": 0.414641,
-   "outsourced": 0.384617
+   "chore": 0.112994,
+   "mine": 0.501791,
+   "outsourced": 0.385215
   }
  },
  {
   "text": "write my essay on Kant",
   "probs": {
-   "chore": 0.085953,
-   "mine": 0.115304,
-   "outsourced": 0.798742
+   "chore": 0.093444,
+   "mine": 0.106577,
+   "outsourced": 0.799979
   }
  },
  {
   "text": "\uc774 \ubb38\ub2e8 \ub9de\ucda4\ubc95\ub9cc \uace0\uccd0\uc918 \u314b\u314b",
   "probs": {
-   "chore": 0.597516,
-   "mine": 0.095975,
-   "outsourced": 0.306508
+   "chore": 0.702492,
+   "mine": 0.065978,
+   "outsourced": 0.231531
   }
  },
  {
   "text": "",
   "probs": {
-   "chore": 0.964617,
-   "mine": 0.0023,
-   "outsourced": 0.033084
+   "chore": 0.840657,
+   "mine": 0.054359,
+   "outsourced": 0.104984
   }
  },
  {
   "text": "caf\u00e9 cafe\u0301 \ud83d\udc38 hi",
   "probs": {
-   "chore": 0.642114,
-   "mine": 0.149012,
-   "outsourced": 0.208874
+   "chore": 0.495433,
+   "mine": 0.284224,
+   "outsourced": 0.220344
   }
  },
  {
   "text": "Line one\nline\ttwo  double",
   "probs": {
-   "chore": 0.496553,
-   "mine": 0.377488,
-   "outsourced": 0.125959
+   "chore": 0.285319,
+   "mine": 0.576488,
+   "outsourced": 0.138193
   }
  },
  {
   "text": "\uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 \uae34 \uae00 ",
   "probs": {
-   "chore": 0.419861,
-   "mine": 0.016004,
-   "outsourced": 0.564135
+   "chore": 0.4158,
+   "mine": 0.024089,
+   "outsourced": 0.560111
   }
  }
 ]
