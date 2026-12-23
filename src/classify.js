@@ -242,17 +242,18 @@ const OTHER_CHORE_PROB = 0.15;
 /** The signals the handover model reads from a saved chat. */
 export function features(chat, settings = {}) {
   const opening = (chat.firstMsg || chat.title || "").slice(0, 160);
-  const doIt = DO_IT.test(opening);
+  const langs = langsOf(settings);
+  const doIt = either(DO_IT, DO_IT_KO, langs, opening);
   return {
     bias: 1,
     doIt: doIt ? 1 : 0,
-    learn: ASK_TO_LEARN.test(opening) && !doIt ? 1 : 0,
+    learn: either(ASK_TO_LEARN, ASK_TO_LEARN_KO, langs, opening) && !doIt ? 1 : 0,
     bigPaste: (chat.firstPasteChars || 0) >= BIG_PASTE ? 1 : 0,
     quick: chat.thinkMs != null && chat.thinkMs < QUICK_THINK_MS ? 1 : 0,
     copyOut: Math.min((chat.copyChars || 0) / 500, 2),
     longChat: Math.min(Math.max((chat.msgCount || 1) - 1, 0) / 5, 2),
     oneOff: (chat.firstMsgLen || opening.length) < 80 && (chat.msgCount || 1) <= 2 ? 1 : 0,
-    judgment: settings.deferEnabled && JUDGMENT.test(opening) ? 1 : 0,
+    judgment: settings.deferEnabled && either(JUDGMENT, JUDGMENT_KO, langs, opening) ? 1 : 0,
   };
 }
 

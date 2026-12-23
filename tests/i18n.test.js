@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import { KO } from "../src/i18n-ko.js";
 import { t, setLang, resolveUiLang, defaultChatLangs } from "../src/i18n.js";
-import { matchSkill, classify, SKILL_PRESETS, CHORE_PRESETS, skillLabel, withKoreanKeywords, explainWhy } from "../src/classify.js";
+import { features, matchSkill, classify, SKILL_PRESETS, CHORE_PRESETS, skillLabel, withKoreanKeywords, explainWhy } from "../src/classify.js";
 
 const { keys } = createRequire(import.meta.url)("./i18n-keys.cjs");
 const slots = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
@@ -107,4 +107,15 @@ test("the content script's Korean skill names match the presets", () => {
   const map = JSON.parse(src.match(/KO_SKILL_NAMES = (\{[^}]+\})/)[1]);
   assert.deepEqual(map, Object.fromEntries(SKILL_PRESETS.map((p) => [p.name, p.ko])));
   assert.ok(CHORE_PRESETS.every((p) => p.ko));
+});
+
+test("Korean wording moves the water temperature like English does", () => {
+  const f = (firstMsg, s = {}) => features({ firstMsg }, s);
+  assert.equal(f("에세이 써줘").doIt, 1);
+  assert.equal(f("이 증명이 왜 틀렸어?").learn, 1);
+  assert.equal(f("이 수업 드랍해야 할까", { deferEnabled: true }).judgment, 1);
+  assert.equal(f("에세이 써줘", { chatLangs: ["en"] }).doIt, 0, "only languages you chat in");
+  assert.equal(f("write my essay", { chatLangs: ["ko"] }).doIt, 0);
+  const heat = (firstMsg) => classify({ firstMsg, thinkMs: 600000 }, { keepList: SKILL_PRESETS }).handover;
+  assert.ok(heat("에세이 써줘") > heat("에세이가 왜 어색한지 설명해 줄래?"));
 });
