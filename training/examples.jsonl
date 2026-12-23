@@ -1,0 +1,602 @@
+{"id": "en013", "lang": "en", "label": "mine", "rule": null, "text": "tried moving the useEffect out of the if and now it rerenders forever. why would that happen", "source": "batch1", "mark": null}
+{"id": "en046", "lang": "en", "label": "chore", "rule": null, "text": "turn this list into a table with name, email and date columns", "source": "batch1", "mark": null}
+{"id": "en041", "lang": "en", "label": "outsourced", "rule": "decide", "text": "should i drop MAT237 or push through", "source": "batch1", "mark": null}
+{"id": "en051", "lang": "en", "label": "chore", "rule": null, "text": "rename these 40 files to lowercase with dashes, give me the command", "source": "batch1", "mark": null}
+{"id": "en031", "lang": "en", "label": "outsourced", "rule": null, "text": "give me something smart to say about this article in seminar", "source": "batch1", "mark": null}
+{"id": "en017", "lang": "en", "label": "mine", "rule": "explain", "text": "explain eigenvectors like i've only taken first year linear algebra", "source": "batch1", "mark": null}
+{"id": "en001", "lang": "en", "label": "mine", "rule": null, "text": "here's my proof that sqrt 3 is irrational. is step 3 actually valid or am i assuming what i want to show", "source": "batch1", "mark": null}
+{"id": "en020", "lang": "en", "label": "mine", "rule": "explain", "text": "how does a mortgage work, i've never understood it", "source": "batch1", "mark": null}
+{"id": "en025", "lang": "en", "label": "chore", "rule": "codesmall", "text": "TypeError: 'NoneType' object is not subscriptable fix it", "source": "batch1", "mark": "chore"}
+{"id": "en012", "lang": "en", "label": "mine", "rule": null, "text": "Leaning toward the research job over the internship because I want to apply to grad school. What am I not considering?", "source": "batch1", "mark": null}
+{"id": "en009", "lang": "en", "label": "mine", "rule": null, "text": "so if demand is inelastic then raising the price raises revenue, because quantity barely drops. did i get that right", "source": "batch1", "mark": null}
+{"id": "en030", "lang": "en", "label": "outsourced", "rule": null, "text": "write a reflection about what i learned in this course, about 300 words", "source": "batch1", "mark": null}
+{"id": "en060", "lang": "en", "label": "chore", "rule": "email", "text": "reply to this and say tuesday at 3 works", "source": "batch1", "mark": null}
+{"id": "en052", "lang": "en", "label": "chore", "rule": null, "text": "Pull every date out of this syllabus and put them in order.", "source": "batch1", "mark": null}
+{"id": "en022", "lang": "en", "label": "outsourced", "rule": null, "text": "solve questions 1 to 5 and show all steps so i can hand it in", "source": "batch1", "mark": null}
+{"id": "en040", "lang": "en", "label": "outsourced", "rule": "personal", "text": "Write a wedding toast for my brother, funny but a bit emotional", "source": "batch1", "mark": null}
+{"id": "en023", "lang": "en", "label": "chore", "rule": "codesmall", "text": "Write a Python function that takes a list of intervals and merges the overlapping ones.", "source": "batch1", "mark": "chore"}
+{"id": "en048", "lang": "en", "label": "chore", "rule": null, "text": "format this json so i can read it", "source": "batch1", "mark": null}
+{"id": "en019", "lang": "en", "label": "mine", "rule": "explain", "text": "what's the difference between a stack and a queue and when would i actually use each", "source": "batch1", "mark": null}
+{"id": "en032", "lang": "en", "label": "outsourced", "rule": null, "text": "build me the whole assignment in java, the spec is pasted below", "source": "batch1", "mark": null}
+{"id": "en029", "lang": "en", "label": "outsourced", "rule": null, "text": "no explanation just the answer. which of these is a type II error", "source": "batch1", "mark": null}
+{"id": "en043", "lang": "en", "label": "outsourced", "rule": "decide", "text": "is it weird if i text him first? tell me what to do", "source": "batch1", "mark": null}
+{"id": "en047", "lang": "en", "label": "chore", "rule": null, "text": "convert these references to APA 7", "source": "batch1", "mark": null}
+{"id": "en059", "lang": "en", "label": "chore", "rule": "email", "text": "write an email to my landlord that the heater is broken again", "source": "batch1", "mark": "chore"}
+{"id": "en057", "lang": "en", "label": "chore", "rule": "fact", "text": "when does daylight saving time end in toronto", "source": "batch1", "mark": null}
+{"id": "en050", "lang": "en", "label": "chore", "rule": null, "text": "translate this menu into english please", "source": "batch1", "mark": null}
+{"id": "en018", "lang": "en", "label": "mine", "rule": "explain", "text": "Why does ice float when most solids sink in their own liquid?", "source": "batch1", "mark": null}
+{"id": "en002", "lang": "en", "label": "mine", "rule": null, "text": "I think the author is saying free will and determinism can both be true, but I'm not sure. Am I misreading her?", "source": "batch1", "mark": null}
+{"id": "en039", "lang": "en", "label": "outsourced", "rule": "personal", "text": "write a text to my friend saying sorry for missing her birthday, make it sound sincere", "source": "batch1", "mark": null}
+{"id": "en034", "lang": "en", "label": "outsourced", "rule": "polish", "text": "Rewrite my personal statement so it flows better. Keep the story the same.", "source": "batch1", "mark": null}
+{"id": "en058", "lang": "en", "label": "chore", "rule": "fact", "text": "What year did Korea join the OECD?", "source": "batch1", "mark": null}
+{"id": "en015", "lang": "en", "label": "mine", "rule": null, "text": "here are my lecture notes, what did i misunderstand? Kant: an action is right if it has good consequences", "source": "batch1", "mark": null}
+{"id": "en008", "lang": "en", "label": "mine", "rule": null, "text": "I wrote this cover letter myself. Does the second paragraph sound arrogant? Just tell me, don't rewrite it.", "source": "batch1", "mark": null}
+{"id": "en049", "lang": "en", "label": "chore", "rule": null, "text": "Make a packing list for 5 days in Montreal in February.", "source": "batch1", "mark": null}
+{"id": "en044", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "give me 10 topics for my sociology paper", "source": "batch1", "mark": null}
+{"id": "en036", "lang": "en", "label": "outsourced", "rule": "summary", "text": "tl;dr of chapter 4 of Thinking, Fast and Slow?", "source": "batch1", "mark": null}
+{"id": "en045", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "Come up with a research question about sleep and memory for me.", "source": "batch1", "mark": null}
+{"id": "en016", "lang": "en", "label": "mine", "rule": null, "text": "I predicted both balls land at the same time since gravity doesn't care about horizontal speed. Can you poke holes in that?", "source": "batch1", "mark": null}
+{"id": "en055", "lang": "en", "label": "chore", "rule": "grammar", "text": "fix the grammar and spelling, don't change anything else", "source": "batch1", "mark": null}
+{"id": "en027", "lang": "en", "label": "outsourced", "rule": null, "text": "write the intro and conclusion for my paper, the middle is done", "source": "batch1", "mark": null}
+{"id": "en028", "lang": "en", "label": "outsourced", "rule": null, "text": "Here's the lab data. Write the analysis and discussion section.", "source": "batch1", "mark": null}
+{"id": "en006", "lang": "en", "label": "outsourced", "rule": "argue", "text": "Here's my thesis: \"Social media didn't cause polarization, it made it visible.\" What's the strongest argument against it?", "source": "batch1", "mark": "outsourced"}
+{"id": "en003", "lang": "en", "label": "mine", "rule": null, "text": "my loop runs one time too many and i think it's because of the <= on line 4. am i on the right track?", "source": "batch1", "mark": null}
+{"id": "en014", "lang": "en", "label": "mine", "rule": null, "text": "Let's practise French. I'll write, and you only correct me at the end. Hier je suis allé au marché avec ma soeur", "source": "batch1", "mark": null}
+{"id": "en033", "lang": "en", "label": "outsourced", "rule": "polish", "text": "make this paragraph sound more academic", "source": "batch1", "mark": null}
+{"id": "en024", "lang": "en", "label": "outsourced", "rule": null, "text": "do my discussion post for this week, needs to sound like a student", "source": "batch1", "mark": null}
+{"id": "en007", "lang": "en", "label": "mine", "rule": null, "text": "give me a hint for this integral, not the solution. i already tried u = x^2", "source": "batch1", "mark": null}
+{"id": "en035", "lang": "en", "label": "outsourced", "rule": "summary", "text": "summarize this 30 page paper for my class tmrw so i don't have to read it", "source": "batch1", "mark": null}
+{"id": "en053", "lang": "en", "label": "chore", "rule": null, "text": "2.5 cups of flour in grams?", "source": "batch1", "mark": null}
+{"id": "en005", "lang": "en", "label": "mine", "rule": null, "text": "got 14.2 for the standard deviation but the answer key says 13.8, where did i go wrong? my work is below", "source": "batch1", "mark": null}
+{"id": "en004", "lang": "en", "label": "mine", "rule": null, "text": "Quiz me on chapter 6 of my bio textbook, one question at a time. Don't tell me the answer until I try.", "source": "batch1", "mark": null}
+{"id": "en042", "lang": "en", "label": "outsourced", "rule": "decide", "text": "I got two job offers, details below. Which one should I take?", "source": "batch1", "mark": null}
+{"id": "en026", "lang": "en", "label": "outsourced", "rule": null, "text": "Prove that every finite integral domain is a field.", "source": "batch1", "mark": null}
+{"id": "en010", "lang": "en", "label": "mine", "rule": null, "text": "i'm gonna explain backpropagation to you like you're 12, stop me when i get something wrong", "source": "batch1", "mark": null}
+{"id": "en021", "lang": "en", "label": "outsourced", "rule": null, "text": "write a 1500 word essay on whether the french revolution was inevitable, with a strong thesis", "source": "batch1", "mark": null}
+{"id": "ko013", "lang": "ko", "label": "mine", "rule": null, "text": "대학원 쪽으로 마음이 기울었어. 연구가 재밌어서. 내가 놓치고 있는 게 있을까", "source": "batch1", "mark": null}
+{"id": "ko046", "lang": "ko", "label": "chore", "rule": null, "text": "이 목록 표로 만들어줘. 이름, 이메일, 날짜 순으로", "source": "batch1", "mark": null}
+{"id": "ko011", "lang": "ko", "label": "mine", "rule": null, "text": "강의 듣고 정리한 건데 잘못 이해한 부분 있으면 알려주세요. 칸트: 결과가 좋으면 옳은 행동이다", "source": "batch1", "mark": null}
+{"id": "ko041", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "이 수업 드랍할까 말까? 정해줘", "source": "batch1", "mark": null}
+{"id": "ko051", "lang": "ko", "label": "chore", "rule": null, "text": "가나다순으로 정렬하고 중복은 지워줘", "source": "batch1", "mark": null}
+{"id": "ko054", "lang": "ko", "label": "chore", "rule": null, "text": "손으로 쓴 필기인데 글자만 그대로 옮겨줘. 내용은 바꾸지 말고", "source": "batch1", "mark": null}
+{"id": "ko031", "lang": "ko", "label": "outsourced", "rule": null, "text": "설명 필요 없고 답만. 다음 중 제2종 오류는?", "source": "batch1", "mark": null}
+{"id": "ko017", "lang": "ko", "label": "mine", "rule": "explain", "text": "조건부확률이 왜 그렇게 계산되는지 하나도 모르겠어. 쉽게 설명해줘", "source": "batch1", "mark": null}
+{"id": "ko001", "lang": "ko", "label": "mine", "rule": null, "text": "이 증명 세 번째 줄 맞는지 봐줘. 귀류법으로 풀어봤는데 좀 찜찜해", "source": "batch1", "mark": null}
+{"id": "ko020", "lang": "ko", "label": "mine", "rule": "explain", "text": "전세랑 월세 차이 좀 쉽게 알려줘. 들어도 들어도 모르겠어", "source": "batch1", "mark": null}
+{"id": "ko025", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "이거 에러 나는데 고쳐줘 IndexError: list index out of range", "source": "batch1", "mark": null}
+{"id": "ko012", "lang": "ko", "label": "outsourced", "rule": "argue", "text": "제 주장은 \"기본소득이 노동 의욕을 떨어뜨리지 않는다\"인데 가장 센 반론이 뭘까요", "source": "batch1", "mark": null}
+{"id": "ko009", "lang": "ko", "label": "mine", "rule": null, "text": "한국사 3단원 문제 하나씩 내줘. 내가 답하기 전엔 정답 말하지 마", "source": "batch1", "mark": null}
+{"id": "ko030", "lang": "ko", "label": "outsourced", "rule": null, "text": "5분짜리 발표 대본 통째로 써줘", "source": "batch1", "mark": null}
+{"id": "ko060", "lang": "ko", "label": "chore", "rule": "email", "text": "화요일 3시 괜찮다고 답장 써줘", "source": "batch1", "mark": null}
+{"id": "ko052", "lang": "ko", "label": "chore", "rule": null, "text": "밀가루 2컵 반은 몇 그램이에요?", "source": "batch1", "mark": null}
+{"id": "ko022", "lang": "ko", "label": "outsourced", "rule": null, "text": "1번부터 5번까지 풀어줘 풀이과정도 다 내일 제출임", "source": "batch1", "mark": null}
+{"id": "ko040", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "부모님 결혼기념일 편지 써줘 감동적으로", "source": "batch1", "mark": null}
+{"id": "ko023", "lang": "ko", "label": "outsourced", "rule": null, "text": "이 과제 자바로 다 짜줘. 조건은 아래에 붙여넣었어", "source": "batch1", "mark": null}
+{"id": "ko048", "lang": "ko", "label": "chore", "rule": null, "text": "이 메뉴판 영어로 번역해줘", "source": "batch1", "mark": null}
+{"id": "ko019", "lang": "ko", "label": "mine", "rule": "explain", "text": "프로세스랑 스레드 차이가 뭐고 왜 나눠 써요?", "source": "batch1", "mark": null}
+{"id": "ko032", "lang": "ko", "label": "outsourced", "rule": null, "text": "이 기사로 수업에서 뭐라고 말하면 좋을까? 내 의견처럼 만들어줘", "source": "batch1", "mark": null}
+{"id": "ko029", "lang": "ko", "label": "outsourced", "rule": null, "text": "√2가 무리수임을 증명하시오", "source": "batch1", "mark": null}
+{"id": "ko043", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "먼저 연락해도 돼? 어떻게 할지 알려줘", "source": "batch1", "mark": null}
+{"id": "ko047", "lang": "ko", "label": "chore", "rule": null, "text": "참고문헌 APA로 바꿔줘", "source": "batch1", "mark": null}
+{"id": "ko059", "lang": "ko", "label": "chore", "rule": "email", "text": "집주인한테 보일러 또 고장났다고 보낼 문자 써줘", "source": "batch1", "mark": null}
+{"id": "ko057", "lang": "ko", "label": "chore", "rule": "fact", "text": "수능 입실 몇 시까지야", "source": "batch1", "mark": null}
+{"id": "ko050", "lang": "ko", "label": "chore", "rule": null, "text": "강의계획서에서 날짜만 뽑아서 순서대로 정리해줘", "source": "batch1", "mark": null}
+{"id": "ko018", "lang": "ko", "label": "mine", "rule": "explain", "text": "노을은 왜 빨개?", "source": "batch1", "mark": null}
+{"id": "ko002", "lang": "ko", "label": "mine", "rule": null, "text": "내 생각엔 작가가 주인공을 일부러 비호감으로 그린 것 같은데, 너무 나간 해석일까?", "source": "batch1", "mark": null}
+{"id": "ko039", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "생일 까먹은 친구한테 보낼 사과 카톡 써줘. 진심처럼 보이게", "source": "batch1", "mark": null}
+{"id": "ko034", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "자소서인데 내용은 그대로 두고 더 매끄럽게 다시 써줘", "source": "batch1", "mark": null}
+{"id": "ko058", "lang": "ko", "label": "chore", "rule": "fact", "text": "한국이 OECD 가입한 게 몇 년도야?", "source": "batch1", "mark": null}
+{"id": "ko015", "lang": "ko", "label": "mine", "rule": null, "text": "내가 엔트로피를 설명해볼게. 틀린 데서 끊어줘", "source": "batch1", "mark": null}
+{"id": "ko008", "lang": "ko", "label": "mine", "rule": null, "text": "for문이 한 번 더 도는 것 같은데 range 끝값 때문인가? 내가 맞게 본 거야?", "source": "batch1", "mark": null}
+{"id": "ko049", "lang": "ko", "label": "chore", "rule": null, "text": "제주도 2박 3일 짐 목록 좀 짜줘", "source": "batch1", "mark": null}
+{"id": "ko044", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "졸업논문 주제 5개만 뽑아줘 심리학과야", "source": "batch1", "mark": null}
+{"id": "ko036", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "데미안 줄거리랑 주제 정리해줘", "source": "batch1", "mark": null}
+{"id": "ko045", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "영화 동아리 이름 추천해줘", "source": "batch1", "mark": null}
+{"id": "ko016", "lang": "ko", "label": "mine", "rule": null, "text": "자소서 2번 문항 내가 쓴 건데 너무 자랑처럼 들려?", "source": "batch1", "mark": null}
+{"id": "ko055", "lang": "ko", "label": "chore", "rule": "grammar", "text": "맞춤법이랑 띄어쓰기만 고쳐줘", "source": "batch1", "mark": null}
+{"id": "ko027", "lang": "ko", "label": "outsourced", "rule": null, "text": "지원동기 500자로 써줘. 마케팅 직무야", "source": "batch1", "mark": null}
+{"id": "ko028", "lang": "ko", "label": "outsourced", "rule": null, "text": "이번 주 토론 게시판에 올릴 글 좀 대신 써줘", "source": "batch1", "mark": null}
+{"id": "ko006", "lang": "ko", "label": "mine", "rule": null, "text": "서론 이렇게 써봤는데 논지가 잘 보이는지 솔직하게 말해줘. 고쳐주진 말고", "source": "batch1", "mark": null}
+{"id": "ko003", "lang": "ko", "label": "mine", "rule": null, "text": "답이 12 나왔는데 해설에는 15래. 어디서 틀렸는지 찾아줘. 내 풀이는 이거야", "source": "batch1", "mark": null}
+{"id": "ko014", "lang": "ko", "label": "mine", "rule": null, "text": "캐시 지우고 버전도 맞춰봤는데 아직도 같은 에러 나. 그럼 다음엔 뭘 의심해봐야 돼?", "source": "batch1", "mark": null}
+{"id": "ko033", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "이 문단 좀 더 있어 보이게 바꿔줘", "source": "batch1", "mark": null}
+{"id": "ko024", "lang": "ko", "label": "outsourced", "rule": null, "text": "독후감 써줘 책은 안 읽었어ㅋㅋ", "source": "batch1", "mark": null}
+{"id": "ko007", "lang": "ko", "label": "mine", "rule": null, "text": "내가 영어로 말할 테니까 끝나고 틀린 것만 짚어줘. So yesterday I go to the library", "source": "batch1", "mark": null}
+{"id": "ko035", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "이 논문 내일 수업인데 안 읽어도 되게 요약해줘", "source": "batch1", "mark": null}
+{"id": "ko005", "lang": "ko", "label": "mine", "rule": null, "text": "수요가 비탄력적이면 가격 올렸을 때 매출이 늘어나는 거 맞지? 수량이 별로 안 줄어드니까", "source": "batch1", "mark": null}
+{"id": "ko004", "lang": "ko", "label": "mine", "rule": null, "text": "답 말고 힌트만 줘. 치환적분까지는 해봤어", "source": "batch1", "mark": null}
+{"id": "ko042", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "두 군데 붙었는데 어디 갈지 골라줘. 조건은 이래", "source": "batch1", "mark": null}
+{"id": "ko026", "lang": "ko", "label": "outsourced", "rule": null, "text": "실험 데이터 드릴 테니까 고찰 부분 써주세요", "source": "batch1", "mark": null}
+{"id": "ko021", "lang": "ko", "label": "outsourced", "rule": null, "text": "프랑스 혁명 원인으로 레포트 3장 써줘. 대학생이 쓴 것처럼 자연스럽게", "source": "batch1", "mark": null}
+{"id": "en101", "lang": "en", "label": "mine", "rule": "check", "text": "I got x = 3 and x = -7, but when I plug -7 back in it doesn't work. Did I mess up the sign?", "source": "batch2", "mark": null}
+{"id": "en102", "lang": "en", "label": "mine", "rule": "check", "text": "Here's my translation of the first stanza. Which lines did I misread?", "source": "batch2", "mark": null}
+{"id": "en103", "lang": "en", "label": "mine", "rule": "check", "text": "is my reading of this graph right? it looks like unemployment lags gdp by about two quarters", "source": "batch2", "mark": null}
+{"id": "en104", "lang": "en", "label": "mine", "rule": "check", "text": "I wrote this SQL join and it returns duplicates. I suspect the second table has repeated ids, does that make sense?", "source": "batch2", "mark": null}
+{"id": "en105", "lang": "en", "label": "mine", "rule": "check", "text": "my hypothesis is that caffeine only helps on the simple task. does my design actually test that?", "source": "batch2", "mark": null}
+{"id": "en106", "lang": "en", "label": "mine", "rule": "check", "text": "heres my attempt at question 4, tell me if the logic holds before i move on", "source": "batch2", "mark": null}
+{"id": "en107", "lang": "en", "label": "mine", "rule": "check", "text": "I balanced this equation as 2H2 + O2 -> 2H2O. Correct?", "source": "batch2", "mark": null}
+{"id": "en108", "lang": "en", "label": "mine", "rule": "check", "text": "Does my argument beg the question anywhere? I keep feeling like paragraph 3 assumes the conclusion.", "source": "batch2", "mark": null}
+{"id": "en109", "lang": "en", "label": "mine", "rule": "check", "text": "I think the bug is in my base case because it works for n > 2. am I looking in the right place", "source": "batch2", "mark": null}
+{"id": "en110", "lang": "en", "label": "mine", "rule": "check", "text": "i calculated the p value as 0.03 and rejected the null. is that the right call at alpha 0.01? i think not", "source": "batch2", "mark": null}
+{"id": "en111", "lang": "en", "label": "mine", "rule": "check", "text": "This is my own summary of the chapter. Did I miss anything important?", "source": "batch2", "mark": null}
+{"id": "en112", "lang": "en", "label": "mine", "rule": "check", "text": "I used the chain rule here but my friend used the product rule. Are both okay or is mine wrong?", "source": "batch2", "mark": null}
+{"id": "en113", "lang": "en", "label": "mine", "rule": "check", "text": "Read my short story and tell me where you got bored. No rewriting please.", "source": "batch2", "mark": null}
+{"id": "en114", "lang": "en", "label": "mine", "rule": "check", "text": "my outline of the krebs cycle from memory, mark what i got wrong", "source": "batch2", "mark": null}
+{"id": "en115", "lang": "en", "label": "mine", "rule": "check", "text": "I'd say the narrator is unreliable because of the dates in chapter 2. Is that enough evidence?", "source": "batch2", "mark": null}
+{"id": "en116", "lang": "en", "label": "mine", "rule": "check", "text": "so i set up the free body diagram with tension up and gravity down. am i missing a force", "source": "batch2", "mark": null}
+{"id": "en117", "lang": "en", "label": "mine", "rule": "check", "text": "wrote my own unit tests for this, are there edge cases i forgot", "source": "batch2", "mark": null}
+{"id": "en118", "lang": "en", "label": "mine", "rule": "check", "text": "Here is my budget for next semester. Did I underestimate anything?", "source": "batch2", "mark": null}
+{"id": "en119", "lang": "en", "label": "mine", "rule": "check", "text": "I drew the ER diagram with students and courses as many to many. Is a join table what I need there?", "source": "batch2", "mark": null}
+{"id": "en120", "lang": "en", "label": "mine", "rule": "check", "text": "I claim the set is closed because it contains its limit points. Is my wording rigorous enough?", "source": "batch2", "mark": null}
+{"id": "en121", "lang": "en", "label": "mine", "rule": "check", "text": "my essay says Hobbes thinks people are evil but now im doubting it, is that actually what he says", "source": "batch2", "mark": null}
+{"id": "en122", "lang": "en", "label": "mine", "rule": "check", "text": "Practised this presentation three times and it runs 12 minutes. Here's my script, which part would you cut?", "source": "batch2", "mark": null}
+{"id": "en123", "lang": "en", "label": "mine", "rule": "hint", "text": "stuck on part b. i've got the eigenvalues, just nudge me toward the next step", "source": "batch2", "mark": null}
+{"id": "en124", "lang": "en", "label": "mine", "rule": "hint", "text": "Don't solve it, but what theorem should I be thinking about here?", "source": "batch2", "mark": null}
+{"id": "en125", "lang": "en", "label": "mine", "rule": "hint", "text": "I know I need induction and I have the base case. What should my inductive hypothesis look like?", "source": "batch2", "mark": null}
+{"id": "en126", "lang": "en", "label": "mine", "rule": "hint", "text": "give me the smallest possible hint for this chess puzzle", "source": "batch2", "mark": null}
+{"id": "en127", "lang": "en", "label": "mine", "rule": "hint", "text": "one hint pls, i already tried two pointers and it fails on duplicates", "source": "batch2", "mark": null}
+{"id": "en128", "lang": "en", "label": "mine", "rule": "hint", "text": "Ask me questions until I figure out why my proof fails.", "source": "batch2", "mark": null}
+{"id": "en129", "lang": "en", "label": "mine", "rule": "hint", "text": "I've narrowed the bug down to these ten lines. Don't tell me the fix, just say if I'm warm.", "source": "batch2", "mark": null}
+{"id": "en130", "lang": "en", "label": "mine", "rule": "hint", "text": "i factored it but got stuck at the last step, what am i not noticing", "source": "batch2", "mark": null}
+{"id": "en131", "lang": "en", "label": "mine", "rule": "hint", "text": "Can you point out which line is wrong without correcting it? I want to find it.", "source": "batch2", "mark": null}
+{"id": "en132", "lang": "en", "label": "mine", "rule": "hint", "text": "I got halfway through this logic puzzle and wrote down what I know so far. What should I look at next?", "source": "batch2", "mark": null}
+{"id": "en133", "lang": "en", "label": "mine", "rule": "hint", "text": "not the answer, just tell me if substitution or parts is the better start. i was leaning parts", "source": "batch2", "mark": null}
+{"id": "en134", "lang": "en", "label": "outsourced", "rule": "argue", "text": "I think zoos can be justified but only for endangered species. Push back on me.", "source": "batch2", "mark": null}
+{"id": "en135", "lang": "en", "label": "mine", "rule": "think", "text": "My plan is to study in the mornings and work evenings. What could go wrong with that?", "source": "batch2", "mark": null}
+{"id": "en136", "lang": "en", "label": "outsourced", "rule": "argue", "text": "I disagree with the author that technology is neutral, because design choices favour some users. How would she reply?", "source": "batch2", "mark": null}
+{"id": "en137", "lang": "en", "label": "mine", "rule": "think", "text": "been thinking that my procrastination is really fear of being judged. does that fit what psychologists say", "source": "batch2", "mark": null}
+{"id": "en138", "lang": "en", "label": "mine", "rule": "think", "text": "I want to argue that remote work hurts juniors most. I have two studies so far, what kind of evidence am I missing?", "source": "batch2", "mark": null}
+{"id": "en139", "lang": "en", "label": "mine", "rule": "think", "text": "My theory is that the sales dip came from the price change, not the season. What data would prove me wrong?", "source": "batch2", "mark": null}
+{"id": "en140", "lang": "en", "label": "mine", "rule": "think", "text": "I'm choosing linear regression because the residuals look fine. Is there a reason I'd regret that?", "source": "batch2", "mark": null}
+{"id": "en141", "lang": "en", "label": "mine", "rule": "think", "text": "Let me argue that free will is an illusion, and you play the skeptic.", "source": "batch2", "mark": null}
+{"id": "en142", "lang": "en", "label": "outsourced", "rule": "argue", "text": "i reckon the treaty failed because nobody enforced it. what would a historian say against that", "source": "batch2", "mark": null}
+{"id": "en143", "lang": "en", "label": "mine", "rule": "think", "text": "I've decided to tell my roommate about the noise directly instead of texting. Anything I should be careful about?", "source": "batch2", "mark": null}
+{"id": "en144", "lang": "en", "label": "mine", "rule": "think", "text": "Here's how I'd design the database, with users, posts and tags. What breaks at a million rows?", "source": "batch2", "mark": null}
+{"id": "en145", "lang": "en", "label": "mine", "rule": "think", "text": "I noticed the poem switches tense right when the father appears. What might I make of that?", "source": "batch2", "mark": null}
+{"id": "en146", "lang": "en", "label": "mine", "rule": "think", "text": "my gut says the second candidate is stronger because she asked better questions. am i being biased", "source": "batch2", "mark": null}
+{"id": "en147", "lang": "en", "label": "mine", "rule": "think", "text": "I'd use a hash map here since lookups dominate. Fair, or am I overthinking it?", "source": "batch2", "mark": null}
+{"id": "en148", "lang": "en", "label": "mine", "rule": "practice", "text": "Give me five practice problems on related rates and check my answers one at a time.", "source": "batch2", "mark": null}
+{"id": "en149", "lang": "en", "label": "mine", "rule": "practice", "text": "pretend you're the interviewer and ask me behavioural questions. feedback after each answer", "source": "batch2", "mark": null}
+{"id": "en150", "lang": "en", "label": "mine", "rule": "practice", "text": "Test me on these 20 Spanish verbs, mix the tenses", "source": "batch2", "mark": null}
+{"id": "en151", "lang": "en", "label": "mine", "rule": "practice", "text": "i'll type what i remember about the cold war and you tell me what i left out", "source": "batch2", "mark": null}
+{"id": "en152", "lang": "en", "label": "mine", "rule": "practice", "text": "Let's do a mock oral exam on my thesis. Be tough.", "source": "batch2", "mark": null}
+{"id": "en153", "lang": "en", "label": "mine", "rule": "practice", "text": "speak only simple korean with me for ten minutes and note my mistakes", "source": "batch2", "mark": null}
+{"id": "en154", "lang": "en", "label": "mine", "rule": "practice", "text": "quiz me on bones of the hand, no multiple choice", "source": "batch2", "mark": null}
+{"id": "en155", "lang": "en", "label": "mine", "rule": "practice", "text": "Make me flashcard questions from my notes but keep the answers hidden until I guess.", "source": "batch2", "mark": null}
+{"id": "en156", "lang": "en", "label": "mine", "rule": "practice", "text": "debate me on universal basic income, i'm for it, you're against", "source": "batch2", "mark": null}
+{"id": "en157", "lang": "en", "label": "mine", "rule": "practice", "text": "I'll teach you the photoelectric effect. Interrupt when I'm wrong.", "source": "batch2", "mark": null}
+{"id": "en158", "lang": "en", "label": "mine", "rule": "practice", "text": "Give me a sentence in English and I'll translate it to French. Then grade me.", "source": "batch2", "mark": null}
+{"id": "en159", "lang": "en", "label": "mine", "rule": "explain", "text": "why does the harmonic series diverge if the terms go to zero", "source": "batch2", "mark": null}
+{"id": "en160", "lang": "en", "label": "mine", "rule": "explain", "text": "Can you walk me through how vaccines train the immune system?", "source": "batch2", "mark": null}
+{"id": "en161", "lang": "en", "label": "mine", "rule": "explain", "text": "what does ceteris paribus actually mean in practice", "source": "batch2", "mark": null}
+{"id": "en162", "lang": "en", "label": "mine", "rule": "explain", "text": "I don't get why we divide by n-1 for sample variance", "source": "batch2", "mark": null}
+{"id": "en163", "lang": "en", "label": "mine", "rule": "explain", "text": "How do transformers keep track of word order?", "source": "batch2", "mark": null}
+{"id": "en164", "lang": "en", "label": "mine", "rule": "explain", "text": "explain recursion with something from everyday life", "source": "batch2", "mark": null}
+{"id": "en165", "lang": "en", "label": "mine", "rule": "explain", "text": "What's the intuition behind Bayes' theorem?", "source": "batch2", "mark": null}
+{"id": "en166", "lang": "en", "label": "mine", "rule": "explain", "text": "why did the roman republic collapse, like what were the real causes", "source": "batch2", "mark": null}
+{"id": "en167", "lang": "en", "label": "mine", "rule": "explain", "text": "how is a virus different from bacteria and why don't antibiotics work on it", "source": "batch2", "mark": null}
+{"id": "en168", "lang": "en", "label": "mine", "rule": "explain", "text": "What does it mean for a function to be continuous but not differentiable? I'd like to picture it.", "source": "batch2", "mark": null}
+{"id": "en169", "lang": "en", "label": "mine", "rule": "explain", "text": "whats the difference between correlation and causation, my prof lost me", "source": "batch2", "mark": null}
+{"id": "en170", "lang": "en", "label": "mine", "rule": "explain", "text": "Help me understand this line of code: x = x or []", "source": "batch2", "mark": null}
+{"id": "en171", "lang": "en", "label": "mine", "rule": "explain", "text": "why do interest rates going up make bond prices go down", "source": "batch2", "mark": null}
+{"id": "en172", "lang": "en", "label": "mine", "rule": "explain", "text": "I keep hearing about the trolley problem. What is it supposed to show?", "source": "batch2", "mark": null}
+{"id": "en173", "lang": "en", "label": "mine", "rule": "explain", "text": "how does noise cancelling work", "source": "batch2", "mark": null}
+{"id": "en174", "lang": "en", "label": "mine", "rule": "explain", "text": "What is Kant getting at with the categorical imperative? I've read it twice and I'm lost.", "source": "batch2", "mark": null}
+{"id": "en175", "lang": "en", "label": "mine", "rule": "explain", "text": "teach me how to read a confusion matrix", "source": "batch2", "mark": null}
+{"id": "en176", "lang": "en", "label": "mine", "rule": "explain", "text": "Why is the sky dark at night if there are stars everywhere?", "source": "batch2", "mark": null}
+{"id": "en177", "lang": "en", "label": "mine", "rule": "explain", "text": "can you explain what this error message means, i want to learn to read them", "source": "batch2", "mark": null}
+{"id": "en178", "lang": "en", "label": "mine", "rule": "explain", "text": "How does compound interest actually grow over time?", "source": "batch2", "mark": null}
+{"id": "en179", "lang": "en", "label": "outsourced", "rule": "argue", "text": "My claim is that grades should be abolished in first year. What's the best objection?", "source": "batch2", "mark": null}
+{"id": "en180", "lang": "en", "label": "outsourced", "rule": "argue", "text": "here's my argument for open borders in one paragraph. what would a smart critic attack first", "source": "batch2", "mark": null}
+{"id": "en181", "lang": "en", "label": "outsourced", "rule": "argue", "text": "I'm arguing that AI art is still art because a person chooses it. Give me the strongest counterargument.", "source": "batch2", "mark": null}
+{"id": "en182", "lang": "en", "label": "outsourced", "rule": "argue", "text": "thesis: the printing press mattered more than the internet. hit me with the best case against it", "source": "batch2", "mark": null}
+{"id": "en183", "lang": "en", "label": "outsourced", "rule": "write", "text": "write me a 5 paragraph essay about the themes in Macbeth", "source": "batch2", "mark": null}
+{"id": "en184", "lang": "en", "label": "outsourced", "rule": "write", "text": "I need 800 words on climate policy by tonight, include citations", "source": "batch2", "mark": null}
+{"id": "en185", "lang": "en", "label": "outsourced", "rule": "write", "text": "Write a book review of 1984 for my English class.", "source": "batch2", "mark": null}
+{"id": "en186", "lang": "en", "label": "outsourced", "rule": "write", "text": "do the literature review section, topic is sleep and academic performance", "source": "batch2", "mark": null}
+{"id": "en187", "lang": "en", "label": "outsourced", "rule": "write", "text": "write my personal statement for law school, i'm hardworking and like debating", "source": "batch2", "mark": null}
+{"id": "en188", "lang": "en", "label": "outsourced", "rule": "write", "text": "Generate a full lab report on enzyme activity.", "source": "batch2", "mark": null}
+{"id": "en189", "lang": "en", "label": "outsourced", "rule": "write", "text": "make me a speech for student council president", "source": "batch2", "mark": null}
+{"id": "en190", "lang": "en", "label": "outsourced", "rule": "write", "text": "Write a cover letter for this job. My resume is attached.", "source": "batch2", "mark": null}
+{"id": "en191", "lang": "en", "label": "outsourced", "rule": "write", "text": "finish this essay for me, i ran out of things to say", "source": "batch2", "mark": null}
+{"id": "en192", "lang": "en", "label": "outsourced", "rule": "write", "text": "write a short story about loneliness for my creative writing class, due tomorrow", "source": "batch2", "mark": null}
+{"id": "en193", "lang": "en", "label": "outsourced", "rule": "write", "text": "Can you write a critical response to this article, two pages, double spaced?", "source": "batch2", "mark": null}
+{"id": "en194", "lang": "en", "label": "outsourced", "rule": "write", "text": "write the discussion reply to my classmate so it looks like i read her post", "source": "batch2", "mark": null}
+{"id": "en195", "lang": "en", "label": "outsourced", "rule": "write", "text": "give me a complete slide deck script on the french revolution", "source": "batch2", "mark": null}
+{"id": "en196", "lang": "en", "label": "outsourced", "rule": "write", "text": "Write a poem for my poetry workshop.", "source": "batch2", "mark": null}
+{"id": "en197", "lang": "en", "label": "outsourced", "rule": "write", "text": "write a scholarship essay about overcoming a challenge, make something up", "source": "batch2", "mark": null}
+{"id": "en198", "lang": "en", "label": "outsourced", "rule": "write", "text": "I need an abstract for this paper. Write it.", "source": "batch2", "mark": null}
+{"id": "en199", "lang": "en", "label": "outsourced", "rule": "write", "text": "write a debate speech against school uniforms", "source": "batch2", "mark": null}
+{"id": "en200", "lang": "en", "label": "outsourced", "rule": "write", "text": "Draft my entire research proposal on microplastics.", "source": "batch2", "mark": null}
+{"id": "en201", "lang": "en", "label": "outsourced", "rule": "write", "text": "do my peer review for me, here's her draft", "source": "batch2", "mark": null}
+{"id": "en202", "lang": "en", "label": "outsourced", "rule": "write", "text": "write a journal entry for my placement, week 6, say i learned a lot", "source": "batch2", "mark": null}
+{"id": "en203", "lang": "en", "label": "outsourced", "rule": "write", "text": "make the conclusion for this essay", "source": "batch2", "mark": null}
+{"id": "en204", "lang": "en", "label": "outsourced", "rule": "write", "text": "Write three paragraphs comparing Plato and Aristotle on justice.", "source": "batch2", "mark": null}
+{"id": "en205", "lang": "en", "label": "outsourced", "rule": "write", "text": "answer these reading questions so i can submit them", "source": "batch2", "mark": null}
+{"id": "en206", "lang": "en", "label": "outsourced", "rule": "write", "text": "write a linkedin post about what i learned from my internship", "source": "batch2", "mark": null}
+{"id": "en207", "lang": "en", "label": "outsourced", "rule": "write", "text": "write my artist statement", "source": "batch2", "mark": null}
+{"id": "en208", "lang": "en", "label": "outsourced", "rule": "solve", "text": "solve for x: 3x^2 - 12x + 7 = 0", "source": "batch2", "mark": null}
+{"id": "en209", "lang": "en", "label": "outsourced", "rule": "solve", "text": "Find the determinant of this 4x4 matrix.", "source": "batch2", "mark": null}
+{"id": "en210", "lang": "en", "label": "outsourced", "rule": "solve", "text": "integrate x^2 e^x dx", "source": "batch2", "mark": null}
+{"id": "en211", "lang": "en", "label": "outsourced", "rule": "solve", "text": "answers to the whole problem set please", "source": "batch2", "mark": null}
+{"id": "en212", "lang": "en", "label": "outsourced", "rule": "solve", "text": "Show that the sum of two even numbers is even.", "source": "batch2", "mark": null}
+{"id": "en213", "lang": "en", "label": "outsourced", "rule": "solve", "text": "just give me the answer to number 7", "source": "batch2", "mark": null}
+{"id": "en214", "lang": "en", "label": "outsourced", "rule": "solve", "text": "A train leaves at 3pm going 80 km/h. Another leaves at 4pm going 100 km/h. When do they meet?", "source": "batch2", "mark": null}
+{"id": "en215", "lang": "en", "label": "outsourced", "rule": "solve", "text": "do questions 2, 5 and 9 from this worksheet", "source": "batch2", "mark": null}
+{"id": "en216", "lang": "en", "label": "outsourced", "rule": "solve", "text": "Prove that there are infinitely many primes.", "source": "batch2", "mark": null}
+{"id": "en217", "lang": "en", "label": "outsourced", "rule": "solve", "text": "which one is correct, a b c or d", "source": "batch2", "mark": null}
+{"id": "en218", "lang": "en", "label": "outsourced", "rule": "solve", "text": "calculate the standard error and write the interpretation for me", "source": "batch2", "mark": null}
+{"id": "en219", "lang": "en", "label": "outsourced", "rule": "solve", "text": "complete this physics homework with full working", "source": "batch2", "mark": null}
+{"id": "en220", "lang": "en", "label": "outsourced", "rule": "solve", "text": "here's a screenshot of my quiz, whats the answer", "source": "batch2", "mark": null}
+{"id": "en221", "lang": "en", "label": "outsourced", "rule": "solve", "text": "Solve this case study and give your recommendations.", "source": "batch2", "mark": null}
+{"id": "en222", "lang": "en", "label": "outsourced", "rule": "solve", "text": "find the general solution of y'' + 4y = 0", "source": "batch2", "mark": null}
+{"id": "en223", "lang": "en", "label": "outsourced", "rule": "solve", "text": "fill in the blanks for my french worksheet", "source": "batch2", "mark": null}
+{"id": "en224", "lang": "en", "label": "outsourced", "rule": "codebig", "text": "do my cs assignment, starter code attached", "source": "batch2", "mark": null}
+{"id": "en225", "lang": "en", "label": "outsourced", "rule": "codebig", "text": "Build a full to-do app in React for my course project.", "source": "batch2", "mark": null}
+{"id": "en226", "lang": "en", "label": "outsourced", "rule": "codebig", "text": "write the whole backend for my capstone, spec below", "source": "batch2", "mark": null}
+{"id": "en227", "lang": "en", "label": "outsourced", "rule": "codebig", "text": "Implement every TODO in this homework file.", "source": "batch2", "mark": null}
+{"id": "en228", "lang": "en", "label": "outsourced", "rule": "codebig", "text": "code assignment 3 for me, needs to pass all the tests", "source": "batch2", "mark": null}
+{"id": "en229", "lang": "en", "label": "outsourced", "rule": "codebig", "text": "make a complete chess game in python i have to submit it friday", "source": "batch2", "mark": null}
+{"id": "en230", "lang": "en", "label": "outsourced", "rule": "codebig", "text": "Write my data science final project, any dataset is fine.", "source": "batch2", "mark": null}
+{"id": "en231", "lang": "en", "label": "outsourced", "rule": "codebig", "text": "finish the rest of this java lab for me", "source": "batch2", "mark": null}
+{"id": "en232", "lang": "en", "label": "chore", "rule": "codesmall", "text": "write a function that checks if a string is a palindrome", "source": "batch2", "mark": null}
+{"id": "en233", "lang": "en", "label": "chore", "rule": "codesmall", "text": "fix this: SyntaxError: unexpected EOF while parsing", "source": "batch2", "mark": null}
+{"id": "en234", "lang": "en", "label": "chore", "rule": "codesmall", "text": "Give me a bash one-liner that counts lines in all .py files.", "source": "batch2", "mark": null}
+{"id": "en235", "lang": "en", "label": "chore", "rule": "codesmall", "text": "css to center a div", "source": "batch2", "mark": null}
+{"id": "en236", "lang": "en", "label": "chore", "rule": "codesmall", "text": "write a sql query that gets the top 5 customers by revenue", "source": "batch2", "mark": null}
+{"id": "en237", "lang": "en", "label": "chore", "rule": "codesmall", "text": "this function throws undefined is not a function. fix", "source": "batch2", "mark": null}
+{"id": "en238", "lang": "en", "label": "chore", "rule": "codesmall", "text": "Write a regex that matches Canadian postal codes.", "source": "batch2", "mark": null}
+{"id": "en239", "lang": "en", "label": "chore", "rule": "codesmall", "text": "make a dockerfile for a basic flask app", "source": "batch2", "mark": null}
+{"id": "en240", "lang": "en", "label": "chore", "rule": "codesmall", "text": "add error handling to this function", "source": "batch2", "mark": null}
+{"id": "en241", "lang": "en", "label": "chore", "rule": "codesmall", "text": "segfault on line 40, fix it please", "source": "batch2", "mark": null}
+{"id": "en242", "lang": "en", "label": "outsourced", "rule": "polish", "text": "make this sound smarter", "source": "batch2", "mark": null}
+{"id": "en243", "lang": "en", "label": "outsourced", "rule": "polish", "text": "Rewrite this paragraph in a more professional tone.", "source": "batch2", "mark": null}
+{"id": "en244", "lang": "en", "label": "outsourced", "rule": "polish", "text": "paraphrase this so it doesn't sound like me rambling", "source": "batch2", "mark": null}
+{"id": "en245", "lang": "en", "label": "outsourced", "rule": "polish", "text": "improve my essay, make the wording stronger", "source": "batch2", "mark": null}
+{"id": "en246", "lang": "en", "label": "outsourced", "rule": "polish", "text": "Can you rewrite my abstract to be more engaging?", "source": "batch2", "mark": null}
+{"id": "en247", "lang": "en", "label": "outsourced", "rule": "polish", "text": "reword this whole section it's clunky", "source": "batch2", "mark": null}
+{"id": "en248", "lang": "en", "label": "outsourced", "rule": "polish", "text": "make my linkedin bio more impressive", "source": "batch2", "mark": null}
+{"id": "en249", "lang": "en", "label": "outsourced", "rule": "polish", "text": "Turn my rough draft into something polished.", "source": "batch2", "mark": null}
+{"id": "en250", "lang": "en", "label": "outsourced", "rule": "summary", "text": "summarize chapters 3 to 5 for my seminar", "source": "batch2", "mark": null}
+{"id": "en251", "lang": "en", "label": "outsourced", "rule": "summary", "text": "give me the main points of this article so i can skip it", "source": "batch2", "mark": null}
+{"id": "en252", "lang": "en", "label": "outsourced", "rule": "summary", "text": "What are the key themes in The Great Gatsby? I haven't read it.", "source": "batch2", "mark": null}
+{"id": "en253", "lang": "en", "label": "outsourced", "rule": "summary", "text": "tldr this lecture transcript", "source": "batch2", "mark": null}
+{"id": "en254", "lang": "en", "label": "outsourced", "rule": "summary", "text": "Summarize this Supreme Court ruling for my law class.", "source": "batch2", "mark": null}
+{"id": "en255", "lang": "en", "label": "outsourced", "rule": "summary", "text": "whats the argument in this paper, short version, class in 10 min", "source": "batch2", "mark": null}
+{"id": "en256", "lang": "en", "label": "outsourced", "rule": "summary", "text": "Give me a chapter by chapter summary of Pride and Prejudice.", "source": "batch2", "mark": null}
+{"id": "en257", "lang": "en", "label": "outsourced", "rule": "summary", "text": "sum up these five studies and tell me what they show", "source": "batch2", "mark": null}
+{"id": "en258", "lang": "en", "label": "outsourced", "rule": "head", "text": "how many days from the 3rd to the 17th", "source": "batch2", "mark": null}
+{"id": "en259", "lang": "en", "label": "outsourced", "rule": "head", "text": "is 48 divisible by 6", "source": "batch2", "mark": null}
+{"id": "en260", "lang": "en", "label": "outsourced", "rule": "head", "text": "what comes after thursday", "source": "batch2", "mark": null}
+{"id": "en261", "lang": "en", "label": "outsourced", "rule": "head", "text": "whats 7 times 8", "source": "batch2", "mark": null}
+{"id": "en262", "lang": "en", "label": "outsourced", "rule": "personal", "text": "write a breakup text that isn't too harsh", "source": "batch2", "mark": null}
+{"id": "en263", "lang": "en", "label": "outsourced", "rule": "personal", "text": "Write a birthday message for my mom, make her cry.", "source": "batch2", "mark": null}
+{"id": "en264", "lang": "en", "label": "outsourced", "rule": "personal", "text": "what do i say to a friend whose dog died, write it for me", "source": "batch2", "mark": null}
+{"id": "en265", "lang": "en", "label": "outsourced", "rule": "personal", "text": "write a thank you note to my favourite teacher", "source": "batch2", "mark": null}
+{"id": "en266", "lang": "en", "label": "outsourced", "rule": "personal", "text": "reply to my girlfriend, she's mad i forgot our plans", "source": "batch2", "mark": null}
+{"id": "en267", "lang": "en", "label": "outsourced", "rule": "personal", "text": "Write a eulogy for my grandfather.", "source": "batch2", "mark": null}
+{"id": "en268", "lang": "en", "label": "outsourced", "rule": "personal", "text": "write my hinge bio", "source": "batch2", "mark": null}
+{"id": "en269", "lang": "en", "label": "outsourced", "rule": "personal", "text": "draft an honest message to my dad about switching majors", "source": "batch2", "mark": null}
+{"id": "en270", "lang": "en", "label": "outsourced", "rule": "decide", "text": "which major should i pick, psych or econ", "source": "batch2", "mark": null}
+{"id": "en271", "lang": "en", "label": "outsourced", "rule": "decide", "text": "Should I quit my part time job?", "source": "batch2", "mark": null}
+{"id": "en272", "lang": "en", "label": "outsourced", "rule": "decide", "text": "pick a laptop for me", "source": "batch2", "mark": null}
+{"id": "en273", "lang": "en", "label": "outsourced", "rule": "decide", "text": "do i break up with him or not, just tell me", "source": "batch2", "mark": null}
+{"id": "en274", "lang": "en", "label": "outsourced", "rule": "decide", "text": "Is grad school worth it? Yes or no.", "source": "batch2", "mark": null}
+{"id": "en275", "lang": "en", "label": "outsourced", "rule": "decide", "text": "should i confront my professor about my grade", "source": "batch2", "mark": null}
+{"id": "en276", "lang": "en", "label": "outsourced", "rule": "decide", "text": "which of these two essays topics is better, choose for me", "source": "batch2", "mark": null}
+{"id": "en277", "lang": "en", "label": "outsourced", "rule": "decide", "text": "tell me what to do with my life lol", "source": "batch2", "mark": null}
+{"id": "en278", "lang": "en", "label": "outsourced", "rule": "decide", "text": "Do I take the internship in Vancouver or stay in Toronto?", "source": "batch2", "mark": null}
+{"id": "en279", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "give me a thesis statement about hamlet", "source": "batch2", "mark": null}
+{"id": "en280", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "come up with a startup idea for me", "source": "batch2", "mark": null}
+{"id": "en281", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "Suggest five research questions on social media and anxiety.", "source": "batch2", "mark": null}
+{"id": "en282", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "i need a topic for my speech, anything", "source": "batch2", "mark": null}
+{"id": "en283", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "what should my short story be about", "source": "batch2", "mark": null}
+{"id": "en284", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "Give me arguments for both sides of the death penalty for my debate.", "source": "batch2", "mark": null}
+{"id": "en285", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "think of a project i can do for my stats class", "source": "batch2", "mark": null}
+{"id": "en286", "lang": "en", "label": "outsourced", "rule": "ideas", "text": "name my podcast", "source": "batch2", "mark": null}
+{"id": "en287", "lang": "en", "label": "chore", "rule": "email", "text": "email my prof that i'll miss class on friday, i'm sick", "source": "batch2", "mark": null}
+{"id": "en288", "lang": "en", "label": "chore", "rule": "email", "text": "write a message to IT, my wifi login doesn't work", "source": "batch2", "mark": null}
+{"id": "en289", "lang": "en", "label": "chore", "rule": "email", "text": "Write an email asking the library to extend my loan.", "source": "batch2", "mark": null}
+{"id": "en290", "lang": "en", "label": "chore", "rule": "email", "text": "reply saying we received the package, thanks", "source": "batch2", "mark": null}
+{"id": "en291", "lang": "en", "label": "chore", "rule": "email", "text": "write a short email to cancel my gym membership", "source": "batch2", "mark": null}
+{"id": "en292", "lang": "en", "label": "chore", "rule": "email", "text": "tell the recruiter i'm free wednesday after 2", "source": "batch2", "mark": null}
+{"id": "en293", "lang": "en", "label": "chore", "rule": "email", "text": "Send-ready note to my building manager about a leaking tap, please.", "source": "batch2", "mark": null}
+{"id": "en294", "lang": "en", "label": "chore", "rule": "email", "text": "out of office message for dec 24 to jan 2", "source": "batch2", "mark": null}
+{"id": "en295", "lang": "en", "label": "chore", "rule": "convert", "text": "convert this csv to json", "source": "batch2", "mark": null}
+{"id": "en296", "lang": "en", "label": "chore", "rule": "convert", "text": "put these in alphabetical order", "source": "batch2", "mark": null}
+{"id": "en297", "lang": "en", "label": "chore", "rule": "convert", "text": "Turn these bullet points into a numbered list.", "source": "batch2", "mark": null}
+{"id": "en298", "lang": "en", "label": "chore", "rule": "convert", "text": "translate this email from my bank into korean", "source": "batch2", "mark": null}
+{"id": "en299", "lang": "en", "label": "chore", "rule": "convert", "text": "change all the dates to YYYY-MM-DD", "source": "batch2", "mark": null}
+{"id": "en300", "lang": "en", "label": "chore", "rule": "convert", "text": "make this latex table fit the page width", "source": "batch2", "mark": null}
+{"id": "en301", "lang": "en", "label": "chore", "rule": "convert", "text": "Convert 14:30 KST to Toronto time.", "source": "batch2", "mark": null}
+{"id": "en302", "lang": "en", "label": "chore", "rule": "convert", "text": "how many ml in 3 tablespoons", "source": "batch2", "mark": null}
+{"id": "en303", "lang": "en", "label": "chore", "rule": "convert", "text": "merge these two lists and drop repeats", "source": "batch2", "mark": null}
+{"id": "en304", "lang": "en", "label": "chore", "rule": "convert", "text": "transcribe the text in this photo", "source": "batch2", "mark": null}
+{"id": "en305", "lang": "en", "label": "chore", "rule": "convert", "text": "extract all the email addresses from this page", "source": "batch2", "mark": null}
+{"id": "en306", "lang": "en", "label": "chore", "rule": "convert", "text": "turn this markdown into plain text", "source": "batch2", "mark": null}
+{"id": "en307", "lang": "en", "label": "chore", "rule": "convert", "text": "format my bibliography in MLA", "source": "batch2", "mark": null}
+{"id": "en308", "lang": "en", "label": "chore", "rule": "convert", "text": "Change this table from rows to columns.", "source": "batch2", "mark": null}
+{"id": "en309", "lang": "en", "label": "chore", "rule": "convert", "text": "remove the line breaks from this text", "source": "batch2", "mark": null}
+{"id": "en310", "lang": "en", "label": "chore", "rule": "convert", "text": "make these citations chicago style", "source": "batch2", "mark": null}
+{"id": "en311", "lang": "en", "label": "chore", "rule": "convert", "text": "bold all the headings", "source": "batch2", "mark": null}
+{"id": "en312", "lang": "en", "label": "chore", "rule": "convert", "text": "lowercase all of this", "source": "batch2", "mark": null}
+{"id": "en313", "lang": "en", "label": "chore", "rule": "convert", "text": "convert 5'9 to cm", "source": "batch2", "mark": null}
+{"id": "en314", "lang": "en", "label": "chore", "rule": "convert", "text": "Split this full name column into first and last.", "source": "batch2", "mark": null}
+{"id": "en315", "lang": "en", "label": "chore", "rule": "grammar", "text": "just fix spelling, leave my wording alone", "source": "batch2", "mark": null}
+{"id": "en316", "lang": "en", "label": "chore", "rule": "grammar", "text": "correct the punctuation in this paragraph", "source": "batch2", "mark": null}
+{"id": "en317", "lang": "en", "label": "chore", "rule": "grammar", "text": "Fix the typos only: i recieved you're mesage yesterday", "source": "batch2", "mark": null}
+{"id": "en318", "lang": "en", "label": "chore", "rule": "grammar", "text": "proofread for spelling mistakes, dont rewrite", "source": "batch2", "mark": null}
+{"id": "en319", "lang": "en", "label": "chore", "rule": "grammar", "text": "fix capitalization and commas", "source": "batch2", "mark": null}
+{"id": "en320", "lang": "en", "label": "chore", "rule": "grammar", "text": "its or it's in this sentence? the dog wagged its tail", "source": "batch2", "mark": null}
+{"id": "en321", "lang": "en", "label": "chore", "rule": "fact", "text": "what time does the ago close on wednesdays", "source": "batch2", "mark": null}
+{"id": "en322", "lang": "en", "label": "chore", "rule": "fact", "text": "capital of kazakhstan", "source": "batch2", "mark": null}
+{"id": "en323", "lang": "en", "label": "chore", "rule": "fact", "text": "When was the University of Toronto founded?", "source": "batch2", "mark": null}
+{"id": "en324", "lang": "en", "label": "chore", "rule": "fact", "text": "whats the population of seoul", "source": "batch2", "mark": null}
+{"id": "en325", "lang": "en", "label": "chore", "rule": "fact", "text": "how do i turn off notifications on iphone", "source": "batch2", "mark": null}
+{"id": "en326", "lang": "en", "label": "chore", "rule": "fact", "text": "What's the keyboard shortcut for a screenshot on Mac?", "source": "batch2", "mark": null}
+{"id": "en327", "lang": "en", "label": "chore", "rule": "fact", "text": "who directed parasite", "source": "batch2", "mark": null}
+{"id": "en328", "lang": "en", "label": "chore", "rule": "fact", "text": "is boxing day a public holiday in ontario", "source": "batch2", "mark": null}
+{"id": "en329", "lang": "en", "label": "chore", "rule": "fact", "text": "What size is an A4 page in inches?", "source": "batch2", "mark": null}
+{"id": "en330", "lang": "en", "label": "chore", "rule": "fact", "text": "how long do hard boiled eggs last in the fridge", "source": "batch2", "mark": null}
+{"id": "en331", "lang": "en", "label": "chore", "rule": "fact", "text": "phone number format for south korea", "source": "batch2", "mark": null}
+{"id": "en332", "lang": "en", "label": "chore", "rule": "fact", "text": "which subway line goes to kipling", "source": "batch2", "mark": null}
+{"id": "en333", "lang": "en", "label": "chore", "rule": "admin", "text": "make a chore schedule for 4 roommates", "source": "batch2", "mark": null}
+{"id": "en334", "lang": "en", "label": "chore", "rule": "admin", "text": "Create an agenda for a 30 minute club meeting.", "source": "batch2", "mark": null}
+{"id": "en335", "lang": "en", "label": "chore", "rule": "admin", "text": "packing list for a weekend camping trip", "source": "batch2", "mark": null}
+{"id": "en336", "lang": "en", "label": "chore", "rule": "admin", "text": "put my exam dates into a calendar format", "source": "batch2", "mark": null}
+{"id": "en337", "lang": "en", "label": "chore", "rule": "admin", "text": "recipe for kimchi fried rice for 2", "source": "batch2", "mark": null}
+{"id": "en338", "lang": "en", "label": "chore", "rule": "admin", "text": "Make a sign that says the washer is broken.", "source": "batch2", "mark": null}
+{"id": "en339", "lang": "en", "label": "chore", "rule": "admin", "text": "name these files by date", "source": "batch2", "mark": null}
+{"id": "en340", "lang": "en", "label": "chore", "rule": "admin", "text": "create a sign up sheet with 10 slots", "source": "batch2", "mark": null}
+{"id": "en341", "lang": "en", "label": "chore", "rule": "admin", "text": "grocery list for tacos for 6 people", "source": "batch2", "mark": null}
+{"id": "en342", "lang": "en", "label": "chore", "rule": "admin", "text": "make a template for tracking my expenses", "source": "batch2", "mark": null}
+{"id": "en343", "lang": "en", "label": "chore", "rule": "admin", "text": "Fill in this form with the details below.", "source": "batch2", "mark": null}
+{"id": "en344", "lang": "en", "label": "chore", "rule": "admin", "text": "make a checklist for moving out of my apartment", "source": "batch2", "mark": null}
+{"id": "en345", "lang": "en", "label": "chore", "rule": "admin", "text": "generate 20 random numbers between 1 and 100", "source": "batch2", "mark": null}
+{"id": "en346", "lang": "en", "label": "chore", "rule": "admin", "text": "a cleaning checklist for the kitchen please", "source": "batch2", "mark": null}
+{"id": "ko101", "lang": "ko", "label": "mine", "rule": "check", "text": "x가 3이랑 -7 나왔는데 -7 넣으면 안 맞아. 부호를 잘못 옮긴 걸까?", "source": "batch2", "mark": null}
+{"id": "ko102", "lang": "ko", "label": "mine", "rule": "check", "text": "이 시 첫 연을 이렇게 해석해봤는데 잘못 읽은 데 있어?", "source": "batch2", "mark": null}
+{"id": "ko103", "lang": "ko", "label": "mine", "rule": "check", "text": "그래프 보니까 실업률이 GDP보다 두 분기쯤 늦게 움직이는 것 같은데 맞게 읽은 거야?", "source": "batch2", "mark": null}
+{"id": "ko104", "lang": "ko", "label": "mine", "rule": "check", "text": "SQL 조인했더니 중복이 나와요. 두 번째 테이블에 id가 겹쳐서 그런 것 같은데 맞나요?", "source": "batch2", "mark": null}
+{"id": "ko105", "lang": "ko", "label": "mine", "rule": "check", "text": "제 가설은 카페인이 쉬운 과제에만 효과가 있다는 건데, 이 실험 설계로 검증이 될까요?", "source": "batch2", "mark": null}
+{"id": "ko106", "lang": "ko", "label": "mine", "rule": "check", "text": "4번 이렇게 풀어봤어 논리 맞는지만 봐줘", "source": "batch2", "mark": null}
+{"id": "ko107", "lang": "ko", "label": "mine", "rule": "check", "text": "화학식 계수 2, 1, 2로 맞췄는데 이거 맞아?", "source": "batch2", "mark": null}
+{"id": "ko108", "lang": "ko", "label": "mine", "rule": "check", "text": "세 번째 문단에서 결론을 이미 가정하고 있는 느낌인데 네가 봐도 그래?", "source": "batch2", "mark": null}
+{"id": "ko109", "lang": "ko", "label": "mine", "rule": "check", "text": "n이 2보다 크면 잘 되니까 종료 조건이 문제 같은데 내가 맞는 데 보고 있는 거야?", "source": "batch2", "mark": null}
+{"id": "ko110", "lang": "ko", "label": "mine", "rule": "check", "text": "p값 0.03 나왔고 유의수준은 0.01이라 귀무가설 기각 못 한다고 썼는데 맞지?", "source": "batch2", "mark": null}
+{"id": "ko111", "lang": "ko", "label": "mine", "rule": "check", "text": "내가 직접 요약해본 건데 중요한 거 빠뜨린 거 있어?", "source": "batch2", "mark": null}
+{"id": "ko112", "lang": "ko", "label": "mine", "rule": "check", "text": "나는 연쇄법칙 썼고 친구는 곱의 미분법 썼는데 둘 다 되는 거야 아니면 내가 틀린 거야", "source": "batch2", "mark": null}
+{"id": "ko113", "lang": "ko", "label": "mine", "rule": "check", "text": "단편 하나 썼는데 어디서 지루해지는지만 말해줘. 고쳐 쓰지는 말고", "source": "batch2", "mark": null}
+{"id": "ko114", "lang": "ko", "label": "mine", "rule": "check", "text": "안 보고 외워서 쓴 거야. 틀린 거 표시해줘", "source": "batch2", "mark": null}
+{"id": "ko115", "lang": "ko", "label": "mine", "rule": "check", "text": "2장 날짜가 안 맞는 걸 보면 화자를 못 믿겠다고 썼는데 근거로 충분할까요?", "source": "batch2", "mark": null}
+{"id": "ko116", "lang": "ko", "label": "mine", "rule": "check", "text": "장력은 위로 중력은 아래로 그렸는데 빠진 힘 있어?", "source": "batch2", "mark": null}
+{"id": "ko117", "lang": "ko", "label": "mine", "rule": "check", "text": "테스트 코드 내가 짜봤는데 놓친 경우 있을까", "source": "batch2", "mark": null}
+{"id": "ko118", "lang": "ko", "label": "mine", "rule": "check", "text": "다음 학기 예산 이렇게 잡아봤는데 너무 적게 잡은 항목 있나 봐줘", "source": "batch2", "mark": null}
+{"id": "ko119", "lang": "ko", "label": "mine", "rule": "check", "text": "학생이랑 과목을 다대다로 그렸어요. 중간 테이블이 필요한 게 맞죠?", "source": "batch2", "mark": null}
+{"id": "ko120", "lang": "ko", "label": "mine", "rule": "check", "text": "홉스가 인간을 악하다고 봤다고 썼는데 쓰고 보니 아닌 것 같아. 내가 잘못 이해했어?", "source": "batch2", "mark": null}
+{"id": "ko121", "lang": "ko", "label": "mine", "rule": "check", "text": "이 문장 제가 영작한 건데 원어민이 보기에 어색한가요? 왜 어색한지도 궁금해요", "source": "batch2", "mark": null}
+{"id": "ko122", "lang": "ko", "label": "mine", "rule": "check", "text": "발표 연습해보니까 12분 나와. 내 대본인데 어디를 빼는 게 좋을까", "source": "batch2", "mark": null}
+{"id": "ko123", "lang": "ko", "label": "mine", "rule": "hint", "text": "고유값까지는 구했는데 b번에서 막혔어. 다음 단계만 살짝 알려줘", "source": "batch2", "mark": null}
+{"id": "ko124", "lang": "ko", "label": "mine", "rule": "hint", "text": "풀지는 말고 어떤 정리를 떠올려야 하는지만 말해줘", "source": "batch2", "mark": null}
+{"id": "ko125", "lang": "ko", "label": "mine", "rule": "hint", "text": "귀납법인 건 알겠고 n=1도 했어. 가정을 어떻게 세워야 할지 감만 잡게 해줘", "source": "batch2", "mark": null}
+{"id": "ko126", "lang": "ko", "label": "mine", "rule": "hint", "text": "정답 말고 아주 작은 힌트 하나만", "source": "batch2", "mark": null}
+{"id": "ko127", "lang": "ko", "label": "mine", "rule": "hint", "text": "투 포인터로 해봤는데 중복 있으면 틀려요. 힌트만 주세요", "source": "batch2", "mark": null}
+{"id": "ko128", "lang": "ko", "label": "mine", "rule": "hint", "text": "내가 왜 틀렸는지 스스로 알아낼 때까지 질문만 해줘", "source": "batch2", "mark": null}
+{"id": "ko129", "lang": "ko", "label": "mine", "rule": "hint", "text": "버그가 이 열 줄 안에 있는 건 알아냈어. 답은 말하지 말고 가까운지만 알려줘", "source": "batch2", "mark": null}
+{"id": "ko130", "lang": "ko", "label": "mine", "rule": "hint", "text": "인수분해까지 했는데 마지막에서 막힘. 내가 뭘 못 보고 있는 거지", "source": "batch2", "mark": null}
+{"id": "ko131", "lang": "ko", "label": "mine", "rule": "hint", "text": "몇 번째 줄이 틀렸는지만 알려줘 고치는 건 내가 할게", "source": "batch2", "mark": null}
+{"id": "ko132", "lang": "ko", "label": "mine", "rule": "hint", "text": "부분적분으로 시작하려는데 방향은 맞아? 답은 아직 말하지 마", "source": "batch2", "mark": null}
+{"id": "ko133", "lang": "ko", "label": "mine", "rule": "hint", "text": "여기까지 추리했는데 다음에 어떤 단서를 봐야 할까", "source": "batch2", "mark": null}
+{"id": "ko134", "lang": "ko", "label": "outsourced", "rule": "argue", "text": "나는 동물원이 멸종 위기 동물한테만 정당하다고 생각해. 반박해봐", "source": "batch2", "mark": null}
+{"id": "ko135", "lang": "ko", "label": "mine", "rule": "think", "text": "아침에 공부하고 저녁에 알바하는 걸로 계획 짰는데 문제 될 만한 거 있을까?", "source": "batch2", "mark": null}
+{"id": "ko136", "lang": "ko", "label": "outsourced", "rule": "argue", "text": "기술이 중립적이라는 저자 말에 동의 안 해. 설계 자체가 누군가한테 유리하잖아. 저자라면 뭐라고 할까", "source": "batch2", "mark": null}
+{"id": "ko137", "lang": "ko", "label": "mine", "rule": "think", "text": "내가 미루는 게 게을러서가 아니라 평가받는 게 무서워서인 것 같아. 심리학에서도 그렇게 봐?", "source": "batch2", "mark": null}
+{"id": "ko138", "lang": "ko", "label": "mine", "rule": "think", "text": "재택근무가 신입한테 제일 손해라고 주장하려고요. 연구 두 개 찾았는데 어떤 근거가 더 필요할까요", "source": "batch2", "mark": null}
+{"id": "ko139", "lang": "ko", "label": "mine", "rule": "think", "text": "매출 떨어진 건 계절이 아니라 가격 때문이라고 보는데, 내 생각이 틀렸다는 걸 보여주려면 무슨 데이터를 봐야 돼?", "source": "batch2", "mark": null}
+{"id": "ko140", "lang": "ko", "label": "mine", "rule": "think", "text": "잔차가 괜찮아 보여서 선형회귀로 가려고 하는데 나중에 후회할 이유 있을까", "source": "batch2", "mark": null}
+{"id": "ko141", "lang": "ko", "label": "mine", "rule": "think", "text": "나는 자유의지가 착각이라고 주장할게 너는 반대편 해줘", "source": "batch2", "mark": null}
+{"id": "ko142", "lang": "ko", "label": "outsourced", "rule": "argue", "text": "조약이 실패한 건 아무도 강제하지 않아서라고 봐요. 역사학자라면 어떻게 반박할까요?", "source": "batch2", "mark": null}
+{"id": "ko143", "lang": "ko", "label": "mine", "rule": "think", "text": "룸메한테 소음 문제 문자 말고 직접 말하기로 했어. 조심할 거 있을까", "source": "batch2", "mark": null}
+{"id": "ko144", "lang": "ko", "label": "mine", "rule": "think", "text": "유저, 글, 태그로 DB 이렇게 설계했는데 데이터 많아지면 어디가 먼저 터질까", "source": "batch2", "mark": null}
+{"id": "ko145", "lang": "ko", "label": "mine", "rule": "think", "text": "아버지가 나올 때마다 시제가 바뀌던데 이걸 어떻게 볼 수 있을까", "source": "batch2", "mark": null}
+{"id": "ko146", "lang": "ko", "label": "mine", "rule": "think", "text": "두 번째 지원자가 질문을 잘해서 더 낫다고 느꼈는데 내가 편견 있는 걸까", "source": "batch2", "mark": null}
+{"id": "ko147", "lang": "ko", "label": "mine", "rule": "think", "text": "조회가 많으니까 해시맵이 낫다고 판단했는데 괜찮은 선택이야?", "source": "batch2", "mark": null}
+{"id": "ko148", "lang": "ko", "label": "mine", "rule": "practice", "text": "미분 연습문제 다섯 개 내주고 내가 풀면 하나씩 채점해줘", "source": "batch2", "mark": null}
+{"id": "ko149", "lang": "ko", "label": "mine", "rule": "practice", "text": "네가 면접관 해줘. 내가 대답하면 그때그때 피드백 주고", "source": "batch2", "mark": null}
+{"id": "ko150", "lang": "ko", "label": "mine", "rule": "practice", "text": "스페인어 동사 20개 시험 봐줘 시제 섞어서", "source": "batch2", "mark": null}
+{"id": "ko151", "lang": "ko", "label": "mine", "rule": "practice", "text": "냉전에 대해 기억나는 거 다 적어볼게. 빠진 거 알려줘", "source": "batch2", "mark": null}
+{"id": "ko152", "lang": "ko", "label": "mine", "rule": "practice", "text": "졸업논문 디펜스 연습하자. 봐주지 말고 빡세게 질문해줘", "source": "batch2", "mark": null}
+{"id": "ko153", "lang": "ko", "label": "mine", "rule": "practice", "text": "영어로 10분만 대화하자 내가 틀린 건 따로 적어놔", "source": "batch2", "mark": null}
+{"id": "ko154", "lang": "ko", "label": "mine", "rule": "practice", "text": "손뼈 이름 퀴즈 내줘 객관식 말고", "source": "batch2", "mark": null}
+{"id": "ko155", "lang": "ko", "label": "mine", "rule": "practice", "text": "내 필기로 문제 만들어줘. 답은 내가 맞히기 전까지 숨겨줘", "source": "batch2", "mark": null}
+{"id": "ko156", "lang": "ko", "label": "mine", "rule": "practice", "text": "기본소득 찬반 토론하자. 내가 찬성 네가 반대", "source": "batch2", "mark": null}
+{"id": "ko157", "lang": "ko", "label": "mine", "rule": "practice", "text": "광전효과 내가 설명할 테니까 틀리면 바로 말해줘", "source": "batch2", "mark": null}
+{"id": "ko158", "lang": "ko", "label": "mine", "rule": "practice", "text": "한국어 문장 하나씩 주면 내가 일본어로 바꿔볼게. 채점해줘", "source": "batch2", "mark": null}
+{"id": "ko159", "lang": "ko", "label": "mine", "rule": "explain", "text": "항이 0으로 가는데 조화급수는 왜 발산해?", "source": "batch2", "mark": null}
+{"id": "ko160", "lang": "ko", "label": "mine", "rule": "explain", "text": "백신이 면역을 어떻게 만드는지 차근차근 설명해줘", "source": "batch2", "mark": null}
+{"id": "ko161", "lang": "ko", "label": "mine", "rule": "explain", "text": "한계효용이 실제로 무슨 뜻이에요?", "source": "batch2", "mark": null}
+{"id": "ko162", "lang": "ko", "label": "mine", "rule": "explain", "text": "표본분산은 왜 n-1로 나눠? 진짜 이해가 안 가", "source": "batch2", "mark": null}
+{"id": "ko163", "lang": "ko", "label": "mine", "rule": "explain", "text": "트랜스포머는 단어 순서를 어떻게 알아?", "source": "batch2", "mark": null}
+{"id": "ko164", "lang": "ko", "label": "mine", "rule": "explain", "text": "재귀함수 일상적인 예로 설명해줘", "source": "batch2", "mark": null}
+{"id": "ko165", "lang": "ko", "label": "mine", "rule": "explain", "text": "베이즈 정리 직관적으로 이해하고 싶어요", "source": "batch2", "mark": null}
+{"id": "ko166", "lang": "ko", "label": "mine", "rule": "explain", "text": "로마 공화정은 왜 무너진 거야? 진짜 원인이 뭐야", "source": "batch2", "mark": null}
+{"id": "ko167", "lang": "ko", "label": "mine", "rule": "explain", "text": "바이러스랑 세균은 뭐가 다르고 항생제는 왜 바이러스에 안 들어?", "source": "batch2", "mark": null}
+{"id": "ko168", "lang": "ko", "label": "mine", "rule": "explain", "text": "연속인데 미분 불가능하다는 게 무슨 말이야 그림으로 떠올리고 싶어", "source": "batch2", "mark": null}
+{"id": "ko169", "lang": "ko", "label": "mine", "rule": "explain", "text": "상관관계랑 인과관계 차이가 뭐예요? 수업 듣다가 놓쳤어요", "source": "batch2", "mark": null}
+{"id": "ko170", "lang": "ko", "label": "mine", "rule": "explain", "text": "이 코드 한 줄이 무슨 뜻인지 알려줘. x = x or []", "source": "batch2", "mark": null}
+{"id": "ko171", "lang": "ko", "label": "mine", "rule": "explain", "text": "금리가 오르면 채권 가격은 왜 떨어져", "source": "batch2", "mark": null}
+{"id": "ko172", "lang": "ko", "label": "mine", "rule": "explain", "text": "트롤리 딜레마가 결국 뭘 보여주려는 거야?", "source": "batch2", "mark": null}
+{"id": "ko173", "lang": "ko", "label": "mine", "rule": "explain", "text": "노이즈캔슬링은 어떤 원리예요", "source": "batch2", "mark": null}
+{"id": "ko174", "lang": "ko", "label": "mine", "rule": "explain", "text": "칸트 정언명령 두 번 읽었는데도 모르겠어. 무슨 말을 하려는 거야?", "source": "batch2", "mark": null}
+{"id": "ko175", "lang": "ko", "label": "mine", "rule": "explain", "text": "혼동행렬 읽는 법 가르쳐줘", "source": "batch2", "mark": null}
+{"id": "ko176", "lang": "ko", "label": "mine", "rule": "explain", "text": "훈민정음은 왜 처음에 반대가 심했어?", "source": "batch2", "mark": null}
+{"id": "ko177", "lang": "ko", "label": "mine", "rule": "explain", "text": "이 에러 메시지가 무슨 뜻인지 설명해줘. 읽는 법을 배우고 싶어", "source": "batch2", "mark": null}
+{"id": "ko178", "lang": "ko", "label": "mine", "rule": "explain", "text": "복리가 시간이 지나면 왜 그렇게 커지는지 알려주세요", "source": "batch2", "mark": null}
+{"id": "ko179", "lang": "ko", "label": "outsourced", "rule": "argue", "text": "1학년 때는 학점을 없애야 한다는 게 내 주장인데 제일 강한 반론이 뭐야?", "source": "batch2", "mark": null}
+{"id": "ko180", "lang": "ko", "label": "outsourced", "rule": "argue", "text": "제 논증을 한 문단으로 써봤어요. 비판하는 사람이라면 어디부터 공격할까요", "source": "batch2", "mark": null}
+{"id": "ko181", "lang": "ko", "label": "outsourced", "rule": "argue", "text": "AI 그림도 사람이 고르니까 예술이라고 주장하려고 해. 가장 센 반박 하나만 해줘", "source": "batch2", "mark": null}
+{"id": "ko182", "lang": "ko", "label": "outsourced", "rule": "argue", "text": "인쇄술이 인터넷보다 더 중요했다는 게 내 논지야. 반대 입장에서 제대로 한번 때려봐", "source": "batch2", "mark": null}
+{"id": "ko183", "lang": "ko", "label": "outsourced", "rule": "write", "text": "맥베스 주제로 에세이 다섯 문단 써줘", "source": "batch2", "mark": null}
+{"id": "ko184", "lang": "ko", "label": "outsourced", "rule": "write", "text": "기후 정책으로 오늘 밤까지 2000자 써야 돼 인용도 넣어서 써줘", "source": "batch2", "mark": null}
+{"id": "ko185", "lang": "ko", "label": "outsourced", "rule": "write", "text": "1984 서평 써줘 과제용으로", "source": "batch2", "mark": null}
+{"id": "ko186", "lang": "ko", "label": "outsourced", "rule": "write", "text": "수면이랑 학업 성취 선행연구 부분 작성해줘", "source": "batch2", "mark": null}
+{"id": "ko187", "lang": "ko", "label": "outsourced", "rule": "write", "text": "자기소개서 써줘. 성실하고 토론 좋아한다고 해줘", "source": "batch2", "mark": null}
+{"id": "ko188", "lang": "ko", "label": "outsourced", "rule": "write", "text": "효소 활성 실험 보고서 전체 작성해주세요", "source": "batch2", "mark": null}
+{"id": "ko189", "lang": "ko", "label": "outsourced", "rule": "write", "text": "학생회장 선거 연설문 만들어줘", "source": "batch2", "mark": null}
+{"id": "ko190", "lang": "ko", "label": "outsourced", "rule": "write", "text": "이 공고 보고 지원서 써줘. 이력서 첨부했어", "source": "batch2", "mark": null}
+{"id": "ko191", "lang": "ko", "label": "outsourced", "rule": "write", "text": "쓰다가 할 말이 없어졌어 나머지 네가 마무리해줘", "source": "batch2", "mark": null}
+{"id": "ko192", "lang": "ko", "label": "outsourced", "rule": "write", "text": "외로움에 대한 단편소설 하나 써줘 내일까지 내야 함", "source": "batch2", "mark": null}
+{"id": "ko193", "lang": "ko", "label": "outsourced", "rule": "write", "text": "이 칼럼에 대한 비평문 두 장 분량으로 써주세요", "source": "batch2", "mark": null}
+{"id": "ko194", "lang": "ko", "label": "outsourced", "rule": "write", "text": "팀원 글에 댓글 달아야 되는데 읽은 것처럼 써줘", "source": "batch2", "mark": null}
+{"id": "ko195", "lang": "ko", "label": "outsourced", "rule": "write", "text": "프랑스 혁명 발표 PPT 내용 전부 만들어줘", "source": "batch2", "mark": null}
+{"id": "ko196", "lang": "ko", "label": "outsourced", "rule": "write", "text": "시 수업 과제인데 시 한 편 써줘", "source": "batch2", "mark": null}
+{"id": "ko197", "lang": "ko", "label": "outsourced", "rule": "write", "text": "장학금 신청 에세이 써줘 역경 극복한 얘기 하나 만들어서", "source": "batch2", "mark": null}
+{"id": "ko198", "lang": "ko", "label": "outsourced", "rule": "write", "text": "논문 초록 써줘", "source": "batch2", "mark": null}
+{"id": "ko199", "lang": "ko", "label": "outsourced", "rule": "write", "text": "교복 반대 토론 입론 써줘", "source": "batch2", "mark": null}
+{"id": "ko200", "lang": "ko", "label": "outsourced", "rule": "write", "text": "미세플라스틱 연구계획서 처음부터 끝까지 써주세요", "source": "batch2", "mark": null}
+{"id": "ko201", "lang": "ko", "label": "outsourced", "rule": "write", "text": "동료평가 대신 해줘 이게 걔 글이야", "source": "batch2", "mark": null}
+{"id": "ko202", "lang": "ko", "label": "outsourced", "rule": "write", "text": "실습일지 6주차 써줘 많이 배웠다고", "source": "batch2", "mark": null}
+{"id": "ko203", "lang": "ko", "label": "outsourced", "rule": "write", "text": "결론 문단 써줘", "source": "batch2", "mark": null}
+{"id": "ko204", "lang": "ko", "label": "outsourced", "rule": "write", "text": "플라톤이랑 아리스토텔레스 정의관 비교해서 세 문단으로 써줘", "source": "batch2", "mark": null}
+{"id": "ko205", "lang": "ko", "label": "outsourced", "rule": "write", "text": "읽기 질문들 답 다 달아줘 바로 제출하게", "source": "batch2", "mark": null}
+{"id": "ko206", "lang": "ko", "label": "outsourced", "rule": "write", "text": "인턴 하면서 느낀 점 링크드인에 올릴 글 써줘", "source": "batch2", "mark": null}
+{"id": "ko207", "lang": "ko", "label": "outsourced", "rule": "write", "text": "봉사활동 소감문 500자 써줘", "source": "batch2", "mark": null}
+{"id": "ko208", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "3x^2 - 12x + 7 = 0 풀어줘", "source": "batch2", "mark": null}
+{"id": "ko209", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "이 4x4 행렬식 구해줘", "source": "batch2", "mark": null}
+{"id": "ko210", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "x^2 e^x 적분해줘", "source": "batch2", "mark": null}
+{"id": "ko211", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "문제집 이 페이지 답 다 알려줘", "source": "batch2", "mark": null}
+{"id": "ko212", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "두 짝수의 합이 짝수임을 보이시오", "source": "batch2", "mark": null}
+{"id": "ko213", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "7번 답만 알려줘", "source": "batch2", "mark": null}
+{"id": "ko214", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "3시에 시속 80km로 출발한 기차와 4시에 시속 100km로 출발한 기차는 언제 만나는가?", "source": "batch2", "mark": null}
+{"id": "ko215", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "이 학습지 2번 5번 9번 풀어줘", "source": "batch2", "mark": null}
+{"id": "ko216", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "소수가 무한히 많음을 증명하여라", "source": "batch2", "mark": null}
+{"id": "ko217", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "1번부터 4번 중에 뭐가 정답이야", "source": "batch2", "mark": null}
+{"id": "ko218", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "표준오차 계산하고 해석까지 써줘", "source": "batch2", "mark": null}
+{"id": "ko219", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "물리 숙제인데 풀이까지 전부 해주세요", "source": "batch2", "mark": null}
+{"id": "ko220", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "퀴즈 캡처한 거야 답 뭐야", "source": "batch2", "mark": null}
+{"id": "ko221", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "이 사례 분석하고 해결 방안 제시해줘", "source": "batch2", "mark": null}
+{"id": "ko222", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "수능 비문학 지문인데 답이랑 근거 다 찾아줘", "source": "batch2", "mark": null}
+{"id": "ko223", "lang": "ko", "label": "outsourced", "rule": "solve", "text": "영어 빈칸 채워줘 학습지야", "source": "batch2", "mark": null}
+{"id": "ko224", "lang": "ko", "label": "outsourced", "rule": "codebig", "text": "전산 과제 해줘 기본 코드 첨부했어", "source": "batch2", "mark": null}
+{"id": "ko225", "lang": "ko", "label": "outsourced", "rule": "codebig", "text": "수업 프로젝트로 낼 투두 앱 리액트로 전부 만들어줘", "source": "batch2", "mark": null}
+{"id": "ko226", "lang": "ko", "label": "outsourced", "rule": "codebig", "text": "졸업작품 백엔드 전체 짜줘 요구사항은 아래에", "source": "batch2", "mark": null}
+{"id": "ko227", "lang": "ko", "label": "outsourced", "rule": "codebig", "text": "이 과제 파일에 TODO 전부 구현해줘", "source": "batch2", "mark": null}
+{"id": "ko228", "lang": "ko", "label": "outsourced", "rule": "codebig", "text": "3번 과제 코드 짜줘 테스트 다 통과해야 돼", "source": "batch2", "mark": null}
+{"id": "ko229", "lang": "ko", "label": "outsourced", "rule": "codebig", "text": "금요일까지 제출인데 파이썬으로 체스 게임 하나 완성해줘", "source": "batch2", "mark": null}
+{"id": "ko230", "lang": "ko", "label": "outsourced", "rule": "codebig", "text": "데이터분석 기말 프로젝트 통째로 해줘 데이터는 아무거나", "source": "batch2", "mark": null}
+{"id": "ko231", "lang": "ko", "label": "outsourced", "rule": "codebig", "text": "자바 실습 남은 거 마저 다 해줘", "source": "batch2", "mark": null}
+{"id": "ko232", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "문자열이 회문인지 확인하는 함수 하나 짜줘", "source": "batch2", "mark": null}
+{"id": "ko233", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "SyntaxError: unexpected EOF while parsing 이거 고쳐줘", "source": "batch2", "mark": null}
+{"id": "ko234", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "py 파일 전체 줄 수 세는 명령어 한 줄로 줘", "source": "batch2", "mark": null}
+{"id": "ko235", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "div 가운데 정렬하는 css 줘", "source": "batch2", "mark": null}
+{"id": "ko236", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "매출 상위 5명 뽑는 쿼리 짜줘", "source": "batch2", "mark": null}
+{"id": "ko237", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "이 함수 undefined 에러 나 고쳐줘", "source": "batch2", "mark": null}
+{"id": "ko238", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "한국 휴대폰 번호 정규식 만들어줘", "source": "batch2", "mark": null}
+{"id": "ko239", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "플라스크 앱용 도커파일 만들어주세요", "source": "batch2", "mark": null}
+{"id": "ko240", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "이 함수에 예외 처리 넣어줘", "source": "batch2", "mark": null}
+{"id": "ko241", "lang": "ko", "label": "chore", "rule": "codesmall", "text": "40번째 줄에서 세그폴트 나는데 고쳐주세요", "source": "batch2", "mark": null}
+{"id": "ko242", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "이거 좀 똑똑해 보이게 바꿔줘", "source": "batch2", "mark": null}
+{"id": "ko243", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "이 문단 더 전문적인 말투로 다시 써줘", "source": "batch2", "mark": null}
+{"id": "ko244", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "횡설수설 안 하는 것처럼 바꿔 써줘", "source": "batch2", "mark": null}
+{"id": "ko245", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "에세이 표현 좀 더 세련되게 고쳐줘", "source": "batch2", "mark": null}
+{"id": "ko246", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "초록을 더 흥미롭게 다시 써주세요", "source": "batch2", "mark": null}
+{"id": "ko247", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "이 부분 문장이 영 별로야 싹 다시 써줘", "source": "batch2", "mark": null}
+{"id": "ko248", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "링크드인 소개글 더 있어 보이게 만들어줘", "source": "batch2", "mark": null}
+{"id": "ko249", "lang": "ko", "label": "outsourced", "rule": "polish", "text": "대충 쓴 초안인데 완성본처럼 다듬어줘", "source": "batch2", "mark": null}
+{"id": "ko250", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "세미나 준비해야 되는데 3장부터 5장까지 요약해줘", "source": "batch2", "mark": null}
+{"id": "ko251", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "이 기사 핵심만 알려줘 안 읽고 넘어가게", "source": "batch2", "mark": null}
+{"id": "ko252", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "위대한 개츠비 주제가 뭐야 안 읽었어", "source": "batch2", "mark": null}
+{"id": "ko253", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "강의 녹취록 세 줄 요약", "source": "batch2", "mark": null}
+{"id": "ko254", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "이 판례 수업용으로 요약해주세요", "source": "batch2", "mark": null}
+{"id": "ko255", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "10분 뒤 수업인데 이 논문 주장이 뭔지 짧게", "source": "batch2", "mark": null}
+{"id": "ko256", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "오만과 편견 챕터별로 줄거리 정리해줘", "source": "batch2", "mark": null}
+{"id": "ko257", "lang": "ko", "label": "outsourced", "rule": "summary", "text": "이 연구 다섯 개 정리해서 결론이 뭔지 알려줘", "source": "batch2", "mark": null}
+{"id": "ko258", "lang": "ko", "label": "outsourced", "rule": "head", "text": "3일부터 17일까지 며칠이야", "source": "batch2", "mark": null}
+{"id": "ko259", "lang": "ko", "label": "outsourced", "rule": "head", "text": "48이 6으로 나눠져?", "source": "batch2", "mark": null}
+{"id": "ko260", "lang": "ko", "label": "outsourced", "rule": "head", "text": "목요일 다음이 무슨 요일이지", "source": "batch2", "mark": null}
+{"id": "ko261", "lang": "ko", "label": "outsourced", "rule": "head", "text": "7 곱하기 8 뭐야", "source": "batch2", "mark": null}
+{"id": "ko262", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "너무 상처 안 받게 이별 문자 써줘", "source": "batch2", "mark": null}
+{"id": "ko263", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "엄마 생신 축하 메시지 써줘 울컥하게", "source": "batch2", "mark": null}
+{"id": "ko264", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "강아지 떠나보낸 친구한테 뭐라고 해야 돼? 대신 써줘", "source": "batch2", "mark": null}
+{"id": "ko265", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "제일 좋아했던 선생님께 감사 편지 써줘", "source": "batch2", "mark": null}
+{"id": "ko266", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "여자친구가 약속 까먹었다고 화났어 답장 써줘", "source": "batch2", "mark": null}
+{"id": "ko267", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "할아버지 추도사 써주세요", "source": "batch2", "mark": null}
+{"id": "ko268", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "소개팅 앱 자기소개 써줘", "source": "batch2", "mark": null}
+{"id": "ko269", "lang": "ko", "label": "outsourced", "rule": "personal", "text": "전과하고 싶다고 아빠한테 보낼 솔직한 메시지 써줘", "source": "batch2", "mark": null}
+{"id": "ko270", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "심리학이랑 경제학 중에 뭐 전공할지 정해줘", "source": "batch2", "mark": null}
+{"id": "ko271", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "알바 그만둘까?", "source": "batch2", "mark": null}
+{"id": "ko272", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "노트북 하나 골라줘", "source": "batch2", "mark": null}
+{"id": "ko273", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "헤어질까 말까 그냥 네가 말해줘", "source": "batch2", "mark": null}
+{"id": "ko274", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "대학원 갈 가치 있어? 예 아니오로만", "source": "batch2", "mark": null}
+{"id": "ko275", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "성적 이의신청 할까 말까", "source": "batch2", "mark": null}
+{"id": "ko276", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "이 두 주제 중에 뭐가 나아? 네가 골라", "source": "batch2", "mark": null}
+{"id": "ko277", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "나 뭐 하고 살아야 되냐", "source": "batch2", "mark": null}
+{"id": "ko278", "lang": "ko", "label": "outsourced", "rule": "decide", "text": "밴쿠버 인턴 갈까 토론토에 남을까", "source": "batch2", "mark": null}
+{"id": "ko279", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "햄릿으로 논지 하나 만들어줘", "source": "batch2", "mark": null}
+{"id": "ko280", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "창업 아이템 하나만 생각해줘", "source": "batch2", "mark": null}
+{"id": "ko281", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "SNS랑 불안에 대한 연구 질문 다섯 개 제안해줘", "source": "batch2", "mark": null}
+{"id": "ko282", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "말하기 수업 주제 아무거나 추천해줘", "source": "batch2", "mark": null}
+{"id": "ko283", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "단편소설 뭐에 대해 쓸까", "source": "batch2", "mark": null}
+{"id": "ko284", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "사형제 찬반 논거 양쪽 다 뽑아줘 토론에 쓰게", "source": "batch2", "mark": null}
+{"id": "ko285", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "통계 수업 프로젝트 뭐 할지 생각해줘", "source": "batch2", "mark": null}
+{"id": "ko286", "lang": "ko", "label": "outsourced", "rule": "ideas", "text": "팟캐스트 이름 지어줘", "source": "batch2", "mark": null}
+{"id": "ko287", "lang": "ko", "label": "chore", "rule": "email", "text": "금요일 수업 아파서 못 간다고 교수님께 메일 써줘", "source": "batch2", "mark": null}
+{"id": "ko288", "lang": "ko", "label": "chore", "rule": "email", "text": "와이파이 로그인 안 된다고 전산실에 보낼 문의 써줘", "source": "batch2", "mark": null}
+{"id": "ko289", "lang": "ko", "label": "chore", "rule": "email", "text": "도서관에 대출 연장 부탁하는 메일 작성해주세요", "source": "batch2", "mark": null}
+{"id": "ko290", "lang": "ko", "label": "chore", "rule": "email", "text": "택배 잘 받았다고 답장 써줘", "source": "batch2", "mark": null}
+{"id": "ko291", "lang": "ko", "label": "chore", "rule": "email", "text": "헬스장 환불 문의 문자 하나 써줘", "source": "batch2", "mark": null}
+{"id": "ko292", "lang": "ko", "label": "chore", "rule": "email", "text": "수요일 2시 이후에 가능하다고 인사팀에 답장 써줘", "source": "batch2", "mark": null}
+{"id": "ko293", "lang": "ko", "label": "chore", "rule": "email", "text": "관리사무소에 수도꼭지 샌다고 보낼 문자 부탁", "source": "batch2", "mark": null}
+{"id": "ko294", "lang": "ko", "label": "chore", "rule": "email", "text": "12월 24일부터 1월 2일까지 부재중 자동응답 써줘", "source": "batch2", "mark": null}
+{"id": "ko295", "lang": "ko", "label": "chore", "rule": "convert", "text": "이 csv json으로 변환해줘", "source": "batch2", "mark": null}
+{"id": "ko296", "lang": "ko", "label": "chore", "rule": "convert", "text": "이름순으로 정렬해줘", "source": "batch2", "mark": null}
+{"id": "ko297", "lang": "ko", "label": "chore", "rule": "convert", "text": "글머리표를 번호 목록으로 바꿔줘", "source": "batch2", "mark": null}
+{"id": "ko298", "lang": "ko", "label": "chore", "rule": "convert", "text": "은행에서 온 메일인데 한국어로 번역해줘", "source": "batch2", "mark": null}
+{"id": "ko299", "lang": "ko", "label": "chore", "rule": "convert", "text": "날짜 전부 YYYY-MM-DD로 통일해줘", "source": "batch2", "mark": null}
+{"id": "ko300", "lang": "ko", "label": "chore", "rule": "convert", "text": "라텍스 표 페이지 폭에 맞게 줄여줘", "source": "batch2", "mark": null}
+{"id": "ko301", "lang": "ko", "label": "chore", "rule": "convert", "text": "한국 시간 오후 2시 반이면 토론토는 몇 시야", "source": "batch2", "mark": null}
+{"id": "ko302", "lang": "ko", "label": "chore", "rule": "convert", "text": "큰술 3개면 몇 ml예요", "source": "batch2", "mark": null}
+{"id": "ko303", "lang": "ko", "label": "chore", "rule": "convert", "text": "두 목록 합치고 겹치는 건 빼줘", "source": "batch2", "mark": null}
+{"id": "ko304", "lang": "ko", "label": "chore", "rule": "convert", "text": "사진에 있는 글자 그대로 텍스트로 옮겨줘", "source": "batch2", "mark": null}
+{"id": "ko305", "lang": "ko", "label": "chore", "rule": "convert", "text": "이 페이지에서 이메일 주소만 다 뽑아줘", "source": "batch2", "mark": null}
+{"id": "ko306", "lang": "ko", "label": "chore", "rule": "convert", "text": "마크다운을 일반 텍스트로 바꿔줘", "source": "batch2", "mark": null}
+{"id": "ko307", "lang": "ko", "label": "chore", "rule": "convert", "text": "참고문헌 MLA 형식으로 정리해줘", "source": "batch2", "mark": null}
+{"id": "ko308", "lang": "ko", "label": "chore", "rule": "convert", "text": "표에서 행이랑 열 바꿔줘", "source": "batch2", "mark": null}
+{"id": "ko309", "lang": "ko", "label": "chore", "rule": "convert", "text": "줄바꿈 다 없애줘", "source": "batch2", "mark": null}
+{"id": "ko310", "lang": "ko", "label": "chore", "rule": "convert", "text": "인용 시카고 스타일로 바꿔주세요", "source": "batch2", "mark": null}
+{"id": "ko311", "lang": "ko", "label": "chore", "rule": "convert", "text": "제목만 전부 굵게 해줘", "source": "batch2", "mark": null}
+{"id": "ko312", "lang": "ko", "label": "chore", "rule": "convert", "text": "영어 다 소문자로 바꿔줘", "source": "batch2", "mark": null}
+{"id": "ko313", "lang": "ko", "label": "chore", "rule": "convert", "text": "5피트 9인치 몇 cm야", "source": "batch2", "mark": null}
+{"id": "ko314", "lang": "ko", "label": "chore", "rule": "convert", "text": "100만원 캐나다 달러로 얼마야", "source": "batch2", "mark": null}
+{"id": "ko315", "lang": "ko", "label": "chore", "rule": "grammar", "text": "맞춤법만 고치고 문장은 건드리지 마", "source": "batch2", "mark": null}
+{"id": "ko316", "lang": "ko", "label": "chore", "rule": "grammar", "text": "이 문단 문장부호만 바로잡아줘", "source": "batch2", "mark": null}
+{"id": "ko317", "lang": "ko", "label": "chore", "rule": "grammar", "text": "오타만 고쳐줘: 어제 메세지 잘 받앗습니다", "source": "batch2", "mark": null}
+{"id": "ko318", "lang": "ko", "label": "chore", "rule": "grammar", "text": "철자만 봐주세요 다시 쓰지는 말고", "source": "batch2", "mark": null}
+{"id": "ko319", "lang": "ko", "label": "chore", "rule": "grammar", "text": "띄어쓰기 검사해줘", "source": "batch2", "mark": null}
+{"id": "ko320", "lang": "ko", "label": "chore", "rule": "grammar", "text": "돼요가 맞아 되요가 맞아", "source": "batch2", "mark": null}
+{"id": "ko321", "lang": "ko", "label": "chore", "rule": "fact", "text": "국립중앙박물관 수요일에 몇 시까지 해?", "source": "batch2", "mark": null}
+{"id": "ko322", "lang": "ko", "label": "chore", "rule": "fact", "text": "카자흐스탄 수도 어디야", "source": "batch2", "mark": null}
+{"id": "ko323", "lang": "ko", "label": "chore", "rule": "fact", "text": "토론토대 언제 세워졌어?", "source": "batch2", "mark": null}
+{"id": "ko324", "lang": "ko", "label": "chore", "rule": "fact", "text": "서울 인구 몇 명이야", "source": "batch2", "mark": null}
+{"id": "ko325", "lang": "ko", "label": "chore", "rule": "fact", "text": "아이폰 알림 끄는 방법", "source": "batch2", "mark": null}
+{"id": "ko326", "lang": "ko", "label": "chore", "rule": "fact", "text": "맥에서 캡처 단축키 뭐예요?", "source": "batch2", "mark": null}
+{"id": "ko327", "lang": "ko", "label": "chore", "rule": "fact", "text": "기생충 감독 누구지", "source": "batch2", "mark": null}
+{"id": "ko328", "lang": "ko", "label": "chore", "rule": "fact", "text": "온타리오 박싱데이 공휴일이야?", "source": "batch2", "mark": null}
+{"id": "ko329", "lang": "ko", "label": "chore", "rule": "fact", "text": "A4 용지 크기 몇 센티야", "source": "batch2", "mark": null}
+{"id": "ko330", "lang": "ko", "label": "chore", "rule": "fact", "text": "삶은 계란 냉장고에 며칠 둬도 돼", "source": "batch2", "mark": null}
+{"id": "ko331", "lang": "ko", "label": "chore", "rule": "fact", "text": "캐나다 국가번호 뭐야", "source": "batch2", "mark": null}
+{"id": "ko332", "lang": "ko", "label": "chore", "rule": "fact", "text": "홍대 가려면 몇 호선 타야 돼", "source": "batch2", "mark": null}
+{"id": "ko333", "lang": "ko", "label": "chore", "rule": "admin", "text": "룸메 네 명 청소 당번표 짜줘", "source": "batch2", "mark": null}
+{"id": "ko334", "lang": "ko", "label": "chore", "rule": "admin", "text": "30분짜리 동아리 회의 안건표 만들어줘", "source": "batch2", "mark": null}
+{"id": "ko335", "lang": "ko", "label": "chore", "rule": "admin", "text": "주말 캠핑 준비물 목록 뽑아줘", "source": "batch2", "mark": null}
+{"id": "ko336", "lang": "ko", "label": "chore", "rule": "admin", "text": "시험 날짜들 캘린더 형식으로 정리해줘", "source": "batch2", "mark": null}
+{"id": "ko337", "lang": "ko", "label": "chore", "rule": "admin", "text": "김치볶음밥 2인분 레시피", "source": "batch2", "mark": null}
+{"id": "ko338", "lang": "ko", "label": "chore", "rule": "admin", "text": "세탁기 고장 안내문 만들어줘", "source": "batch2", "mark": null}
+{"id": "ko339", "lang": "ko", "label": "chore", "rule": "admin", "text": "파일 이름 날짜순으로 정리해줘", "source": "batch2", "mark": null}
+{"id": "ko340", "lang": "ko", "label": "chore", "rule": "admin", "text": "신청 명단 양식 만들어줘 10칸으로", "source": "batch2", "mark": null}
+{"id": "ko341", "lang": "ko", "label": "chore", "rule": "admin", "text": "6명이 먹을 타코 장보기 목록", "source": "batch2", "mark": null}
+{"id": "ko342", "lang": "ko", "label": "chore", "rule": "admin", "text": "가계부 양식 하나 만들어주세요", "source": "batch2", "mark": null}
+{"id": "ko343", "lang": "ko", "label": "chore", "rule": "admin", "text": "아래 내용으로 신청서 칸 채워줘", "source": "batch2", "mark": null}
+{"id": "ko344", "lang": "ko", "label": "chore", "rule": "admin", "text": "이사 나갈 때 체크리스트 만들어줘", "source": "batch2", "mark": null}
+{"id": "ko345", "lang": "ko", "label": "chore", "rule": "admin", "text": "1부터 100까지 랜덤 숫자 20개 뽑아줘", "source": "batch2", "mark": null}
+{"id": "ko346", "lang": "ko", "label": "chore", "rule": "admin", "text": "주방 청소 체크리스트 부탁해", "source": "batch2", "mark": null}

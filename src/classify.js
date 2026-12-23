@@ -8,6 +8,8 @@
 
 import { getLang, t } from "./i18n.js";
 
+import { guess } from "./model.js";
+
 /**
  * The five tags. `outcome` says how a tag feeds the water temperature
  * (see temperature.js): "kept" = you did the thinking, "handover" = handed
@@ -114,6 +116,11 @@ const either = (en, ko, langs, text) => (langs.includes("en") && en.test(text)) 
 
 const QUICK_THINK_MS = 30 * 1000;
 const BIG_PASTE = 300;
+// Turns on the text model (src/model.js) for everyone. Keep it off until the
+// model beats the keyword rules on real messages: see training/README.md.
+export const TEXT_MODEL_ON = false;
+// Below this, the text model isn't sure enough and the keyword rules decide.
+const MODEL_SURE = 0.4;
 
 
 /**
@@ -284,7 +291,19 @@ export function fitWeights(chats, settings = {}, { lambda = 1, steps = 200, rate
   return w;
 }
 
-/** P(handed over) and P(kept) for a chat; the rest is P(chore). */
+/** P(handed over) and P(kept) for a chat, from the text model; the rest is P(chore). */
+function modelProbs(r, chat, weights) {
+  // The model covers the wording; the behaviour signals (pastes, speed, copying,
+  // length) then move its answer, with the same weights the rules use.
+  const { mine, outsourced, chore } = r.model;
+  const x = { ...features(chat), bias: 1, doIt: 0, learn: 0, oneOff: 0, judgment: 0 };
+  const h = logistic(Math.log(outsourced / mine) + logit(handoverProb(x, weights)));
+  if (r.tag === "offload" && chore >= Math.max(mine, outsourced)) return { handover: 1 - mine, kept: mine }; // a "chore" on your keep-list
+  return { handover: (1 - chore) * h, kept: (1 - chore) * (1 - h) };
+}
+const logit = (p) => Math.log(p / (1 - p));
+
+/** The same, when the keyword rules chose the tag. */
 function outcomeProbs(tag, skill, chat, settings, weights, chore = false) {
   if (chore) return { handover: 0, kept: 0 }; // on your "fine to outsource" list: never counts
   const choreProb = skill ? 0 : tag === "delegate" ? CHORE_PROB : OTHER_CHORE_PROB;
@@ -300,15 +319,15 @@ function selfOutcome(tag) {
 /**
  * Classify one chat.
  * @param {object} chat      a saved chat (see background.js for its fields)
- * @param {object} settings  { keepList: [{name, keywords}], deferEnabled }
+ * @param {object} settings  { keepList: [{name, keywords}], deferEnabled }; tests can set textModel
  * @param {object} weights   handover-model weights (default: the starting guesses)
- * @returns {{tag, confidence, why, skill, source: "you"|"rules", handover, kept}}
+ * @returns {{tag, confidence, why, skill, source: "you"|"rules"|"model", handover, kept}}
  *   `tag` and `why` are for display; `handover` and `kept` are probabilities
  *   that feed the temperature.
  */
 export function classify(chat, settings, weights = PRIOR_WEIGHTS) {
   const r = classifyTag(chat, settings);
-  const probs = r.source === "you" ? selfOutcome(r.tag) : outcomeProbs(r.tag, r.skill, chat, settings, weights, r.chore);
+  const probs = r.source === "you" ? selfOutcome(r.tag) : r.model ? modelProbs(r, chat, weights) : outcomeProbs(r.tag, r.skill, chat, settings, weights, r.chore);
   return { ...r, ...probs };
 }
 
@@ -336,7 +355,20 @@ function classifyTag(chat, settings) {
     return rules("defer", 0.5, "Reads like asking AI to make a decision for you.");
   }
 
-  // 3. Chats that touch a skill on your keep-list.
+  // 3. The text model, if it's turned on and sure enough.
+  const choreSkill = skill ? null : matchSkill(text, settings.choreList, langs);
+  if ((settings.textModel ?? TEXT_MODEL_ON) && chat.firstMsg && !choreSkill) {
+    const model = guess(chat.firstMsg);
+    const [label, p] = Object.entries(model).sort((a, b) => b[1] - a[1])[0];
+    if (p >= MODEL_SURE) {
+      const found = (tag, why) => ({ tag, confidence: p, why, skill, source: "model", model });
+      if (label === "mine") return found("augment", "Reads like you brought your own thinking.");
+      if (label === "chore" && !(skill && doIt)) return found("delegate", "Reads like a task with no real thinking to skip.");
+      return found(skill ? "offload" : "reflex", "Reads like asking for the finished thing.");
+    }
+  }
+
+  // 4. Chats that touch a skill on your keep-list.
   if (skill) {
     if (learn && !doIt) return rules("augment", 0.6, "Asks to understand something in {skill}.");
     const signals = [doIt && "a \"do it for me\" ask", bigPaste && "a big paste", quick && "under 30 seconds before asking"].filter(Boolean);
@@ -345,11 +377,10 @@ function classifyTag(chat, settings) {
     return rules("augment", 0.45, "{skill}, but no sign you skipped your own attempt.");
   }
 
-  // 4. On your "fine to outsource" list: always a chore, never counted.
-  const choreSkill = matchSkill(text, settings.choreList, langs);
+  // 5. On your "fine to outsource" list: always a chore, never counted.
   if (choreSkill) return { ...rules("delegate", 0.9, "On your \"fine to outsource\" list: {chore}."), chore: true, choreSkill };
 
-  // 5. Everything else.
+  // 6. Everything else.
   if (either(CHORE, CHORE_KO, langs, opening) || doIt) return rules("delegate", 0.6, "A task-type request outside your keep-list.");
   if ((chat.firstMsgLen || opening.length) < 80 && (chat.msgCount || 1) <= 2) {
     return rules("reflex", 0.55, "A quick one-off question.");

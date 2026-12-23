@@ -74,6 +74,8 @@ No build step. Plain JavaScript; edit a file, then press the reload arrow on `ch
 | `src/background.js` | Saves data, morning notice, toolbar badge |
 | `src/store.js` | Reading and writing local storage |
 | `src/classify.js` | The tagging rules (pure, tested) |
+| `src/model.js` | A small text model (English and Korean) that can replace the keyword rules. Off until it wins on real messages |
+| `training/` | Example messages, the Python training script and the real-message test for that model |
 | `src/temperature.js` | Temperature, daily and weekly summaries, notice text (pure, tested) |
 | `shared/` | Styles, the check-in component, small helpers |
 | `popup/`, `report/`, `options/` | The three pages |

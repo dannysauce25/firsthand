@@ -1,0 +1,10 @@
+{"id": "en011", "lang": "en", "label": "unsure", "rule": null, "text": "I've outlined my essay as: problem, two causes, counterargument, reply. Does that order make sense?", "source": "batch1", "mark": "unsure"}
+{"id": "en054", "lang": "en", "label": "unsure", "rule": null, "text": "make me a weekly meal plan with a grocery list, no shellfish", "source": "batch1", "mark": "unsure"}
+{"id": "en037", "lang": "en", "label": "outsourced", "rule": "head", "text": "what's 15% of 60", "source": "batch1", "mark": null}
+{"id": "en056", "lang": "en", "label": "chore", "rule": "grammar", "text": "Any typos in this? \"Dear Professor, I am writing to ask weather the deadline...\"", "source": "batch1", "mark": "unsure"}
+{"id": "en038", "lang": "en", "label": "outsourced", "rule": "head", "text": "whats another word for happy", "source": "batch1", "mark": "mine"}
+{"id": "ko037", "lang": "ko", "label": "outsourced", "rule": "head", "text": "6만원의 15%면 얼마야", "source": "batch1", "mark": "unsure"}
+{"id": "ko056", "lang": "ko", "label": "chore", "rule": "grammar", "text": "오타 있는지 봐줘. \"교수님 안녕하세요, 과제 제출 기한 관련해서 문의드림니다\"", "source": "batch1", "mark": null}
+{"id": "ko038", "lang": "ko", "label": "outsourced", "rule": "head", "text": "'행복하다' 말고 다른 표현 뭐 있어", "source": "batch1", "mark": null}
+{"id": "ko053", "lang": "ko", "label": "chore", "rule": null, "text": "일주일 식단이랑 장보기 목록 짜줘 해산물 빼고", "source": "batch1", "mark": null}
+{"id": "ko010", "lang": "ko", "label": "unsure", "rule": null, "text": "발표 순서를 문제 제기, 사례, 해결책으로 짰는데 사례를 먼저 보여주는 게 나을까요?", "source": "batch1", "mark": "unsure"}
