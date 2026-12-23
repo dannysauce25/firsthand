@@ -8,6 +8,9 @@ import DATA from "./model-data.js";
 
 const LONGEST = 4;
 const MAX_CHARS = 300;
+const LONG = [150, 500, 1500]; // one extra number for each of these lengths the message passes
+const LONG_VALUE = 0.5;
+const ROW = DATA.size + LONG.length;
 const bytes = Uint8Array.from(atob(DATA.weights), (c) => c.charCodeAt(0));
 const WEIGHTS = new Int8Array(bytes.buffer);
 const encoder = new TextEncoder();
@@ -18,8 +21,8 @@ function slot(pattern) {
   return h % DATA.size;
 }
 
-/** Counts of each letter pattern, scaled to length 1: a Map of slot -> value. */
-function vector(text) {
+/** Counts of each letter pattern, scaled to length 1, then the length: a Map of slot -> value. */
+function vector(text, chars) {
   const counts = new Map();
   const start = [...String(text || "").normalize("NFC")].slice(0, MAX_CHARS).join("").toLowerCase();
   for (const word of start.split(/[ \t\r\n\u00a0\u3000]+/)) {
@@ -34,15 +37,19 @@ function vector(text) {
   }
   const length = Math.hypot(...counts.values()) || 1;
   for (const [s, c] of counts) counts.set(s, c / length);
+  LONG.forEach((n, i) => { if (chars > n) counts.set(DATA.size + i, LONG_VALUE); });
   return counts;
 }
 
-/** How likely each label is, e.g. { chore: 0.1, mine: 0.7, outsourced: 0.2 }. */
-export function guess(text) {
-  const v = vector(text);
+/**
+ * How likely each label is, e.g. { chore: 0.1, mine: 0.7, outsourced: 0.2 }.
+ * `chars` is the full length, because only the start of a long message is kept.
+ */
+export function guess(text, chars = [...String(text || "")].length) {
+  const v = vector(text, chars);
   const scores = DATA.labels.map((_, row) => {
     let z = DATA.bias[row];
-    for (const [s, value] of v) z += WEIGHTS[row * DATA.size + s] * DATA.scale * value;
+    for (const [s, value] of v) z += WEIGHTS[row * ROW + s] * DATA.scale * value;
     return z;
   });
   const top = Math.max(...scores);

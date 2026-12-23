@@ -359,7 +359,7 @@ function classifyTag(chat, settings) {
   // 3. The text model, if it's turned on and sure enough.
   const choreSkill = skill ? null : matchSkill(text, settings.choreList, langs);
   if ((settings.textModel ?? TEXT_MODEL_ON) && chat.firstMsg && !choreSkill) {
-    const model = guess(chat.firstMsg);
+    const model = guess(chat.firstMsg, chat.firstMsgLen);
     const [label, p] = Object.entries(model).sort((a, b) => b[1] - a[1])[0];
     if (p >= MODEL_SURE) {
       const found = (tag, why) => ({ tag, confidence: p, why, skill, source: "model", model });

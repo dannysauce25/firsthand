@@ -1,4 +1,4 @@
-"""Turns a message into numbers: counts of its short letter patterns.
+"""Turns a message into numbers: counts of its short letter patterns, plus how long it is.
 
 src/model.js does exactly the same thing in the extension. If you change one,
 change the other; tests/model.test.js fails when they disagree.
@@ -11,6 +11,8 @@ import numpy as np
 SIZE = 4096      # how many slots the patterns are sorted into
 LONGEST = 4      # patterns are 1 to 4 letters long
 MAX_CHARS = 300  # only the start of a message is read
+LONG = [150, 500, 1500]  # one extra number for each of these lengths the message passes
+LONG_VALUE = 0.5
 
 
 def patterns(text):
@@ -33,9 +35,12 @@ def slot(pattern):
     return h % SIZE
 
 
-def vector(text):
+def vector(text, chars=None):
+    """`chars` is the full length, for when `text` is only the start of a message."""
+    chars = len(text) if chars is None else chars
     counts = np.zeros(SIZE)
     for p in patterns(text):
         counts[slot(p)] += 1
     length = np.linalg.norm(counts)
-    return counts / length if length else counts
+    letters = counts / length if length else counts
+    return np.append(letters, [LONG_VALUE * (chars > n) for n in LONG])

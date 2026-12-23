@@ -22,12 +22,22 @@ LABELS = ["chore", "mine", "outsourced"]  # alphabetical, the order scikit-learn
 
 
 def load():
-    lines = (HERE / "examples.jsonl").read_text(encoding="utf-8").splitlines()
-    return [json.loads(line) for line in lines]
+    """The made-up messages, then the published ones. rules.json turns each rule into a label;
+    a message that fits no rule carries its own."""
+    rules = json.loads((HERE / "rules.json").read_text(encoding="utf-8"))
+    rows = []
+    for name in ("examples.jsonl", "web-examples.jsonl"):
+        lines = (HERE / name).read_text(encoding="utf-8").strip().split("\n")
+        rows += [json.loads(line) for line in lines]
+    return [{**r, "label": rules[r["rule"]] if r["rule"] else r["label"]} for r in rows]
+
+
+def numbers(rows):
+    return csr_matrix(np.array([vector(r["text"], r.get("chars")) for r in rows]))
 
 
 def fit(rows):
-    X = csr_matrix(np.array([vector(r["text"]) for r in rows]))
+    X = numbers(rows)
     y = [r["label"] for r in rows]
     # alpha pulls the weights toward zero, so rare patterns can't dominate.
     # "balanced" stops the biggest label from winning just by being common.
@@ -38,7 +48,7 @@ def fit(rows):
 def report(model, rows):
     for lang in ("en", "ko"):
         mine = [r for r in rows if r["lang"] == lang]
-        guesses = model.predict(csr_matrix(np.array([vector(r["text"]) for r in mine])))
+        guesses = model.predict(numbers(mine))
         right = sum(g == r["label"] for g, r in zip(guesses, mine))
         own = [g for g, r in zip(guesses, mine) if r["label"] == "mine"]
         print(f"{lang}: {right} of {len(mine)} right; "
@@ -82,8 +92,8 @@ def save(model, path):
 if __name__ == "__main__":
     rows = load()
     checked = [r for r in rows if r["source"] == "batch1"]  # labels a person corrected
-    drafted = [r for r in rows if r["source"] == "batch2"]
-    print("Trained on batch 2, tested on the hand-corrected batch 1:")
+    drafted = [r for r in rows if r["source"] != "batch1"]
+    print("Trained on everything else, tested on the hand-corrected batch 1:")
     trial = fit(drafted)
     report(trial, checked)
     if "--trial" in sys.argv:  # save the held-out model somewhere else, for experiments
