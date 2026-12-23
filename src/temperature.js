@@ -10,11 +10,12 @@
 //   temperature = 100 × a / (a + b)
 //
 // Chores (delegate) are not counted at all, so asking for more chores can't
-// cool the water. Cooler is better. The reasoning and the literature behind it
+// cool the water. Neither are chats you haven't labelled: Firsthand asks, it
+// doesn't guess. Cooler is better. The reasoning and the literature behind it
 // are in the design doc linked from the README. Every constant below is a
 // first guess, to be refit with pilot data.
 
-import { TAGS, classify, fitWeights, skillLabel } from "./classify.js";
+import { TAGS, labelChat, skillLabel } from "./classify.js";
 import { t } from "./i18n.js";
 
 export const HALF_LIFE_DAYS = 7;  // last week counts half as much as yesterday
@@ -45,14 +46,10 @@ export function endOfDay(key) {
   return new Date(y, m - 1, d + 1).getTime();
 }
 
-/**
- * Every chat with its result attached, oldest first. The handover model is
- * tuned to your check-in answers once here, then used for every chat.
- */
+/** Every chat with its label attached (tag null = not labelled yet), oldest first. */
 export function classifyAll(chats, settings) {
   const list = Object.values(chats).filter((c) => c.firstSendAt);
-  const weights = fitWeights(list, settings);
-  return list.map((c) => ({ ...c, result: classify(c, settings, weights) })).sort((a, b) => a.firstSendAt - b.firstSendAt);
+  return list.map((c) => ({ ...c, result: labelChat(c, settings) })).sort((a, b) => a.firstSendAt - b.firstSendAt);
 }
 
 /** Chats whose first message was sent on that day, each with its result attached. */
@@ -109,10 +106,10 @@ export function tempChange(now, before) {
   return now.temp - before.temp;
 }
 
-/** Counts of each tag. */
+/** Counts of each tag, over the chats that have one. */
 export function tagCounts(classified) {
   const counts = Object.fromEntries(Object.keys(TAGS).map((t) => [t, 0]));
-  for (const c of classified) counts[c.result.tag] += 1;
+  for (const c of classified) if (c.result.tag) counts[c.result.tag] += 1;
   return counts;
 }
 
@@ -137,21 +134,20 @@ export function summarizeDay(chats, settings, day, all = classifyAll(chats, sett
     if (c.result.tag === "offload" && c.result.skill) offloadedSkills[c.result.skill] = (offloadedSkills[c.result.skill] || 0) + 1;
   }
   const topSkill = Object.entries(offloadedSkills).sort((a, b) => b[1] - a[1])[0] || null;
-  const handedOver = list.filter((c) => TAGS[c.result.tag].outcome === "handover").length;
-  return { day, chats: list, count: list.length, temp: temperature(all, endOfDay(day)), counts, mainCause, topSkill, handedOver };
+  const labelled = list.filter((c) => c.result.tag);
+  const handedOver = labelled.filter((c) => TAGS[c.result.tag].outcome === "handover").length;
+  return { day, chats: list, count: list.length, labelled: labelled.length, temp: temperature(all, endOfDay(day)), counts, mainCause, topSkill, handedOver };
 }
 
 /**
- * Which chats to ask about in the morning check-in: at most `max`, unlabelled,
- * the ones where your answer would move the temperature most. That is the
- * chat's weight × P(handed over) × P(kept): keep-list chats the model is
- * unsure about come first.
+ * Which chats to ask about in the morning check-in: at most `max`, one tap
+ * each. Chats about a keep-list skill come first, since they count most, then
+ * the ones you spent the most messages on.
  */
-export function pickCheckinChats(chats, settings, day, max = 3) {
-  const value = (c) => chatWeight(c) * c.result.handover * c.result.kept;
+export function pickCheckinChats(chats, settings, day, max = 5) {
   return chatsOnDay(chats, settings, day)
-    .filter((c) => !c.self && !c.checkinSkipped)
-    .sort((a, b) => value(b) - value(a) || a.firstSendAt - b.firstSendAt)
+    .filter((c) => !c.result.tag && !c.checkinSkipped)
+    .sort((a, b) => chatWeight(b) - chatWeight(a) || (b.msgCount || 0) - (a.msgCount || 0) || a.firstSendAt - b.firstSendAt)
     .slice(0, max);
 }
 
@@ -173,6 +169,10 @@ export function morningNotice(chats, settings, day) {
   const all = classifyAll(chats, settings);
   const today = summarizeDay(chats, settings, day, all);
   if (today.count === 0) return null;
+  // Not labelled yet: ask, rather than say how it went.
+  if (pickCheckinChats(chats, settings, day).length) {
+    return { title: t("Who did the thinking yesterday?"), message: t(today.count === 1 ? "{n} chat with AI. One tap to label it." : "{n} chats with AI. One tap each to label them.", { n: today.count }) };
+  }
   const before = summarizeDay(chats, settings, previousDay(day), all);
 
   const diff = tempChange(today.temp, before.temp);
@@ -185,9 +185,11 @@ export function morningNotice(chats, settings, day) {
     cause = t(n === 1 ? "{n} {skill} chat with no first try." : "{n} {skill} chats with no first try.", { n, skill: skillLabel(skill) });
   } else if (today.mainCause) {
     const n = today.counts[today.mainCause];
-    cause = t(CAUSE_WORDS[today.mainCause], { n, total: today.count });
+    cause = t(CAUSE_WORDS[today.mainCause], { n, total: today.labelled });
+  } else if (today.labelled === 0) { // all skipped: nothing to say about them
+    return { title, message: t(today.count === 1 ? "{n} chat" : "{n} chats", { n: today.count }) };
   } else {
-    cause = t(today.count === 1 ? "{n} chat, none handed over. Cool water." : "{n} chats, none handed over. Cool water.", { n: today.count });
+    cause = t(today.labelled === 1 ? "{n} chat, none handed over. Cool water." : "{n} chats, none handed over. Cool water.", { n: today.labelled });
   }
   const nudge = today.mainCause ? NUDGES[today.mainCause](today.topSkill && today.topSkill[0]) : t("Keep it up.");
   return { title, message: `${cause} ${nudge}` };

@@ -15,7 +15,7 @@ import { withKoreanKeywords } from "./classify.js";
 // Who may send what: chat tabs may only report observations; only our own
 // pages (popup, report, settings) may label, skip, delete or change settings.
 const CHAT_TAB_MESSAGES = new Set(["chat-update", "chat-rename", "health"]);
-const PAGE_MESSAGES = new Set(["self-label", "set-label", "skip-checkin", "delete-everything", "settings-changed", "test-notice"]);
+const PAGE_MESSAGES = new Set(["set-label", "skip-checkin", "delete-everything", "settings-changed", "test-notice"]);
 const EXTENSION_ORIGIN = chrome.runtime.getURL("");
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -61,14 +61,6 @@ async function handleMessage(msg) {
       const { health = {} } = await chrome.storage.local.get("health");
       health[msg.site] = { ok: msg.ok === true, detail: String(msg.detail || "").slice(0, 120), at: Date.now() };
       await chrome.storage.local.set({ health });
-      return { ok: true };
-    }
-    case "self-label": {
-      const self = msg.self || {};
-      if (typeof msg.key !== "string" || !["yes", "meh", "no"].includes(self.glad)) return { error: "bad label" };
-      msg.self = { skill: typeof self.skill === "string" ? self.skill.slice(0, 80) : null, triedFirst: typeof self.triedFirst === "boolean" ? self.triedFirst : null, glad: self.glad };
-      await updateChat(msg.key, (c) => ({ ...c, self: { ...msg.self, at: Date.now() } }));
-      await refreshBadge();
       return { ok: true };
     }
     case "set-label": {
@@ -127,12 +119,11 @@ async function showMorningNotice(force = false) {
   const isSunday = new Date().getDay() === 0;
 
   if (notice) {
-    const waiting = pickCheckinChats(chats, settings, yesterday).length;
     chrome.notifications.create("morning", {
       type: "basic",
       iconUrl: chrome.runtime.getURL("icons/icon128.png"),
       title: notice.title,
-      message: notice.message + (waiting ? " " + t(waiting === 1 ? "Tap for 1 quick question." : "Tap for {n} quick questions.", { n: waiting }) : "") + (isSunday ? " " + t("Your weekly card is ready.") : ""),
+      message: notice.message + (isSunday ? " " + t("Your weekly card is ready.") : ""),
       priority: 1,
     });
   } else if (force) {

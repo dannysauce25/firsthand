@@ -1,4 +1,5 @@
 // demo.js — a made-up example week, shown only during the first-time tour.
+// Yesterday's chats have no label, so the tour can show the check-in.
 // Never saved to storage. Pure, so the tour always looks the same.
 
 export const DEMO_SETTINGS = {
@@ -38,6 +39,9 @@ const SAMPLES_KO = [
   ["적분 풀이 검토", "내 적분 풀이 어디가 틀렸어?", 0, 420000],
 ];
 
+// How the example person labelled each sample, in the same order.
+const LABELS = ["offload", "augment", "delegate", "offload", "augment", "offload", "delegate", "augment"];
+
 /** About 20 chats spread over the 7 days before `now`. */
 export function demoChats(now, lang = "en") {
   const samples = lang === "ko" ? SAMPLES_KO : SAMPLES;
@@ -50,6 +54,7 @@ export function demoChats(now, lang = "en") {
     chats[key] = {
       key, site: i % 3 ? "chatgpt" : "claude", title, firstMsg, firstMsgLen: firstMsg.length,
       firstSendAt: t, lastSendAt: t + 9 * 60e3, thinkMs: think, firstPasteChars: paste,
+      ...(i % 7 === 1 ? {} : { self: { override: LABELS[i % samples.length], at: t } }),
       msgCount: 2 + ((i * 5) % 9), activeMs: (4 + ((i * 7) % 22)) * 60e3,
     };
   }

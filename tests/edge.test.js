@@ -49,9 +49,9 @@ test("skipped chats are not asked about again", () => {
   assert.deepEqual(picked.map((c) => c.key), ["b"]);
 });
 
-test("check-in asks about at most 3 chats", () => {
+test("check-in asks about at most 5 chats, one tap each", () => {
   const chats = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`k${i}`, { key: `k${i}`, firstSendAt: at("2026-12-19", 8 + i), firstMsg: "write my essay" }]));
-  assert.equal(pickCheckinChats(chats, settings, "2026-12-19").length, 3);
+  assert.equal(pickCheckinChats(chats, settings, "2026-12-19").length, 5);
 });
 
 test("applyUpdate never turns a missing counter into NaN", () => {

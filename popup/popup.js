@@ -44,8 +44,9 @@ async function render() {
   // Setup or check-in.
   document.getElementById("setup-card").hidden = off || settings.keepList.length > 0;
   // Day 1 has no yesterday to ask about.
-  document.getElementById("checkin-card").hidden = settings.keepList.length === 0 || firstWeekDay(settings) === 1;
-  renderCheckin(document.getElementById("checkin"), pickCheckinChats(chats, settings, yesterday), settings, refreshNumbersSoon);
+  const waiting = pickCheckinChats(chats, settings, yesterday);
+  document.getElementById("checkin-card").hidden = off || firstWeekDay(settings) === 1 || (!waiting.length && settings.keepList.length === 0);
+  renderCheckin(document.getElementById("checkin"), waiting, refreshNumbersSoon);
 }
 
 // Your first seven days: so a new popup never looks empty or broken.
@@ -70,7 +71,7 @@ function showTemp(temp) {
   const node = document.getElementById("temp");
   node.textContent = formatTemp(temp);
   node.classList.toggle("small", !temp || temp.warmingUp);
-  node.title = !temp ? "" : temp.warmingUp ? t("Firsthand needs a few more chats before it can read your temperature.") : t("Likely between {low}° and {high}°.", { low: temp.low, high: temp.high });
+  node.title = !temp ? "" : temp.warmingUp ? t("Label a few more chats and Firsthand can read your temperature.") : t("Likely between {low}° and {high}°.", { low: temp.low, high: temp.high });
   document.getElementById("pot").replaceChildren(frogPot(temp && !temp.warmingUp ? temp.temp : null, { title: t("Your water: {temp}", { temp: formatTemp(temp) }) }));
 }
 

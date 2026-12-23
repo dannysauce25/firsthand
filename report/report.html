@@ -28,11 +28,12 @@ section{margin:0 0 36px}
 .chat .t{font-weight:700}
 .label-btn{padding:0;border:0;background:none;min-height:0;cursor:pointer}
 .label-btn:hover{transform:rotate(-2deg)}
-.label-menu{gap:4px}.label-menu button{min-height:0;padding:2px 9px}.chat .w{grid-column:3;font-size:14px;color:var(--mute)}
+.dots i.ask{border-style:dashed;border-color:var(--mute)}
+.chat .label-choices{grid-column:3;margin:4px 0 6px}.chat .label-choices button{font-size:16px;min-height:32px;padding:3px 12px 4px}.chat .w{grid-column:3;font-size:14px;color:var(--mute)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0}
 th{font-weight:400;color:var(--mute)}
-@media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.chat{grid-template-columns:60px minmax(0,1fr)}.chat .tag,.chat .t,.chat .w{grid-column:2}}
+@media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.chat{grid-template-columns:60px minmax(0,1fr)}.chat .tag,.chat .t,.chat .w,.chat .label-choices{grid-column:2}}
 </style>
 </head>
 <body>
@@ -52,7 +53,7 @@ th{font-weight:400;color:var(--mute)}
 
  <section id="checkin-section" hidden>
   <h2 id="checkin" data-i18n>Yesterday, a few quick questions</h2>
-  <p class="note" data-i18n>Your answer replaces Firsthand's guess. Each takes three taps.</p>
+  <p class="note" data-i18n>One tap each. Only what you label moves your water.</p>
   <div class="card" style="max-width:640px"><div id="checkin-box"></div></div>
  </section>
 
@@ -65,7 +66,7 @@ th{font-weight:400;color:var(--mute)}
   </div>
   <div>
    <h2 data-i18n>Your keep-list</h2>
-   <p class="note" data-i18n>One circle a day. Orange: outsourced. Green: you did it, with AI's help. Empty: no AI that day.</p>
+   <p class="note" data-i18n>One circle a day. Orange: outsourced. Green: you did it, with AI's help. Blue: a chore. Dashed: not labelled yet. Empty: no AI that day.</p>
    <div id="skills"></div>
   </div>
  </section>
@@ -75,7 +76,7 @@ th{font-weight:400;color:var(--mute)}
  <section>
   <details id="all-chats">
    <summary id="all-chats-label">Every chat this week</summary>
-   <p class="note" style="margin-top:10px" data-i18n>"You" means you labelled it. "Guess" means Firsthand's rules did, and they can be wrong: tap a label to fix it. Only you can see this list.</p>
+   <p class="note" style="margin-top:10px" data-i18n>Tap to label a chat, or tap a label to change it. Only you can see this list.</p>
    <div id="days"></div>
   </details>
  </section>
@@ -85,7 +86,7 @@ th{font-weight:400;color:var(--mute)}
    <summary data-i18n>How the temperature works</summary>
    <div style="margin-top:10px">
     <p data-i18n>Of the recent times a task you care about came up, what share did you hand to AI without trying first? That share is your water temperature. Cooler is better.</p>
-    <p class="note" data-i18n>Yesterday counts most, last week half as much. Chores don't count at all, and chats outside your keep-list count less. With only a few chats it says "warming up". Time with AI counts only while a chat tab is in front of you and you're using it. The settings behind this are first guesses, based on research on <a href="https://doi.org/10.1016/j.tics.2016.07.002" target="_blank" rel="noopener">cognitive offloading</a>, <a href="https://doi.org/10.1207/s15516709cog0000_14" target="_blank" rel="noopener">forgetting</a> and <a href="https://doi.org/10.1002/ejsp.674" target="_blank" rel="noopener">habits</a>.</p>
+    <p class="note" data-i18n>Yesterday counts most, last week half as much. Chores and chats you haven't labelled don't count at all, and chats outside your keep-list count less. With only a few chats it says "warming up". Time with AI counts only while a chat tab is in front of you and you're using it. The settings behind this are first guesses, based on research on <a href="https://doi.org/10.1016/j.tics.2016.07.002" target="_blank" rel="noopener">cognitive offloading</a>, <a href="https://doi.org/10.1207/s15516709cog0000_14" target="_blank" rel="noopener">forgetting</a> and <a href="https://doi.org/10.1002/ejsp.674" target="_blank" rel="noopener">habits</a>.</p>
     <div style="overflow-x:auto"><table id="rubric"><thead><tr><th data-i18n>Shown as</th><th data-i18n>In research terms</th><th data-i18n>Meaning</th></tr></thead><tbody></tbody></table></div>
    </div>
   </details>

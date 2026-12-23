@@ -30,5 +30,7 @@ Only if it wins on real messages. Put them in `training/real/messages.jsonl`, on
     {"text": "...", "lang": "en", "label": "mine"}
 
 Then run `node training/compare.mjs training/real/messages.jsonl`. The model has to get more right
-in both languages, without calling more of people's own work Outsourced. If it wins, set
-`TEXT_MODEL_ON` to `true` in `src/classify.js`. The keywords still decide when the model isn't sure.
+in both languages, without calling more of people's own work Outsourced.
+
+People see neither: Firsthand asks for the label (`labelChat()` in `src/classify.js`). If the model
+wins, `TEXT_MODEL_ON` alone changes nothing they see; showing a guess again is a separate decision.

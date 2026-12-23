@@ -728,16 +728,51 @@ test("popup, report and settings render without errors", async () => {
   }
 });
 
-test("tap a label in the weekly list to change it", async () => {
+test("weekly list: one tap labels a chat, tapping the label changes it, and no guess is shown", async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extId}/report/report.html`);
   await page.waitForTimeout(500);
   await page.click("#all-chats summary");
-  const first = await page.$(".chat .label-btn");
-  await first.click();
-  await page.click(".label-menu button:has-text('Chore')");
-  const labelled = await waitFor(async () => Object.values((await storage()).chats).find((c) => c.self && c.self.override === "delegate") || null);
-  assert.ok(labelled, "override saved");
+  assert.equal(await page.locator(".chat .label-btn").count(), 0, "nothing labelled yet, so no label shown");
+  assert.equal(await page.locator(".chat .label-choices").count(), 12);
+  assert.match(await page.textContent("#all-chats-label"), /12 to label/);
+  await page.click(".chat >> nth=0 >> button:has-text('I did it')");
+  await page.waitForSelector(".chat .label-btn");
+  assert.match(await page.textContent("#all-chats-label"), /11 to label/);
+  assert.ok(Object.values((await storage()).chats).some((c) => c.self && c.self.override === "augment"));
+  await page.click(".chat .label-btn");
+  await page.click(".chat >> nth=0 >> button:has-text('Chore')");
+  assert.ok(await waitFor(async () => Object.values((await storage()).chats).some((c) => c.self && c.self.override === "delegate")), "changed");
+  await page.close();
+});
+
+test("popup check-in: one tap per chat, double taps are safe, skip works", async () => {
+  await worker.evaluate(async () => {
+    const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(12, 0, 0, 0);
+    const chats = {};
+    ["write my essay intro", "capital of peru", "gift ideas"].forEach((firstMsg, i) => {
+      chats[`claude:ask-${i}`] = { key: `claude:ask-${i}`, site: "claude", firstSendAt: d.getTime() + i, lastSendAt: d.getTime() + i, title: `Ask ${i}`, firstMsg, msgCount: 9 - i };
+    });
+    const { settings } = await chrome.storage.local.get("settings");
+    await chrome.storage.local.set({ chats, settings: { ...settings, startedAt: Date.now() - 20 * 86400000 } });
+  });
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extId}/popup/popup.html`);
+  await page.waitForSelector("#checkin .label-choices");
+  assert.match(await page.textContent("#checkin"), /1 of 3.*Ask 0.*Who did the thinking\?/s);
+  assert.doesNotMatch(await page.textContent("#checkin"), /guess/i);
+  await page.dblclick("#checkin button:has-text('Outsourced')");
+  await page.waitForSelector("#checkin :text('2 of 3')");
+  await page.click("#checkin button:has-text('Chore')");
+  await page.waitForSelector("#checkin :text('3 of 3')");
+  await page.click("#checkin button:has-text('Skip this one')");
+  await page.waitForSelector("#checkin :text('All done')");
+  const { chats } = await storage();
+  assert.equal(chats["claude:ask-0"].self.override, "offload");
+  assert.equal(chats["claude:ask-1"].self.override, "delegate");
+  assert.equal(chats["claude:ask-2"].self, undefined);
+  assert.equal(chats["claude:ask-2"].checkinSkipped, true);
+  assert.equal(await worker.evaluate(() => chrome.action.getBadgeText({})), "");
   await page.close();
 });
 

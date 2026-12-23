@@ -65,6 +65,7 @@ details[open]>summary::before{content:"↓ "}
 .q{margin:12px 0 6px;font-size:15px;color:var(--mute)}
 .checkin-chat{padding:4px 0}
 .checkin-chat .t{font-weight:700}
+.label-choices button{font-size:18px;padding:5px 14px 6px;min-height:36px}
 .done{font:700 20px var(--hand);color:#4f7a3c}
 @media (prefers-reduced-motion:reduce){button{transition:none}button:hover{transform:none}}
 
