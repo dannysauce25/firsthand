@@ -92,10 +92,14 @@ guesses. Daniel also labelled the test messages. The
 [pull requests](https://github.com/dannysauce25/firsthand/pulls?q=is%3Apr+is%3Aclosed) show how it
 changed along the way.
 
-## Credits
+## Licence and credits
 
-- Training includes 364 messages from [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M)
+The code is under the [MIT licence](LICENSE). These parts keep their own:
+
+- The model was trained partly on 364 messages from [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M)
   by the Allen Institute for AI, under the
-  [ODC-BY licence](https://opendatacommons.org/licenses/by/1-0/). [Details](training/README.md).
+  [ODC-BY licence](https://opendatacommons.org/licenses/by/1-0/). 350 of them are in this repo.
+  [Details](training/README.md).
 - The handwriting font is [Gaegu](shared/fonts/OFL-gaegu.txt), under the SIL Open Font License.
-- Firsthand is independent and not affiliated with OpenAI, Anthropic, Google or xAI.
+
+Firsthand is independent and not affiliated with OpenAI, Anthropic, Google or xAI.
