@@ -13,7 +13,7 @@ import { t, setLang, resolveUiLang } from "./i18n.js";
 // ---- 1. Saving --------------------------------------------------------------
 // Who may send what: chat tabs may only report observations; only our own
 // pages (popup, report, settings) may label, skip, delete or change settings.
-const CHAT_TAB_MESSAGES = new Set(["chat-update", "chat-rename", "health"]);
+const CHAT_TAB_MESSAGES = new Set(["chat-update", "chat-rename"]);
 const PAGE_MESSAGES = new Set(["set-label", "skip-checkin", "delete-everything", "settings-changed", "test-notice"]);
 const EXTENSION_ORIGIN = chrome.runtime.getURL("");
 
@@ -53,13 +53,6 @@ async function handleMessage(msg) {
         next[msg.to] = next[msg.to] ? mergeChats(pending, next[msg.to]) : { ...pending, key: msg.to };
         return next;
       });
-      return { ok: true };
-    }
-    case "health": {
-      if (!validKey(`${msg.site}:x`)) return { error: "bad site" };
-      const { health = {} } = await chrome.storage.local.get("health");
-      health[msg.site] = { ok: msg.ok === true, detail: String(msg.detail || "").slice(0, 120), at: Date.now() };
-      await chrome.storage.local.set({ health });
       return { ok: true };
     }
     case "set-label": {

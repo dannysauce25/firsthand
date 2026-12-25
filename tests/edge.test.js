@@ -55,15 +55,15 @@ test("check-in asks about at most 5 chats, one tap each", () => {
 });
 
 test("applyUpdate never turns a missing counter into NaN", () => {
-  const c = applyUpdate({}, { inc: { pasteChars: undefined, msgCount: 1 } });
-  assert.equal(c.pasteChars, 0);
+  const c = applyUpdate({}, { inc: { activeMs: undefined, msgCount: 1 } });
+  assert.equal(c.activeMs, 0);
   assert.equal(c.msgCount, 1);
 });
 
 test("mergeChats keeps the real chat's title over the pending one", () => {
-  const m = mergeChats({ title: "old", copyChars: 5 }, { title: "real", copyChars: 10 });
+  const m = mergeChats({ title: "old", activeMs: 5 }, { title: "real", activeMs: 10 });
   assert.equal(m.title, "real");
-  assert.equal(m.copyChars, 15);
+  assert.equal(m.activeMs, 15);
 });
 
 test("ago() reads naturally", () => {

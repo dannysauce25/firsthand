@@ -6,7 +6,7 @@
 //
 // What it checks, end to end through content.js -> background.js -> storage:
 //   - a send by Enter and by the send button is captured once, not twice
-//   - pasted characters, think time, first message, title and chat id
+//   - first message, title and chat id, and nothing beyond what the welcome page lists
 //   - a new chat's "pending" record is renamed to its real id
 //   - "Store first message" off keeps lengths but drops the text
 //   - the popup, report and settings pages render with no errors
@@ -171,10 +171,10 @@ test.after(async () => {
   fs.rmSync(userDir, { recursive: true, force: true });
 });
 
-test("ChatGPT: Enter send is captured once, with paste, think time, title and real id", async () => {
+test("ChatGPT: Enter send is captured once, with title and real id, and nothing extra", async () => {
   const page = await context.newPage();
   await page.goto("https://chatgpt.com/");
-  await page.waitForTimeout(1200); // let content.js start and think time pass 1s
+  await page.waitForTimeout(1200); // let content.js start
   await page.focus("#prompt-textarea");
   await page.evaluate(() => {
     const dt = new DataTransfer(); dt.setData("text/plain", "x".repeat(400));
@@ -195,7 +195,8 @@ test("ChatGPT: Enter send is captured once, with paste, think time, title and re
   assert.equal(Object.keys(chats).filter((k) => k.includes("pending")).length, 0, "pending record renamed");
   assert.equal(chat.msgCount, 1);
   assert.equal(chat.firstMsg, "write my essay intro please");
-  assert.equal(chat.firstPasteChars, 400);
+  // Only what the welcome page and privacy.html list. Pasting 400 characters left no trace.
+  assert.deepEqual(Object.keys(chat).filter((k) => k !== "activeMs").sort(), ["firstMsg", "firstSendAt", "key", "lastSendAt", "msgCount", "site", "title", "url"]);
   assert.equal(chat.title, "Essay intro help");
   assert.ok(Math.abs(chat.firstSendAt - Date.now()) < 60000 && chat.lastSendAt >= chat.firstSendAt, "send times saved");
   // And the popup counts it for today (this broke live: times were dropped).
@@ -204,7 +205,6 @@ test("ChatGPT: Enter send is captured once, with paste, think time, title and re
   const detail = await popup.waitForFunction(() => { const t = document.getElementById("today-detail").textContent; return t && t; });
   assert.doesNotMatch(await detail.jsonValue(), /No chats yet/);
   await popup.close();
-  assert.ok(chat.thinkMs >= 1000 && chat.thinkMs < 60000, `think time ${chat.thinkMs}`);
   assert.equal(chat.url, "https://chatgpt.com/c/abc-123"); // updated once the chat gets its address
 
   // A second message in the same chat adds to the count but keeps the first message.
@@ -214,8 +214,7 @@ test("ChatGPT: Enter send is captured once, with paste, think time, title and re
   assert.ok(again);
   assert.equal((await storage()).chats["chatgpt:abc-123"].firstMsg, "write my essay intro please");
 
-  const { health } = await storage();
-  assert.equal(health.chatgpt.ok, true);
+  assert.deepEqual(Object.keys(await storage()).sort(), ["chats", "settings"], "nothing else is stored");
   await page.close();
 });
 
@@ -325,32 +324,23 @@ test("an unknown redesign: a text box next to a Send button still works; dialogs
   await page.close();
 });
 
-test("health: a page with no message box shows a warning", async () => {
+test("a page with no message box: the popup is told so", async () => {
   await context.route(/^https:\/\/gemini\.google\.com\/nobox/, (r) => r.fulfill({ contentType: "text/html", body: "<!doctype html><title>Gemini</title><p>nothing here</p>" }));
   const page = await context.newPage();
   await page.goto("https://gemini.google.com/nobox");
-  const h = await waitFor(async () => { const { health } = await storage(); return health && health.gemini && health.gemini.ok === false ? health.gemini : null; }, 9000);
-  assert.ok(h, "red warning recorded");
-  assert.match(h.detail, /message box/);
+  const answer = await waitFor(() => worker.evaluate(async () => {
+    for (const t of await chrome.tabs.query({})) {
+      const a = await chrome.tabs.sendMessage(t.id, { type: "ping" }).catch(() => null);
+      if (a && a.site === "gemini") return a;
+    }
+    return null;
+  }));
+  assert.equal(answer.box, false);
+  assert.equal(answer.how, "no message box");
   await page.close();
 });
 
-test("copying text out of the page counts characters only", async () => {
-  const page = await context.newPage();
-  await page.goto("https://chatgpt.com/c/abc-123");
-  await page.waitForTimeout(500);
-  await page.evaluate(() => {
-    const p = document.createElement("p"); p.textContent = "an answer of thirty characters"; document.body.append(p);
-    const r = document.createRange(); r.selectNodeContents(p);
-    getSelection().removeAllRanges(); getSelection().addRange(r);
-    document.dispatchEvent(new ClipboardEvent("copy", { bubbles: true }));
-  });
-  const n = await waitFor(async () => (await storage()).chats["chatgpt:abc-123"].copyChars || null);
-  assert.equal(n, 30);
-  await page.close();
-});
-
-test("with 'store first message' off, text is dropped but lengths kept", async () => {
+test("with 'store first message' off, the text is not kept", async () => {
   await worker.evaluate(async () => {
     const { settings } = await chrome.storage.local.get("settings");
     await chrome.storage.local.set({ chats: {}, settings: { ...settings, storeFirstMsg: false } });
@@ -363,7 +353,7 @@ test("with 'store first message' off, text is dropped but lengths kept", async (
   const chat = await waitFor(async () => (await storage()).chats["chatgpt:abc-123"] || null);
   assert.ok(chat);
   assert.equal(chat.firstMsg, undefined);
-  assert.equal(chat.firstMsgLen, "a private message".length);
+  assert.equal(chat.msgCount, 1);
   await worker.evaluate(async () => {
     const { settings } = await chrome.storage.local.get("settings");
     await chrome.storage.local.set({ settings: { ...settings, storeFirstMsg: true } });
@@ -532,8 +522,8 @@ test("Try first?: hides when you delete the text, comes back if you retype; stay
     const { settings } = await chrome.storage.local.get("settings");
     await chrome.storage.local.set({ settings: { ...settings, tryFirst: false } });
   });
-  const nudgeChoice = Object.values(accepted).map((c) => c.nudge).find(Boolean);
-  if (nudgeChoice === "accepted") assert.ok(kept, "the note stays while the timer runs");
+  assert.ok(kept, "the note stays while the timer runs");
+  assert.ok(!JSON.stringify(accepted).includes("nudge"), "the answer to the note isn't saved");
 });
 
 test("Try first? works on pages that enforce Trusted Types (Gemini, Grok)", async () => {
@@ -590,7 +580,7 @@ test("an editor that fires no input events: box found while empty, Try first? st
   await new Promise((r) => setTimeout(r, 500));
   await worker.evaluate(async () => {
     const { settings } = await chrome.storage.local.get("settings");
-    await chrome.storage.local.set({ chats: {}, health: {}, settings: { ...settings, pausedUntil: 0, tryFirst: true } });
+    await chrome.storage.local.set({ chats: {}, settings: { ...settings, pausedUntil: 0, tryFirst: true } });
   });
   const page = await context.newPage();
   await page.goto("https://claude.ai/new?layout=selftyping");
@@ -836,7 +826,7 @@ test("popup: first-week card and feedback link; settings: delete asks first, the
   await popup.waitForSelector("#first-week:not([hidden])");
   assert.equal(await popup.textContent("#fw-day"), "Day 3 of 7");
   assert.equal(await popup.locator("#fw-days span.done").count(), 2);
-  assert.match(await popup.textContent("#feedback"), /How's it going\? Tell daniel/);
+  assert.ok(await popup.isHidden("#feedback"), "no form link set, so no dead link");
   await popup.close();
 
   const opts = await context.newPage();

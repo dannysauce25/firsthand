@@ -117,6 +117,7 @@ function refreshNumbersSoon() {
   }, 300);
 }
 
+document.getElementById("feedback-line").hidden = !FEEDBACK_URL;
 document.getElementById("feedback").addEventListener("click", () => { chrome.tabs.create({ url: FEEDBACK_URL }); window.close(); });
 document.getElementById("open-report").addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html") }));
 document.getElementById("open-settings").addEventListener("click", () => chrome.runtime.openOptionsPage());

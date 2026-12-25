@@ -3,12 +3,9 @@
 // Everything stays on this computer. chrome.storage.local holds two keys:
 //   "chats":    { "<site>:<chatId>": chat, ... }
 //   "settings": { keepList, noticeTime, storeFirstMsg, deferEnabled, onboarded, consentAt, ... }
-//   "health":   { "<site>": { ok, detail, at } }   (is capture working?)
 //
 // A saved chat looks like:
-//   { key, site, url, title, openedAt, firstSendAt, lastSendAt, thinkMs,
-//     firstMsg, firstMsgLen, firstPasteChars, msgCount, pasteChars, copyChars,
-//     activeMs, nudge,
+//   { key, site, url, title, firstSendAt, lastSendAt, firstMsg, msgCount, activeMs,
 //     self: { skill, triedFirst, glad, at } | undefined, checkinSkipped }
 import { defaultChatLangs, resolveUiLang } from "./i18n.js";
 
@@ -27,8 +24,8 @@ export const DEFAULT_SETTINGS = {
   startedAt: 0,     // the first time you turned it on: day 1 of your first week
 };
 
-/** Where "How's it going?" in the popup goes. Replace before sharing the store link. */
-export const FEEDBACK_URL = "https://forms.gle/REPLACE-WITH-FIRSTHAND-FEEDBACK-FORM";
+/** The feedback form behind "How's it going?" in the popup. Empty = the link is hidden. */
+export const FEEDBACK_URL = "";
 
 /** Day 1 to 7 of your first week, or 0 once it's over (or before you turn it on). */
 export function firstWeekDay(settings, now = Date.now()) {
@@ -69,7 +66,7 @@ export function applyUpdate(chat, update, { storeFirstMsg = true } = {}) {
     if (next[k] === undefined || next[k] === null) next[k] = v;
   }
   for (const [k, v] of Object.entries(update.inc || {})) next[k] = (next[k] || 0) + (v || 0);
-  if (!storeFirstMsg) delete next.firstMsg; // the length and paste size stay
+  if (!storeFirstMsg) delete next.firstMsg;
   return next;
 }
 
@@ -77,7 +74,7 @@ export function applyUpdate(chat, update, { storeFirstMsg = true } = {}) {
 export function mergeChats(older, newer) {
   const merged = { ...newer };
   for (const [k, v] of Object.entries(older)) {
-    if (typeof v === "number" && ["msgCount", "pasteChars", "copyChars", "activeMs"].includes(k)) merged[k] = (merged[k] || 0) + v;
+    if (typeof v === "number" && ["msgCount", "activeMs"].includes(k)) merged[k] = (merged[k] || 0) + v;
     else if (merged[k] === undefined || merged[k] === null) merged[k] = v;
   }
   return merged;
@@ -100,11 +97,6 @@ export async function saveSettings(settings) {
 export async function getChats() {
   const { chats } = await chrome.storage.local.get("chats");
   return chats || {};
-}
-
-export async function getHealth() {
-  const { health } = await chrome.storage.local.get("health");
-  return health || {};
 }
 
 // Writes go through this queue one at a time, so two tabs updating at once
@@ -148,12 +140,10 @@ const isTime = (v) => isNum(v, Date.now() + 864e5) && v >= 1577836800000;
 const FIELDS = {
   set: { lastSendAt: isTime, url: (v) => isStr(v, 2048), title: (v) => isStr(v, 300) },
   setOnce: {
-    openedAt: isTime, firstSendAt: isTime, thinkMs: (v) => v === null || isNum(v, 864e5),
-    firstMsg: (v) => isStr(v, 500), firstMsgLen: (v) => isNum(v, 1e7), firstPasteChars: (v) => isNum(v, 1e8),
-    nudge: (v) => v === "accepted" || v === "dismissed",
+    firstSendAt: isTime, firstMsg: (v) => isStr(v, 500),
   },
   inc: {
-    msgCount: (v) => isNum(v, 100), pasteChars: (v) => isNum(v, 1e8), copyChars: (v) => isNum(v, 1e8),
+    msgCount: (v) => isNum(v, 100),
     activeMs: (v) => isNum(v, 864e5),
   },
 };
