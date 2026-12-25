@@ -84,14 +84,6 @@ The Chrome Web Store version isn't out yet. To run it from here:
 Tests: `npm test` (Node 20+, nothing to install).
 [How it works, the temperature formula and the code map](docs/how-it-works.md).
 
-## How it was built
-
-Claude, an AI model made by Anthropic, wrote the code and drafted this page. The idea, the direction
-and the product decisions are Daniel's, including what counts as your own thinking and not showing
-guesses. Daniel also labelled the test messages. The
-[pull requests](https://github.com/dannysauce25/firsthand/pulls?q=is%3Apr+is%3Aclosed) show how it
-changed along the way.
-
 ## Licence and credits
 
 The code is under the [MIT licence](LICENSE). These parts keep their own:
