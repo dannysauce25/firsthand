@@ -6,16 +6,15 @@
 //   3. Show how many check-in questions are waiting on the toolbar icon.
 //   4. Open the setup page the first time the extension is installed.
 
-import { applyUpdate, mergeChats, isRecording, getSettings, saveSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
+import { applyUpdate, mergeChats, isRecording, getSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
 import { dayKey, previousDay, morningNotice, pickCheckinChats } from "./temperature.js";
 import { t, setLang, resolveUiLang } from "./i18n.js";
-import { withKoreanKeywords } from "./classify.js";
 
 // ---- 1. Saving --------------------------------------------------------------
 // Who may send what: chat tabs may only report observations; only our own
 // pages (popup, report, settings) may label, skip, delete or change settings.
 const CHAT_TAB_MESSAGES = new Set(["chat-update", "chat-rename", "health"]);
-const PAGE_MESSAGES = new Set(["self-label", "set-label", "skip-checkin", "delete-everything", "settings-changed", "test-notice"]);
+const PAGE_MESSAGES = new Set(["set-label", "skip-checkin", "delete-everything", "settings-changed", "test-notice"]);
 const EXTENSION_ORIGIN = chrome.runtime.getURL("");
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -61,14 +60,6 @@ async function handleMessage(msg) {
       const { health = {} } = await chrome.storage.local.get("health");
       health[msg.site] = { ok: msg.ok === true, detail: String(msg.detail || "").slice(0, 120), at: Date.now() };
       await chrome.storage.local.set({ health });
-      return { ok: true };
-    }
-    case "self-label": {
-      const self = msg.self || {};
-      if (typeof msg.key !== "string" || !["yes", "meh", "no"].includes(self.glad)) return { error: "bad label" };
-      msg.self = { skill: typeof self.skill === "string" ? self.skill.slice(0, 80) : null, triedFirst: typeof self.triedFirst === "boolean" ? self.triedFirst : null, glad: self.glad };
-      await updateChat(msg.key, (c) => ({ ...c, self: { ...msg.self, at: Date.now() } }));
-      await refreshBadge();
       return { ok: true };
     }
     case "set-label": {
@@ -127,12 +118,11 @@ async function showMorningNotice(force = false) {
   const isSunday = new Date().getDay() === 0;
 
   if (notice) {
-    const waiting = pickCheckinChats(chats, settings, yesterday).length;
     chrome.notifications.create("morning", {
       type: "basic",
       iconUrl: chrome.runtime.getURL("icons/icon128.png"),
       title: notice.title,
-      message: notice.message + (waiting ? " " + t(waiting === 1 ? "Tap for 1 quick question." : "Tap for {n} quick questions.", { n: waiting }) : "") + (isSunday ? " " + t("Your weekly card is ready.") : ""),
+      message: notice.message + (isSunday ? " " + t("Your weekly card is ready.") : ""),
       priority: 1,
     });
   } else if (force) {
@@ -175,10 +165,6 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await scheduleMorningAlarm();
   await refreshBadge();
   const settings = await getSettings();
-  if (!settings.koKeywords) {
-    // Korean support arrived: give saved preset skills their Korean keywords, once.
-    await saveSettings({ ...settings, keepList: withKoreanKeywords(settings.keepList), choreList: withKoreanKeywords(settings.choreList), koKeywords: true });
-  }
   if (details.reason === "install") {
     chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html?tour=1") });
   } else if (!settings.consentAt) {

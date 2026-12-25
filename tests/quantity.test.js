@@ -49,4 +49,6 @@ test("skill tally ranks skills and counts the rest", () => {
   const t = skillTally([c("Math", 0.9), c("Math", 0.2), c("Coding", 0.1), c(null, 0.5)], [{ name: "Coding" }, { name: "Math" }, { name: "Essay writing" }]);
   assert.deepEqual(t.skills, [{ name: "Math", chats: 2, kept: 1 }, { name: "Coding", chats: 1, kept: 1 }, { name: "Essay writing", chats: 0, kept: 0 }]);
   assert.equal(t.other, 1);
+  const none = { result: { skill: "Math", handover: 0, kept: 0 } }; // a chore, or not labelled yet
+  assert.deepEqual(skillTally([none, c("Math", 1)], [{ name: "Math" }]), { skills: [{ name: "Math", chats: 1, kept: 0 }], other: 1 });
 });

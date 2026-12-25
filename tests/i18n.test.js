@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import { KO } from "../src/i18n-ko.js";
 import { t, setLang, resolveUiLang, defaultChatLangs } from "../src/i18n.js";
-import { features, matchSkill, classify, SKILL_PRESETS, CHORE_PRESETS, skillLabel, withKoreanKeywords, explainWhy } from "../src/classify.js";
+import { features, matchSkill, classify, SKILL_PRESETS, CHORE_PRESETS, skillLabel, keywordsFor, explainWhy } from "../src/classify.js";
 
 const { keys } = createRequire(import.meta.url)("./i18n-keys.cjs");
 const slots = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
@@ -93,13 +93,11 @@ test("why text is translated with the skill name", () => {
   assert.doesNotMatch(why, /[a-z]{4,}/);
 });
 
-test("older keep-lists gain Korean keywords without losing edits", () => {
-  const old = [{ name: "Coding", keywords: ["code", "rust"] }, { name: "Lab reports", keywords: ["lab"] }];
-  const out = withKoreanKeywords(old);
-  assert.ok(out[0].keywords.includes("rust"));
-  assert.ok(out[0].keywords.includes("코드"));
-  assert.deepEqual(out[1], old[1]);
-  assert.deepEqual(withKoreanKeywords(out), out); // runs twice safely
+test("a preset's keywords come only in the languages asked for", () => {
+  const essay = SKILL_PRESETS[0];
+  assert.ok(keywordsFor(essay, ["en"]).every((k) => !/[가-힣]/.test(k)));
+  assert.ok(keywordsFor(essay, ["ko"]).every((k) => /[가-힣]/.test(k)));
+  assert.deepEqual(keywordsFor(essay, ["ko", "en"]), essay.keywords);
 });
 
 test("the content script's Korean skill names match the presets", () => {

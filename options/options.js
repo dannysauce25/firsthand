@@ -1,6 +1,6 @@
 // options.js — settings: keep-list, notice time, privacy, export and delete.
 import { getSettings, saveSettings, getChats } from "../src/store.js";
-import { SKILL_PRESETS, CHORE_PRESETS, skillLabel } from "../src/classify.js";
+import { SKILL_PRESETS, CHORE_PRESETS, skillLabel, keywordsFor } from "../src/classify.js";
 import { t, initLang, setLang, resolveUiLang, applyI18n, defaultChatLangs, locale, systemLang } from "../src/i18n.js";
 import { el } from "../shared/checkin.js";
 import { installFilters, frogPot } from "../shared/art.js";
@@ -48,6 +48,8 @@ function renderChores() {
   }));
 }
 
+// A skill's keywords are filled in once, when its button is pressed, in the chat
+// languages ticked at that moment. Ticking a language later never edits a box.
 function renderSkills() {
   const chosenNames = settings.keepList.map((s) => s.name);
   $("presets").replaceChildren(...SKILL_PRESETS.map((p) => {
@@ -55,7 +57,7 @@ function renderSkills() {
     const b = el("button", { type: "button", "aria-pressed": String(on) }, skillLabel(p.name));
     b.addEventListener("click", () => {
       if (on) settings.keepList = settings.keepList.filter((s) => s.name !== p.name);
-      else if (settings.keepList.length < MAX_SKILLS) settings.keepList.push({ name: p.name, keywords: [...p.keywords] });
+      else if (settings.keepList.length < MAX_SKILLS) settings.keepList.push({ name: p.name, keywords: keywordsFor(p, settings.chatLangs) });
       else return flash("saved-skills", t("Three is the limit. Remove one first."));
       renderSkills();
       save("saved-skills");

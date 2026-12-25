@@ -10,7 +10,8 @@ main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
 main>h1{font-size:36px;margin-bottom:18px}
 section{margin-bottom:24px}
 .skillcard{padding:10px 0}
-.skillcard textarea{width:100%;min-height:52px;margin-top:6px}
+.skillcard textarea{width:100%;min-height:52px;margin-top:6px;field-sizing:content}
+#custom-name,#chore-name{flex:1 1 260px;max-width:340px}
 label.line{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
 label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18px;height:18px}
 label.line.pick{align-items:center}
@@ -95,7 +96,7 @@ label.line.pick{align-items:center}
 
  <section class="card">
   <h2 data-i18n>Privacy</h2>
-  <label class="line"><input type="checkbox" id="store-msg"> <span data-i18n>Keep the first 500 characters of my first message in each chat. This makes the guesses much better. Turn off to keep only lengths and counts.</span></label>
+  <label class="line"><input type="checkbox" id="store-msg"> <span data-i18n>Keep the first 500 characters of my first message in each chat. It reminds you which chat was which, and shows which skill it was about. Turn off to keep only lengths and counts.</span></label>
   <p class="saved" id="saved-privacy" aria-live="polite"></p>
  </section>
 

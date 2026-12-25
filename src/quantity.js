@@ -61,15 +61,16 @@ export function waterMood(temp) {
 
 /**
  * Per-skill tally for the summary card: for each keep-list skill, how many
- * chats touched it and how many of those you kept (did your own thinking).
- * Ranked by chats, most first. Chats are classified (have .result).
+ * labelled chats touched it and how many of those you kept (did your own
+ * thinking). Chores and chats not labelled yet are left out of the count and
+ * land in "other". Ranked by chats, most first. Chats have .result.
  */
 export function skillTally(classified, keepList) {
   const rows = (keepList || []).map((s) => {
-    const touched = classified.filter((c) => c.result.skill === s.name);
+    const touched = classified.filter((c) => c.result.skill === s.name && c.result.handover + c.result.kept > 0);
     const kept = touched.filter((c) => c.result.kept >= c.result.handover).length;
     return { name: s.name, chats: touched.length, kept };
   });
-  const other = classified.filter((c) => !c.result.skill).length;
+  const other = classified.length - rows.reduce((n, r) => n + r.chats, 0);
   return { skills: rows.sort((a, b) => b.chats - a.chats), other };
 }

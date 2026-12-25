@@ -3,8 +3,10 @@
 // Pure logic: no Chrome APIs, no network. That's why it can be unit tested
 // with `node --test` (see tests/).
 //
-// v0.1 uses simple, readable rules. They will be wrong sometimes, which is
-// why your own morning check-in answer always wins over the rules.
+// People only ever see labelChat(): the label they picked, or none yet. The
+// keyword rules and the text model in classify() are guesses. On real messages
+// they were right less than half the time, so nothing shown or counted uses
+// them; training/compare.mjs does, to measure when a guess is good enough.
 
 import { getLang, t } from "./i18n.js";
 
@@ -67,17 +69,9 @@ export function skillLabel(name) {
   return preset ? preset.ko : name;
 }
 
-/**
- * Lists saved before Korean support: add each preset's Korean keywords to the
- * matching skill (your own edits stay; nothing is removed). Pure.
- */
-export function withKoreanKeywords(list) {
-  return (list || []).map((item) => {
-    const preset = [...SKILL_PRESETS, ...CHORE_PRESETS].find((p) => p.name === item.name);
-    if (!preset) return item;
-    const have = new Set(item.keywords || []);
-    return { ...item, keywords: [...(item.keywords || []), ...preset.keywords.filter((k) => HANGUL.test(k) && !have.has(k))] };
-  });
+/** A preset's starter keywords in the chat languages given ("en", "ko"). */
+export function keywordsFor(preset, langs) {
+  return preset.keywords.filter((k) => langs.includes(HANGUL.test(k) ? "ko" : "en"));
 }
 
 /** A result's reason, in the language shown, with its skill names filled in. */
@@ -116,8 +110,9 @@ const either = (en, ko, langs, text) => (langs.includes("en") && en.test(text)) 
 
 const QUICK_THINK_MS = 30 * 1000;
 const BIG_PASTE = 300;
-// Turns on the text model (src/model.js) for everyone. Keep it off until the
-// model beats the keyword rules on real messages: see training/README.md.
+// Lets classify() use the text model (src/model.js). Keep it off until the model
+// beats the keyword rules on real messages: see training/README.md. Either way,
+// people see only labelChat().
 export const TEXT_MODEL_ON = false;
 // Below this, the text model isn't sure enough and the keyword rules decide.
 const MODEL_SURE = 0.4;
@@ -332,7 +327,20 @@ export function classify(chat, settings, weights = PRIOR_WEIGHTS) {
   return { ...r, ...probs };
 }
 
-/** The display tag: your answer if you gave one, otherwise the keyword rules. */
+/**
+ * The label Firsthand shows and counts. Only two things set it: your own tap,
+ * or your "fine to outsource" list. Anything else has tag null and adds
+ * nothing to the temperature until you label it. `skill` is which keep-list
+ * keywords the chat mentions; it says what the chat was about, not who did it.
+ */
+export function labelChat(chat, settings) {
+  const r = classify(chat, settings);
+  if (r.source === "you") return r;
+  if (r.chore) return { ...r, source: "list" };
+  return { tag: null, skill: r.skill, source: null, handover: 0, kept: 0 };
+}
+
+/** The guessed tag: your answer if you gave one, otherwise the model or the keyword rules. */
 function classifyTag(chat, settings) {
   // 1. Your own answer always wins.
   const text = `${chat.title || ""} ${chat.firstMsg || ""}`;

@@ -1,8 +1,8 @@
 # Firsthand
 
-A Chrome extension that notices how you use ChatGPT, Claude, Gemini and Grok, guesses whether each chat was
-**augment, delegate, reflex, offload** (or **defer**, off by default), asks you about at most 3 of
-yesterday's chats each morning, and shows the frog's water temperature. Cooler is better.
+A Chrome extension that notices how you use ChatGPT, Claude, Gemini and Grok, asks you with one tap whether
+each of yesterday's chats was **I did it**, **Outsourced** or **Chore** (5 at most), and shows the frog's
+water temperature. Cooler is better.
 
 **Nothing leaves your computer.** The extension makes no network requests. It reads only what you
 type, never the AI's replies.
@@ -46,20 +46,22 @@ safe:
   sits in Chrome's local extension storage, which is not encrypted. Use Delete everything in Settings
   before handing over the computer.
 
-## How the guess works
+## Labels come from you
 
-See `src/classify.js`. In short: a chat that touches a keep-list skill, with a "do it for me" ask,
-a big paste, or under 30 seconds of think time, is guessed as offload. Asking to understand is
-augment. Chores outside your keep-list are delegate. Quick one-offs are reflex. Your check-in
-answer always replaces the guess.
+Firsthand doesn't guess how a chat went. It asks "Who did the thinking?" about up to 5 of yesterday's
+chats, and you pick **I did it**, **Outsourced** or **Chore** with one tap. You can also label any chat
+from the weekly page. Chats matching your "fine to outsource" list count as Chore on their own.
+Chats with no label don't move the temperature. Your keep-list keywords decide which skill a chat
+was about.
+
+The guessing code (`classify()` and `src/model.js`) stays for measuring: on 40 real messages the
+keywords got 16 right and the model 14, so neither is shown to anyone.
 
 Water temperature is a recency-weighted handover rate: of the recent times a task you care about
 came up, the share you handed to AI without a first try (offload, reflex, defer) rather than kept
-(augment). Chores (delegate) are not counted. Each chat counts by its age (half-life 7 days) and
+(augment). Chores (delegate) and chats without a label are not counted. Each chat counts by its age (half-life 7 days) and
 by whether it touched your keep-list (1) or not (0.3). A weak prior (30°) and a "warming up" state
-stop a single chat from reading 100°. The guess for each chat is a probability from a small
-logistic model that your check-in answers tune over time. Constants are in `src/temperature.js`
-and `src/classify.js`; they are first guesses. Design doc with the math and the research behind
+stop a single chat from reading 100°. Constants are in `src/temperature.js`; they are first guesses. Design doc with the math and the research behind
 it: https://claude.ai/artifact/T2e1prHiDza9wPBh4KKRkm
 
 ## For developers
@@ -73,7 +75,7 @@ No build step. Plain JavaScript; edit a file, then press the reload arrow on `ch
 | `src/content.js` | Runs in chat tabs; watches the message box, paste and copy |
 | `src/background.js` | Saves data, morning notice, toolbar badge |
 | `src/store.js` | Reading and writing local storage |
-| `src/classify.js` | The tagging rules (pure, tested) |
+| `src/classify.js` | Your labels, skill matching, and the guessing rules nobody sees (pure, tested) |
 | `src/model.js` | A small text model (English and Korean) that can replace the keyword rules. Off until it wins on real messages |
 | `training/` | Example messages, the Python training script and the real-message test for that model |
 | `src/temperature.js` | Temperature, daily and weekly summaries, notice text (pure, tested) |
@@ -89,4 +91,4 @@ No build step. Plain JavaScript; edit a file, then press the reload arrow on `ch
   are invisible, so treat the numbers as a lower bound.
 - Titles appear a few seconds after the first message; if you close the tab instantly, the chat may
   have no title.
-- The rules are keyword-based and will be wrong sometimes. That's what the check-in is for.
+- Which skill a chat was about comes from your keep-list keywords and can be wrong. Edit them in Settings.

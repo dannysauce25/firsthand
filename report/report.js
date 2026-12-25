@@ -6,7 +6,7 @@ import { t, initLang, locale, getLang } from "../src/i18n.js";
 const pill = (outcome) => el("span", { class: "tag", style: `background:${PLAIN[outcome].color}` }, t(PLAIN[outcome].label));
 import { dayKey, previousDay, summarizeWeek, pickCheckinChats, classifyAll, formatTemp, tempChange } from "../src/temperature.js";
 import { usage, formatMinutes, conversationEquivalent, waterMood, skillTally } from "../src/quantity.js";
-import { renderCheckin, el, tagPill } from "../shared/checkin.js";
+import { renderCheckin, el, tagPill, labelChoices } from "../shared/checkin.js";
 import { installFilters, summaryCardMarkup, inlineFontCss, downloadCardPng, waterColor } from "../shared/art.js";
 import { timeOfDay, siteLabel } from "../shared/format.js";
 import { startTour } from "../shared/tour.js";
@@ -38,8 +38,8 @@ async function render() {
 
   // ---- Check-in for yesterday
   const waiting = pickCheckinChats(chats, settings, previousDay(today));
-  $("checkin-section").hidden = waiting.length === 0 || settings.keepList.length === 0;
-  renderCheckin($("checkin-box"), waiting, settings, () => setTimeout(renderNumbersOnly, 300), { demo: TOUR });
+  $("checkin-section").hidden = waiting.length === 0;
+  renderCheckin($("checkin-box"), waiting, () => setTimeout(renderNumbersOnly, 300), { demo: TOUR });
   if (location.hash === "#checkin" && waiting.length) $("checkin").scrollIntoView();
 
   renderBody(week, settings);
@@ -74,7 +74,7 @@ function renderHero(week, lastWeek, settings, range) {
     lines.push(t("That's {what}.", { what: conversationEquivalent(u.minutes) }));
     lines.push(t("{turns} back-and-forths, {per} per chat.", { turns: u.turns, per: u.perChat }));
     const diff = tempChange(week.temp, lastWeek.temp);
-    if (week.temp.warmingUp) lines.push(t("The water is still warming up. A few more chats and Firsthand can read it."));
+    if (week.temp.warmingUp) lines.push(t("The water is still warming up. Label a few more chats and Firsthand can read it."));
     else if (diff == null) lines.push(t("Your water: {temp}. Next week you'll see the change.", { temp: formatTemp(week.temp) }));
     else lines.push(diff === 0 ? t("Same water as last week.") : diff < 0 ? t("Down <em>{n}°</em> from last week. Cooler water.", { n: -diff }) : t("Up {n}° from last week.", { n: diff }));
   }
@@ -104,23 +104,27 @@ function renderBody(week, settings) {
     const dots = el("div", { class: "dots", "aria-label": t("{skill}, last 7 days", { skill: skillLabel(skill.name) }) });
     for (const d of week.days) {
       const touched = d.chats.filter((c) => c.result.skill === skill.name);
-      const offloaded = touched.some((c) => c.result.tag === "offload");
-      const color = offloaded ? PLAIN.handover.color : touched.length ? PLAIN.kept.color : "";
-      dots.append(el("i", { style: color ? `background:${color}` : "", title: `${d.day}: ${offloaded ? t("handed over") : touched.length ? t("used AI, did own thinking") : t("no AI")}` }));
+      // The day's circle: outsourced beats "I did it", which beats a chore.
+      const outcomes = touched.filter((c) => c.result.tag).map((c) => TAGS[c.result.tag].outcome);
+      const outcome = ["handover", "kept", "none"].find((o) => outcomes.includes(o));
+      const says = outcome ? t(PLAIN[outcome].label) : touched.length ? t("not labelled yet") : t("no AI");
+      dots.append(el("i", { class: touched.length && !outcome ? "ask" : "", style: outcome ? `background:${PLAIN[outcome].color}` : "", title: `${d.day}: ${says}` }));
     }
     return el("div", { class: "skill" }, el("span", {}, skillLabel(skill.name)), dots);
   }));
 
   // ---- Every chat (folded away by default)
-  $("all-chats-label").textContent = t("Every chat this week ({n})", { n: week.count });
+  const toLabel = (list) => list.filter((c) => !c.result.tag).length;
+  $("all-chats-label").textContent = t("Every chat this week ({n})", { n: week.count }) + (toLabel(week.chats) ? ` · ${t("{n} to label", { n: toLabel(week.chats) })}` : "");
   const days = [...week.days].reverse().filter((d) => d.count);
   $("days").replaceChildren(...(days.length ? days.map((d) => el("div", { class: "day" },
-    el("h3", {}, `${dayName(d.day, { weekday: "long", month: "short", day: "numeric" })} · ${t("{n} of {total} handed over", { n: d.handedOver, total: d.count })}`),
+    el("h3", {}, `${dayName(d.day, { weekday: "long", month: "short", day: "numeric" })} · ${toLabel(d.chats) ? t("{n} to label", { n: toLabel(d.chats) }) : t("{n} of {total} handed over", { n: d.handedOver, total: d.count })}`),
     ...d.chats.map((c) => el("div", { class: "chat" },
       el("time", {}, timeOfDay(c.firstSendAt)),
-      labelButton(c),
+      c.result.tag ? labelButton(c) : el("span"),
       el("span", { class: "t" }, c.title || (c.firstMsg || t("Untitled chat")).slice(0, 90)),
-      el("span", { class: "w" }, `${siteLabel(c.site)} · ${t(c.msgCount === 1 ? "{n} message" : "{n} messages", { n: c.msgCount || 0 })} · ${c.result.source === "you" ? t("You") : t("Guess")}: ${explainWhy(c.result)}`),
+      el("span", { class: "w" }, `${siteLabel(c.site)} · ${t(c.msgCount === 1 ? "{n} message" : "{n} messages", { n: c.msgCount || 0 })}${c.result.source === "list" ? ` · ${explainWhy(c.result)}` : ""}`),
+      ...(c.result.tag ? [] : [labelChoices((tag) => saveLabel(c, tag))]),
     )),
   )) : [el("p", { class: "note" }, t("No chats this week yet."))]));
 
@@ -134,20 +138,17 @@ function renderBody(week, settings) {
   }));
 }
 
+async function saveLabel(chat, tag) {
+  if (!TOUR) await chrome.runtime.sendMessage({ type: "set-label", key: chat.key, tag });
+  renderNumbersOnly();
+}
+
 /** A chat's label as a button: tap it to choose I did it / Outsourced / Chore. */
 function labelButton(chat) {
   const pillEl = tagPill(chat.result.tag);
   const b = el("button", { type: "button", class: "label-btn", "aria-label": t("Label: {label}. Change it", { label: pillEl.textContent }), title: t("Change this label") }, pillEl);
   b.addEventListener("click", () => {
-    const menu = el("span", { class: "row label-menu", role: "group", "aria-label": t("Choose a label") },
-      ...[["augment", "kept"], ["offload", "handover"], ["delegate", "none"]].map(([tag, outcome]) => {
-        const opt = el("button", { type: "button", class: "tag", style: `background:${PLAIN[outcome].color};border:0` }, t(PLAIN[outcome].label));
-        opt.addEventListener("click", async () => {
-          if (!TOUR) await chrome.runtime.sendMessage({ type: "set-label", key: chat.key, tag });
-          renderNumbersOnly();
-        });
-        return opt;
-      }));
+    const menu = labelChoices((tag) => saveLabel(chat, tag));
     b.replaceWith(menu);
     menu.querySelector("button").focus();
   });
@@ -184,8 +185,8 @@ async function runTour() {
     { target: "#card", title: t("Your week, as a card"), body: [t("Every week Firsthand draws your water."), t("Cooler water means you did more of your own thinking on the skills you care about. Hotter means you handed more of them to AI.")] },
     { target: "#story", title: t("How much, in real life"), body: t("Time with AI, how many back-and-forths, and what that would be as a real conversation.") },
     { target: "#save", title: t("Share it if you like"), body: t("Save the card as an image for your story. It shows totals only, never your chats.") },
-    { target: "#checkin-section", title: t("Three taps each morning"), body: t("Firsthand guesses how each chat went. For a few of yesterday's chats it asks you, and your answer always wins.") },
     { title: t("Three kinds of chats"), body: ["kept", "handover", "none"].map((o) => el("span", { style: "display:block;text-align:left" }, pill(o), " ", t(PLAIN[o].example))) },
+    { target: "#checkin-section", title: t("One tap per chat"), body: t("Firsthand shows you a few of yesterday's chats and you say which kind each one was. It never guesses for you.") },
     { target: "#skills", title: t("Your keep-list"), body: t("Up to 3 skills you want to keep doing yourself. One circle a day shows whether you handed it over.") },
     { title: t("Everything stays here"), body: [t("Firsthand reads only what you type into ChatGPT, Claude, Gemini or Grok, never the AI's replies."), t("Nothing is sent anywhere. Message text is deleted after 60 days.")] },
     { title: t("Turn it on, pick your keep-list"), body: t("Next you'll see exactly what Firsthand saves and turn it on. Then choose up to 3 skills and use AI as you normally would. Tip: pin the frog to your toolbar (puzzle-piece menu → pin)."), next: t("Choose my skills") },

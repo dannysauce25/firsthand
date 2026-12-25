@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { temperature, formatTemp, tempChange, endOfDay, dayKey, previousDay, summarizeDay, pickCheckinChats, morningNotice, summarizeWeek } from "../src/temperature.js";
-import { SKILL_PRESETS } from "../src/classify.js";
+import { SKILL_PRESETS, CHORE_PRESETS } from "../src/classify.js";
 
 const settings = { keepList: SKILL_PRESETS.slice(0, 3) };
 const at = (day, h) => { const [y, m, d] = day.split("-").map(Number); return new Date(y, m - 1, d, h).getTime(); };
@@ -69,28 +69,56 @@ const chats = {
   "claude:d": { key: "claude:d", firstSendAt: at("2026-12-18", 9), firstMsg: "format this as a table" },
 };
 
-test("summarizeDay counts and finds the main cause", () => {
-  const s = summarizeDay(chats, settings, "2026-12-19");
+const label = (all, tags) => Object.fromEntries(Object.entries(all).map(([k, c]) => [k, tags[k] ? { ...c, self: { override: tags[k] } } : c]));
+const DAY = "2026-12-19";
+
+test("chats you haven't labelled carry no label and don't move the water", () => {
+  const s = summarizeDay(chats, settings, DAY);
   assert.equal(s.count, 3);
+  assert.equal(s.labelled, 0);
+  assert.equal(s.handedOver, 0);
+  assert.equal(s.mainCause, null);
+  assert.ok(s.chats.every((c) => c.result.tag === null));
+  assert.equal(s.temp.n, 0);
+  assert.equal(formatTemp(s.temp), "Warming up");
+  const one = label(chats, { "claude:b": "augment" });
+  const alone = { "claude:b": one["claude:b"] };
+  assert.deepEqual(summarizeDay(one, settings, DAY).temp, summarizeDay(alone, settings, DAY).temp, "the unlabelled chats add nothing");
+});
+
+test("summarizeDay counts your labels and finds the main cause", () => {
+  const s = summarizeDay(label(chats, { "chatgpt:a": "offload", "claude:b": "augment", "claude:c": "offload" }), settings, DAY);
   assert.equal(s.counts.offload, 2);
   assert.equal(s.mainCause, "offload");
   assert.equal(s.handedOver, 2);
   assert.ok(s.temp.temp > 40);
 });
 
-test("check-in picks the most informative chats and skips labelled ones", () => {
-  const picked = pickCheckinChats(chats, settings, "2026-12-19", 2);
-  assert.equal(picked.length, 2);
-  const score = (c) => c.result.handover * c.result.kept;
-  assert.ok(score(picked[0]) >= score(picked[1]));
-  const labelled = { ...chats, "chatgpt:a": { ...chats["chatgpt:a"], self: { skill: null, glad: "yes" } } };
-  assert.ok(!pickCheckinChats(labelled, settings, "2026-12-19").some((c) => c.key === "chatgpt:a"));
+test("your fine-to-outsource list labels chores without asking", () => {
+  const s = { ...settings, choreList: CHORE_PRESETS.filter((c) => c.name === "Formatting") };
+  const [c] = summarizeDay(chats, s, "2026-12-18").chats;
+  assert.equal(c.result.tag, "delegate");
+  assert.equal(c.result.source, "list");
+  assert.equal(pickCheckinChats(chats, s, "2026-12-18").length, 0);
 });
 
-test("morning notice compares with the day before", () => {
-  const n = morningNotice(chats, settings, "2026-12-19");
-  assert.match(n.title, /^Yesterday's water: warming up$/); // 4 chats is not enough evidence yet
-  assert.match(n.message, /chats? with no first try/);
+test("check-in asks about keep-list chats first, then the longest, and skips labelled ones", () => {
+  const extra = { ...chats,
+    "claude:e": { key: "claude:e", firstSendAt: at(DAY, 9), firstMsg: "capital of peru", msgCount: 2 },
+    "claude:f": { key: "claude:f", firstSendAt: at(DAY, 9), firstMsg: "gift ideas for mum", msgCount: 9 } };
+  assert.deepEqual(pickCheckinChats(extra, settings, DAY).map((c) => c.key), ["chatgpt:a", "claude:b", "claude:c", "claude:f", "claude:e"]);
+  assert.ok(!pickCheckinChats(label(extra, { "chatgpt:a": "delegate" }), settings, DAY).some((c) => c.key === "chatgpt:a"));
+});
+
+test("morning notice asks when there are chats to label, and reports once they are", () => {
+  const ask = morningNotice(chats, settings, DAY);
+  assert.equal(ask.title, "Who did the thinking yesterday?");
+  assert.match(ask.message, /^3 chats with AI/);
+  const done = morningNotice(label(chats, { "chatgpt:a": "offload", "claude:b": "augment", "claude:c": "offload" }), settings, DAY);
+  assert.match(done.title, /^Yesterday's water: warming up$/); // 3 labels is not enough evidence yet
+  assert.match(done.message, /chats? with no first try/);
+  const skipped = Object.fromEntries(Object.entries(chats).map(([k, c]) => [k, { ...c, checkinSkipped: true }]));
+  assert.equal(morningNotice(skipped, settings, DAY).message, "3 chats", "nothing claimed about skipped chats");
   assert.equal(morningNotice(chats, settings, "2026-12-10"), null);
 });
 
