@@ -858,6 +858,45 @@ test("popup: first-week card and feedback link; settings: delete asks first, the
   await worker.evaluate((s) => chrome.storage.local.set({ chats: {}, settings: s }), before);
 });
 
+test("settings: keywords follow the ticked languages only when a skill is pressed; example text fits", async () => {
+  const before = (await storage()).settings;
+  await worker.evaluate((s) => chrome.storage.local.set({ settings: { ...s, keepList: [], uiLang: "en", chatLangs: ["en"] } }), before);
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extId}/options/options.html`);
+  await page.waitForSelector("#presets button");
+  const words = (skill) => page.inputValue(`#chosen textarea[aria-label="Keywords for ${skill}"]`);
+  const press = (skill) => page.click(`#presets button:text-is("${skill}")`);
+  await press("Reading");
+  const english = await words("Reading");
+  assert.doesNotMatch(english, /[가-힣]/, "only English ticked");
+  await page.check("#chat-langs input[value=ko]");
+  assert.equal(await words("Reading"), english, "ticking Korean leaves the box alone");
+  await press("Math");
+  assert.match(await words("Math"), /proof.*증명/, "pressed with both ticked");
+  await page.uncheck("#chat-langs input[value=ko]");
+  assert.match(await words("Math"), /증명/, "unticking leaves the box alone");
+  await press("Math");
+  await press("Math");
+  assert.doesNotMatch(await words("Math"), /[가-힣]/, "pressed again with only English ticked");
+  await page.reload();
+  await page.waitForSelector("#chosen textarea");
+  assert.equal(await words("Reading"), english, "saved as shown");
+
+  for (const lang of ["en", "ko"]) {
+    await page.selectOption("#ui-lang", lang);
+    await page.waitForFunction((l) => document.documentElement.lang === l, lang);
+    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+    const room = await page.evaluate(() => ["custom-name", "chore-name"].map((id) => {
+      const box = document.getElementById(id), cs = getComputedStyle(box), pen = document.createElement("canvas").getContext("2d");
+      pen.font = cs.font;
+      return box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - pen.measureText(box.placeholder).width;
+    }));
+    assert.ok(room.every((r) => r > 20), `example text fits in ${lang}: ${room}`);
+  }
+  await page.close();
+  await worker.evaluate((s) => chrome.storage.local.set({ settings: s }), before);
+});
+
 test("Korean: every page speaks Korean, Korean chats match the keep-list, Try first? is in Korean", async () => {
   const before = (await storage()).settings;
   await worker.evaluate(async () => {

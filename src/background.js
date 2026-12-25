@@ -6,10 +6,9 @@
 //   3. Show how many check-in questions are waiting on the toolbar icon.
 //   4. Open the setup page the first time the extension is installed.
 
-import { applyUpdate, mergeChats, isRecording, getSettings, saveSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
+import { applyUpdate, mergeChats, isRecording, getSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
 import { dayKey, previousDay, morningNotice, pickCheckinChats } from "./temperature.js";
 import { t, setLang, resolveUiLang } from "./i18n.js";
-import { withKoreanKeywords } from "./classify.js";
 
 // ---- 1. Saving --------------------------------------------------------------
 // Who may send what: chat tabs may only report observations; only our own
@@ -166,10 +165,6 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await scheduleMorningAlarm();
   await refreshBadge();
   const settings = await getSettings();
-  if (!settings.koKeywords) {
-    // Korean support arrived: give saved preset skills their Korean keywords, once.
-    await saveSettings({ ...settings, keepList: withKoreanKeywords(settings.keepList), choreList: withKoreanKeywords(settings.choreList), koKeywords: true });
-  }
   if (details.reason === "install") {
     chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html?tour=1") });
   } else if (!settings.consentAt) {

@@ -69,17 +69,9 @@ export function skillLabel(name) {
   return preset ? preset.ko : name;
 }
 
-/**
- * Lists saved before Korean support: add each preset's Korean keywords to the
- * matching skill (your own edits stay; nothing is removed). Pure.
- */
-export function withKoreanKeywords(list) {
-  return (list || []).map((item) => {
-    const preset = [...SKILL_PRESETS, ...CHORE_PRESETS].find((p) => p.name === item.name);
-    if (!preset) return item;
-    const have = new Set(item.keywords || []);
-    return { ...item, keywords: [...(item.keywords || []), ...preset.keywords.filter((k) => HANGUL.test(k) && !have.has(k))] };
-  });
+/** A preset's starter keywords in the chat languages given ("en", "ko"). */
+export function keywordsFor(preset, langs) {
+  return preset.keywords.filter((k) => langs.includes(HANGUL.test(k) ? "ko" : "en"));
 }
 
 /** A result's reason, in the language shown, with its skill names filled in. */
