@@ -3,22 +3,26 @@
 It guesses one of three labels from the start of a message, in English or Korean.
 The question behind every label is: **whose thinking is in the message?**
 
-- `mine` (I did it): you brought an attempt or an idea, or you want to understand something.
+- `mine` (I did it): you brought an attempt or an idea, or you want to know or understand something.
 - `outsourced`: you asked for the finished thinking, wording or decision, with no attempt shown.
-- `chore`: AI only looks up, converts or tidies something.
+- `chore`: AI only converts or tidies something.
 
 ## Train it
 
     pip install -r training/requirements.txt
     python training/train.py
 
-`letters.py` counts short letter patterns, `train.py` learns a weight for each one and writes
+`letters.py` counts short letter patterns and notes how long the message is, `train.py` learns a weight for each one and writes
 `src/model-data.js` (about 17 KB). `src/model.js` does the same counting in the extension.
 
 ## Files
 
 - `examples.jsonl`: 602 made-up messages. `batch1` labels were corrected by hand; `batch2` ones
   follow the same rules but nobody has checked them.
+- `web-examples.jsonl`: 364 real first messages that people sent to ChatGPT, cut to 300 characters,
+  with rules picked by Claude and not checked by a person. They come from
+  [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M) by the Allen Institute for AI,
+  under the [ODC-BY licence](https://opendatacommons.org/licenses/by/1-0/), so keep this credit.
 - `rules.json`: which label each rule gives.
 - `set-aside.jsonl`: messages whose label wasn't clear. Not used.
 - `real/`: private, ignored by git. Never train on it.
