@@ -44,3 +44,12 @@ test("ChatGPT's own page titles are not chat titles", () => {
   assert.equal(S.SITES.chatgpt.cleanTitle("ChatGPT - Free"), null);
   assert.equal(S.SITES.chatgpt.cleanTitle("ChatGPT tips for essays"), "ChatGPT tips for essays");
 });
+
+test("Grok: chat ids and titles", () => {
+  assert.equal(S.siteForHost("grok.com"), "grok");
+  assert.equal(S.siteForHost("x.com"), null, "Grok inside X is not covered");
+  assert.equal(S.chatIdFromPath("grok", "/c/4f1c2b3a-1111-2222-3333-444455556666"), "4f1c2b3a-1111-2222-3333-444455556666");
+  assert.equal(S.chatIdFromPath("grok", "/"), null);
+  assert.equal(S.SITES.grok.cleanTitle("Grok"), null);
+  assert.equal(S.SITES.grok.cleanTitle("Essay outline - Grok"), "Essay outline");
+});

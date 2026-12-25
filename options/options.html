@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Firsthand · settings</title>
+<title data-i18n>Firsthand · settings</title>
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
 main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
@@ -13,6 +13,7 @@ section{margin-bottom:24px}
 .skillcard textarea{width:100%;min-height:52px;margin-top:6px}
 label.line{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
 label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18px;height:18px}
+label.line.pick{align-items:center}
 #welcome .inner{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
 #welcome-pot svg{width:150px;height:auto;display:block}
 #consent-box{border-top:1.5px dashed var(--ink,#2b2118);margin-top:14px;padding-top:12px}
@@ -25,75 +26,97 @@ label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18
 </head>
 <body>
 <main>
- <h1>firsthand, <span class="byline">by daniel</span> · settings</h1>
+ <h1>firsthand, <span class="byline" data-i18n>by daniel</span> · <span data-i18n>settings</span></h1>
  <section class="card" id="welcome" hidden>
   <div class="inner"><div id="welcome-pot"></div><div>
-  <h2>Welcome to Firsthand</h2>
-  <p>Firsthand notices how you use ChatGPT, Claude and Gemini, so you can see which skills you're keeping and which you're handing over. It can only see what you type, not what the AI replies back. Also, nothing leaves your computer!</p>
+  <h2 data-i18n>Welcome to Firsthand</h2>
+  <p data-i18n>Firsthand notices how you use ChatGPT, Claude, Gemini and Grok, so you can see which skills you're keeping and which you're handing over. It can only see what you type, not what the AI replies back. Also, nothing leaves your computer!</p>
   </div></div>
   <div id="consent-box">
-   <h3>Before Firsthand starts, here's exactly what it saves</h3>
-   <p>Only on ChatGPT, Claude and Gemini, and only on this computer:</p>
+   <h3 data-i18n>Before Firsthand starts, here's exactly what it saves</h3>
+   <p data-i18n>Only on ChatGPT, Claude, Gemini and Grok, and only on this computer:</p>
    <ul>
-    <li>the first message you type in each chat (up to 500 characters), and the chat's title and web address</li>
-    <li>when you send, how many messages you send, and how long the chat is open and in use</li>
-    <li>how many characters you paste in or copy out (only the number, never the text)</li>
-    <li>your morning check-in answers</li>
+    <li data-i18n>the first message you type in each chat (up to 500 characters), and the chat's title and web address</li>
+    <li data-i18n>when you send, how many messages you send, and how long the chat is open and in use</li>
+    <li data-i18n>how many characters you paste in or copy out (only the number, never the text)</li>
+    <li data-i18n>your morning check-in answers</li>
    </ul>
-   <p>While you type, it also checks your words against your keep-list so it can show "Try first?". That text isn't saved.</p>
-   <p>It never sees the AI's replies or any other website. Nothing is sent anywhere: no servers, no accounts, no analytics. Message text and titles are deleted after 60 days, and you can pause or delete everything at any time.</p>
-   <div class="row"><button class="primary" id="consent">Turn on Firsthand</button> <a href="../privacy.html" target="_blank">Read the privacy policy</a></div>
+   <p data-i18n>While you type, it also checks your words against your keep-list so it can show "Try first?". That text isn't saved.</p>
+   <p data-i18n>It never sees the AI's replies or any other website. Nothing is sent anywhere: no servers, no accounts, no analytics. Message text and titles are deleted after 60 days, and you can pause or delete everything at any time.</p>
+   <div class="row"><button class="primary" id="consent" data-i18n>Turn on Firsthand</button> <a href="../privacy.html" target="_blank" data-i18n>Read the privacy policy</a></div>
   </div>
   <p class="note" id="consent-done" hidden></p>
-  <p class="note" id="pick-first" hidden>Next, pick up to 3 skills you want to keep doing yourself. Then use AI as you normally would.</p>
+  <p class="note" id="pick-first" hidden data-i18n>Next, pick up to 3 skills you want to keep doing yourself. Then use AI as you normally would.</p>
+ </section>
+
+ <section class="card" id="language">
+  <h2 data-i18n>Language</h2>
+  <label class="line pick"><span data-i18n>Firsthand's language</span>
+   <select id="ui-lang">
+    <option value="auto" id="ui-lang-auto"></option>
+    <option value="en">English</option>
+    <option value="ko">한국어</option>
+   </select></label>
+  <p class="note" data-i18n>Which languages do you chat with AI in? Firsthand looks for your keep-list words in these.</p>
+  <div class="row" id="chat-langs">
+   <label class="line"><input type="checkbox" value="en"> <span>English</span></label>
+   <label class="line"><input type="checkbox" value="ko"> <span>한국어</span></label>
+  </div>
+  <p class="saved" id="saved-lang" aria-live="polite"></p>
  </section>
 
  <section class="card">
-  <h2>Your keep-list</h2>
-  <p class="note">Up to 3 skills you want to keep firsthand. Firsthand watches for these words in your chat titles and first messages. Edit them to fit how you talk.</p>
+  <h2 data-i18n>Your keep-list</h2>
+  <p class="note" data-i18n>Up to 3 skills you want to keep firsthand. Firsthand watches for these words in your chat titles and first messages. Edit them to fit how you talk.</p>
   <div class="row" id="presets"></div>
   <div id="chosen"></div>
-  <details style="margin-top:10px"><summary>Add your own skill</summary>
-   <div class="row" style="margin-top:8px"><input id="custom-name" placeholder="Skill name, e.g. Lab reports"> <button id="add-custom">Add</button></div>
+  <details style="margin-top:10px"><summary data-i18n>Add your own skill</summary>
+   <div class="row" style="margin-top:8px"><input id="custom-name" placeholder="Skill name, e.g. Lab reports" data-i18n-attr="placeholder"> <button id="add-custom" data-i18n>Add</button></div>
   </details>
   <p class="saved" id="saved-skills" aria-live="polite"></p>
  </section>
 
  <section class="card">
-  <h2>Fine to outsource</h2>
-  <p class="note">Things you're happy to hand to AI. Chats about these always count as Chore and never heat your water.</p>
+  <h2 data-i18n>Fine to outsource</h2>
+  <p class="note" data-i18n>Things you're happy to hand to AI. Chats about these always count as Chore and never heat your water.</p>
   <div class="row" id="chore-presets"></div>
-  <details style="margin-top:10px"><summary>Add your own</summary>
-   <div class="row" style="margin-top:8px"><input id="chore-name" placeholder="e.g. Gift ideas"> <button id="add-chore">Add</button></div>
+  <details style="margin-top:10px"><summary data-i18n>Add your own</summary>
+   <div class="row" style="margin-top:8px"><input id="chore-name" placeholder="e.g. Gift ideas" data-i18n-attr="placeholder"> <button id="add-chore" data-i18n>Add</button></div>
   </details>
   <p class="saved" id="saved-chores" aria-live="polite"></p>
  </section>
 
  <section class="card">
-  <h2>Morning notice</h2>
-  <label class="line">Time <input type="time" id="notice-time"></label>
-  <button id="test-notice">Show yesterday's notice now</button>
-  <p class="note">If you don't see it, check that Chrome is allowed to show notifications in your computer's settings.</p>
+  <h2 data-i18n>Morning notice</h2>
+  <label class="line"><span data-i18n>Time</span> <input type="time" id="notice-time"></label>
+  <button id="test-notice" data-i18n>Show yesterday's notice now</button>
+  <p class="note" data-i18n>If you don't see it, check that Chrome is allowed to show notifications in your computer's settings.</p>
  </section>
 
  <section class="card">
-  <h2>Privacy</h2>
-  <label class="line"><input type="checkbox" id="store-msg"> <span>Keep the first 500 characters of my first message in each chat. This makes the guesses much better. Turn off to keep only lengths and counts.</span></label>
+  <h2 data-i18n>Privacy</h2>
+  <label class="line"><input type="checkbox" id="store-msg"> <span data-i18n>Keep the first 500 characters of my first message in each chat. This makes the guesses much better. Turn off to keep only lengths and counts.</span></label>
   <p class="saved" id="saved-privacy" aria-live="polite"></p>
  </section>
 
  <section class="card green-wash">
-  <h2>Try first?</h2>
-  <label class="line"><input type="checkbox" id="try-first"> <span>When I start a new chat about a keep-list skill, offer me 2 minutes to try it myself first. It never stops me sending.</span></label>
+  <h2 data-i18n>Try first?</h2>
+  <label class="line"><input type="checkbox" id="try-first"> <span data-i18n>When I start a new chat about a keep-list skill, offer me 2 minutes to try it myself first. It never stops me sending.</span></label>
   <p class="saved" id="saved-try" aria-live="polite"></p>
  </section>
 
- <section class="card">
-  <h2>Your data</h2>
-  <p class="note">Everything lives in this browser only. <span id="data-count"></span></p>
-  <div class="row"><button id="replay-tour">Replay the tour</button><button id="export">Export as JSON</button><button class="danger" id="delete">Delete everything</button><button id="turn-off" hidden>Turn Firsthand off</button></div>
+ <section class="card" id="your-data">
+  <h2 data-i18n>Your data</h2>
+  <p><span data-i18n>Everything stays on this computer, in this browser. Nothing is ever sent anywhere.</span> <span class="note" id="data-count"></span></p>
+  <div class="row"><button id="export" data-i18n>Export my data</button><button class="danger" id="delete" data-i18n>Delete everything</button></div>
+  <div id="delete-confirm" style="margin-top:12px" hidden>
+   <p data-i18n><b>Delete everything?</b> This erases your saved chats, check-in answers, keep-list and settings, and turns Firsthand off. It can't be undone.</p>
+   <div class="row"><button class="danger" id="delete-yes" data-i18n>Yes, delete everything</button><button id="delete-no" data-i18n>Cancel</button></div>
+  </div>
+  <p class="saved" id="saved-data" aria-live="polite"></p>
  </section>
- <p class="sendoff">Here's to never ending up like the hoverchair people in <i>WALL-E</i>.</p>
+ <div class="row"><button id="replay-tour" data-i18n>Replay the tour</button><button id="turn-off" hidden data-i18n>Turn Firsthand off</button></div>
+ <p class="sendoff" data-i18n>Here's to never ending up like the hoverchair people in <i>WALL-E</i>.</p>
 </main>
 <script type="module" src="options.js"></script>
 </body>

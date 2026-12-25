@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Firsthand · your week</title>
+<title data-i18n>Firsthand · your week</title>
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
 main{max-width:1000px;margin:0 auto;padding:28px 20px 72px}
@@ -37,35 +37,35 @@ th{font-weight:400;color:var(--mute)}
 </head>
 <body>
 <main>
- <div class="top"><h1>firsthand, <span class="byline">by daniel</span></h1><span class="note" id="range"></span></div>
+ <div class="top"><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span class="note" id="range"></span></div>
 
  <div class="hero">
   <div>
    <div id="card"></div>
    <div class="row" style="margin-top:14px;justify-content:center">
-    <button class="primary" id="save">Save image</button>
+    <button class="primary" id="save" data-i18n>Save image</button>
    </div>
-   <p class="note" style="text-align:center;margin:8px auto 0">Made on your computer. Shows no chat titles or messages.</p>
+   <p class="note" style="text-align:center;margin:8px auto 0" data-i18n>Made on your computer. Shows no chat titles or messages.</p>
   </div>
   <div class="story" id="story"></div>
  </div>
 
  <section id="checkin-section" hidden>
-  <h2 id="checkin">Yesterday, a few quick questions</h2>
-  <p class="note">Your answer replaces Firsthand's guess. Each takes three taps.</p>
+  <h2 id="checkin" data-i18n>Yesterday, a few quick questions</h2>
+  <p class="note" data-i18n>Your answer replaces Firsthand's guess. Each takes three taps.</p>
   <div class="card" style="max-width:640px"><div id="checkin-box"></div></div>
  </section>
 
  <section class="grid2">
   <div>
-   <h2>Day by day</h2>
-   <p class="note">The water at the end of each day, and your minutes with AI.</p>
+   <h2 data-i18n>Day by day</h2>
+   <p class="note" data-i18n>The water at the end of each day, and your minutes with AI.</p>
    <div class="bars" id="bars"></div>
    <div class="bl" id="bar-labels"></div>
   </div>
   <div>
-   <h2>Your keep-list</h2>
-   <p class="note">One circle a day. Orange: outsourced. Green: you did it, with AI's help. Empty: no AI that day.</p>
+   <h2 data-i18n>Your keep-list</h2>
+   <p class="note" data-i18n>One circle a day. Orange: outsourced. Green: you did it, with AI's help. Empty: no AI that day.</p>
    <div id="skills"></div>
   </div>
  </section>
@@ -75,21 +75,21 @@ th{font-weight:400;color:var(--mute)}
  <section>
   <details id="all-chats">
    <summary id="all-chats-label">Every chat this week</summary>
-   <p class="note" style="margin-top:10px">"You" means you labelled it. "Guess" means Firsthand's rules did, and they can be wrong: tap a label to fix it. Only you can see this list.</p>
+   <p class="note" style="margin-top:10px" data-i18n>"You" means you labelled it. "Guess" means Firsthand's rules did, and they can be wrong: tap a label to fix it. Only you can see this list.</p>
    <div id="days"></div>
   </details>
  </section>
 
  <section>
   <details>
-   <summary>How the temperature works</summary>
+   <summary data-i18n>How the temperature works</summary>
    <div style="margin-top:10px">
-    <p>Of the recent times a task you care about came up, what share did you hand to AI without trying first? That share is your water temperature. Cooler is better.</p>
-    <p class="note">Yesterday counts most, last week half as much. Chores don't count at all, and chats outside your keep-list count less. With only a few chats it says "warming up". Time with AI counts only while a chat tab is in front of you and you're using it. The settings behind this are first guesses, based on research on cognitive offloading, forgetting and habits.</p>
-    <div style="overflow-x:auto"><table id="rubric"><thead><tr><th>Shown as</th><th>In research terms</th><th>Meaning</th></tr></thead><tbody></tbody></table></div>
+    <p data-i18n>Of the recent times a task you care about came up, what share did you hand to AI without trying first? That share is your water temperature. Cooler is better.</p>
+    <p class="note" data-i18n>Yesterday counts most, last week half as much. Chores don't count at all, and chats outside your keep-list count less. With only a few chats it says "warming up". Time with AI counts only while a chat tab is in front of you and you're using it. The settings behind this are first guesses, based on research on <a href="https://doi.org/10.1016/j.tics.2016.07.002" target="_blank" rel="noopener">cognitive offloading</a>, <a href="https://doi.org/10.1207/s15516709cog0000_14" target="_blank" rel="noopener">forgetting</a> and <a href="https://doi.org/10.1002/ejsp.674" target="_blank" rel="noopener">habits</a>.</p>
+    <div style="overflow-x:auto"><table id="rubric"><thead><tr><th data-i18n>Shown as</th><th data-i18n>In research terms</th><th data-i18n>Meaning</th></tr></thead><tbody></tbody></table></div>
    </div>
   </details>
-  <p class="note" style="margin-top:20px">Everything on this page was worked out on your computer, from data that never left it.</p>
+  <p class="note" style="margin-top:20px;max-width:none" data-i18n>Everything on this page was worked out on your computer, from data that never left it.</p>
  </section>
 </main>
 <script type="module" src="report.js"></script>

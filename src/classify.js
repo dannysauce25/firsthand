@@ -6,6 +6,8 @@
 // v0.1 uses simple, readable rules. They will be wrong sometimes, which is
 // why your own morning check-in answer always wins over the rules.
 
+import { getLang, t } from "./i18n.js";
+
 /**
  * The five tags. `outcome` says how a tag feeds the water temperature
  * (see temperature.js): "kept" = you did the thinking, "handover" = handed
@@ -30,23 +32,61 @@ export const OUTCOME_LABELS = { kept: "Kept", handover: "Handed over", none: "No
 
 /** Skills people can pick for their keep-list, with starter keywords. */
 export const SKILL_PRESETS = [
-  { name: "Essay writing", keywords: ["essay", "paragraph", "thesis", "argument", "introduction", "intro", "conclusion", "draft", "paraphrase", "reword"] },
-  { name: "Coding", keywords: ["code", "function", "bug", "error", "python", "java", "javascript", "debug", "compile", "stack trace", "class", "method", "loop"] },
-  { name: "Math", keywords: ["proof", "prove", "lemma", "theorem", "integral", "derivative", "equation", "matrix", "probability", "calculate"] },
-  { name: "Reading", keywords: ["summarize", "summary", "article", "paper", "chapter", "reading", "tl;dr", "tldr"] },
-  { name: "Writing messages", keywords: ["email", "reply", "message", "text to", "dm"] },
-  { name: "Language learning", keywords: ["translate", "grammar", "korean", "french", "spanish", "japanese", "vocabulary"] },
+// `name` is the skill's id (and its English name); `ko` is its Korean name.
+// Korean keywords match anywhere inside a word, so "에세이" finds "에세이를".
+  { name: "Essay writing", ko: "에세이·글쓰기", keywords: ["essay", "paragraph", "thesis", "argument", "introduction", "intro", "conclusion", "draft", "paraphrase", "reword",
+    "에세이", "레포트", "리포트", "보고서", "논술", "문단", "서론", "결론", "논지", "초안", "글쓰기", "바꿔 써"] },
+  { name: "Coding", ko: "코딩", keywords: ["code", "function", "bug", "error", "python", "java", "javascript", "debug", "compile", "stack trace", "class", "method", "loop",
+    "코드", "코딩", "함수", "버그", "에러", "오류", "파이썬", "자바", "디버그", "디버깅", "컴파일", "클래스", "메서드", "반복문"] },
+  { name: "Math", ko: "수학", keywords: ["proof", "prove", "lemma", "theorem", "integral", "derivative", "equation", "matrix", "probability", "calculate",
+    "수학", "증명", "보조정리", "적분", "미분", "방정식", "행렬", "확률", "계산"] },
+  { name: "Reading", ko: "읽기", keywords: ["summarize", "summary", "article", "paper", "chapter", "reading", "tl;dr", "tldr",
+    "요약", "줄거리", "기사", "논문", "챕터", "읽기"] },
+  { name: "Writing messages", ko: "메시지 쓰기", keywords: ["email", "reply", "message", "text to", "dm",
+    "이메일", "메일", "답장", "메시지", "카톡", "디엠"] },
+  { name: "Language learning", ko: "언어 공부", keywords: ["translate", "grammar", "korean", "french", "spanish", "japanese", "vocabulary",
+    "번역", "문법", "영어", "일본어", "중국어", "프랑스어", "스페인어", "어휘", "영단어"] },
 ];
 
 /** Things people are usually happy to outsource, for the "fine to outsource" list. */
 export const CHORE_PRESETS = [
-  { name: "Emails", keywords: ["email", "reply to", "cover letter"] },
-  { name: "Formatting", keywords: ["format", "table", "markdown", "latex", "convert"] },
-  { name: "Citations", keywords: ["cite", "citation", "bibliography", "references", "apa", "mla"] },
-  { name: "Translating", keywords: ["translate", "translation"] },
-  { name: "Scheduling and admin", keywords: ["schedule", "calendar", "agenda", "itinerary", "form"] },
-  { name: "Recipes and errands", keywords: ["recipe", "grocery", "shopping list", "packing list"] },
+  { name: "Emails", ko: "이메일", keywords: ["email", "reply to", "cover letter", "이메일", "답장", "자기소개서", "자소서"] },
+  { name: "Formatting", ko: "서식 정리", keywords: ["format", "table", "markdown", "latex", "convert", "서식", "형식", "표로", "마크다운", "변환"] },
+  { name: "Citations", ko: "인용·참고문헌", keywords: ["cite", "citation", "bibliography", "references", "apa", "mla", "인용", "참고문헌", "출처"] },
+  { name: "Translating", ko: "번역", keywords: ["translate", "translation", "번역"] },
+  { name: "Scheduling and admin", ko: "일정·행정", keywords: ["schedule", "calendar", "agenda", "itinerary", "form", "일정", "캘린더", "스케줄", "신청서"] },
+  { name: "Recipes and errands", ko: "레시피·장보기", keywords: ["recipe", "grocery", "shopping list", "packing list", "레시피", "장보기", "쇼핑 목록", "짐 목록"] },
 ];
+
+/** A skill's name in the language shown: presets have a Korean name; your own skills keep theirs. */
+export function skillLabel(name) {
+  if (getLang() !== "ko" || !name) return name;
+  const preset = [...SKILL_PRESETS, ...CHORE_PRESETS].find((p) => p.name === name);
+  return preset ? preset.ko : name;
+}
+
+/**
+ * Lists saved before Korean support: add each preset's Korean keywords to the
+ * matching skill (your own edits stay; nothing is removed). Pure.
+ */
+export function withKoreanKeywords(list) {
+  return (list || []).map((item) => {
+    const preset = [...SKILL_PRESETS, ...CHORE_PRESETS].find((p) => p.name === item.name);
+    if (!preset) return item;
+    const have = new Set(item.keywords || []);
+    return { ...item, keywords: [...(item.keywords || []), ...preset.keywords.filter((k) => HANGUL.test(k) && !have.has(k))] };
+  });
+}
+
+/** A result's reason, in the language shown, with its skill names filled in. */
+export function explainWhy(result) {
+  if (!result || !result.why) return "";
+  return t(result.why, {
+    skill: skillLabel(result.skill),
+    chore: skillLabel(result.choreSkill),
+    signals: (result.signals || []).map((x) => t(x)).join(t(" and ")),
+  });
+}
 
 /** Labels you can set on any chat in the weekly report. */
 export const OVERRIDES = ["augment", "offload", "delegate"];
@@ -60,6 +100,17 @@ const ASK_TO_LEARN = /\b(explain|why|how does|how do|what is|what's|check my|rev
 const CHORE = /\b(email|format|translate|summari[sz]e|convert|schedule|cover letter|outline|rename|regex|table|cite|citation|bibliography|list of)\b/i;
 // Judgment calls (only used when the defer tag is turned on).
 const JUDGMENT = /\b(should i|what should i|help me decide|which (one )?should|is it okay (to|if)|am i wrong|do you think i)\b/i;
+
+// The same four, for chats written in Korean. Korean asks end in a verb form
+// ("써줘", "해줘"), so these match inside words.
+const DO_IT_KO = /(써\s?줘|써\s?주세요|작성해|풀어\s?줘|풀어\s?주세요|해\s?줘|해\s?주세요|만들어\s?줘|고쳐\s?줘|완성해|짜\s?줘|대신\s?해|답\s?알려)/;
+const ASK_TO_LEARN_KO = /(설명해|왜|어떻게|무슨 뜻|뭐야|뭔가요|확인해\s?줘|검토해|피드백|맞아\?|맞나요|맞는지|힌트|이해가|가르쳐|어디가 틀|어디서 틀)/;
+const CHORE_KO = /(이메일|메일|서식|형식|번역|요약|변환|일정|자기소개서|자소서|개요|표로|인용|참고문헌|목록)/;
+const JUDGMENT_KO = /(해야 할까|해야 하나|어떻게 해야|골라\s?줘|정해\s?줘|결정해|괜찮을까|내가 틀렸|어떻게 생각해)/;
+
+/** Which chat languages the rules listen for. */
+const langsOf = (settings) => (Array.isArray(settings && settings.chatLangs) && settings.chatLangs.length ? settings.chatLangs : ["en", "ko"]);
+const either = (en, ko, langs, text) => (langs.includes("en") && en.test(text)) || (langs.includes("ko") && ko.test(text));
 
 const QUICK_THINK_MS = 30 * 1000;
 const BIG_PASTE = 300;
@@ -118,6 +169,11 @@ function sameWord(word, key) {
   return max > 0 && a[0] === b[0] && typoDistance(a, b, max) <= max;
 }
 
+// Korean: words carry endings ("에세이를", "요약해줘"), so a Korean keyword
+// matches anywhere in the text, spaces ignored. No typo tolerance.
+const HANGUL = /[\u3131-\u318e\uac00-\ud7a3]/;
+const squash = (s) => String(s || "").toLowerCase().replace(/\s+/g, "");
+
 /** True if the keyword (a word or a phrase) appears in the text's words. */
 function hasKeyword(words, keyword) {
   const k = tokens(keyword);
@@ -130,12 +186,16 @@ function hasKeyword(words, keyword) {
 }
 
 /** Does the text mention one of the keep-list skills? Returns the best match. */
-export function matchSkill(text, keepList) {
-  const words = tokens(text);
+export function matchSkill(text, keepList, langs = ["en", "ko"]) {
+  const en = langs.includes("en"), ko = langs.includes("ko");
+  const words = en ? tokens(text) : [];
+  const flat = ko ? squash(text) : "";
   let best = null;
   let bestHits = 0;
   for (const skill of keepList || []) {
-    const hits = (skill.keywords || []).filter((kw) => hasKeyword(words, kw)).length;
+    const hits = (skill.keywords || []).filter((kw) => HANGUL.test(kw)
+      ? ko && flat.includes(squash(kw))
+      : en && hasKeyword(words, kw)).length;
     if (hits > bestHits) { best = skill.name; bestHits = hits; }
   }
   return best;
@@ -256,40 +316,41 @@ export function classify(chat, settings, weights = PRIOR_WEIGHTS) {
 function classifyTag(chat, settings) {
   // 1. Your own answer always wins.
   const text = `${chat.title || ""} ${chat.firstMsg || ""}`;
+  const langs = langsOf(settings);
   if (chat.self) {
     const tag = tagFromSelfLabel(chat.self);
-    const skill = chat.self.override ? matchSkill(text, settings.keepList) : chat.self.skill || null;
+    const skill = chat.self.override ? matchSkill(text, settings.keepList, langs) : chat.self.skill || null;
     return { tag, confidence: 1, why: chat.self.override ? "You set this label." : "Your check-in answer.", skill, source: "you" };
   }
 
   const opening = (chat.firstMsg || chat.title || "").slice(0, 160);
-  const skill = matchSkill(text, settings.keepList);
-  const doIt = DO_IT.test(opening);
-  const learn = ASK_TO_LEARN.test(opening);
+  const skill = matchSkill(text, settings.keepList, langs);
+  const doIt = either(DO_IT, DO_IT_KO, langs, opening);
+  const learn = either(ASK_TO_LEARN, ASK_TO_LEARN_KO, langs, opening);
   const bigPaste = (chat.firstPasteChars || 0) >= BIG_PASTE;
   const quick = chat.thinkMs != null && chat.thinkMs < QUICK_THINK_MS;
   const rules = (tag, confidence, why) => ({ tag, confidence, why, skill, source: "rules" });
 
   // 2. Judgment calls, if you turned the defer tag on.
-  if (settings.deferEnabled && JUDGMENT.test(opening)) {
+  if (settings.deferEnabled && either(JUDGMENT, JUDGMENT_KO, langs, opening)) {
     return rules("defer", 0.5, "Reads like asking AI to make a decision for you.");
   }
 
   // 3. Chats that touch a skill on your keep-list.
   if (skill) {
-    if (learn && !doIt) return rules("augment", 0.6, `Asks to understand something in ${skill}.`);
+    if (learn && !doIt) return rules("augment", 0.6, "Asks to understand something in {skill}.");
     const signals = [doIt && "a \"do it for me\" ask", bigPaste && "a big paste", quick && "under 30 seconds before asking"].filter(Boolean);
-    if (signals.length >= 2) return rules("offload", 0.75, `${skill}, with ${signals.join(" and ")}.`);
-    if (doIt) return rules("offload", 0.55, `${skill}, with a "do it for me" ask.`);
-    return rules("augment", 0.45, `${skill}, but no sign you skipped your own attempt.`);
+    if (signals.length >= 2) return { ...rules("offload", 0.75, "{skill}, with {signals}."), signals };
+    if (doIt) return rules("offload", 0.55, "{skill}, with a \"do it for me\" ask.");
+    return rules("augment", 0.45, "{skill}, but no sign you skipped your own attempt.");
   }
 
   // 4. On your "fine to outsource" list: always a chore, never counted.
-  const choreSkill = matchSkill(text, settings.choreList);
-  if (choreSkill) return { ...rules("delegate", 0.9, `On your "fine to outsource" list: ${choreSkill}.`), chore: true };
+  const choreSkill = matchSkill(text, settings.choreList, langs);
+  if (choreSkill) return { ...rules("delegate", 0.9, "On your \"fine to outsource\" list: {chore}."), chore: true, choreSkill };
 
   // 5. Everything else.
-  if (CHORE.test(opening) || doIt) return rules("delegate", 0.6, "A task-type request outside your keep-list.");
+  if (either(CHORE, CHORE_KO, langs, opening) || doIt) return rules("delegate", 0.6, "A task-type request outside your keep-list.");
   if ((chat.firstMsgLen || opening.length) < 80 && (chat.msgCount || 1) <= 2) {
     return rules("reflex", 0.55, "A quick one-off question.");
   }

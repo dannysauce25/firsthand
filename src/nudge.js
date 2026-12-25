@@ -72,17 +72,25 @@
     return false;
   }
 
-  function matchSkill(text, keepList) {
-    const words = tokens(text);
+  // Korean keywords match anywhere in the text, spaces ignored (as in classify.js).
+  const HANGUL = /[\u3131-\u318e\uac00-\ud7a3]/;
+  const squash = (s) => String(s || "").toLowerCase().replace(/\s+/g, "");
+
+  function matchSkill(text, keepList, langs = ["en", "ko"]) {
+    const en = langs.includes("en"), ko = langs.includes("ko");
+    const words = en ? tokens(text) : [];
+    const flat = ko ? squash(text) : "";
     let best = null, bestHits = 0;
     for (const skill of keepList || []) {
-      const hits = (skill.keywords || []).filter((kw) => hasKeyword(words, kw)).length;
+      const hits = (skill.keywords || []).filter((kw) => HANGUL.test(kw)
+        ? ko && flat.includes(squash(kw))
+        : en && hasKeyword(words, kw)).length;
       if (hits > bestHits) { best = skill.name; bestHits = hits; }
     }
     return best;
   }
 
-  const STYLE = `
+  const STYLE = `.n:lang(ko){word-break:keep-all;overflow-wrap:break-word}
     :host{all:initial}
     .n{position:fixed;right:24px;bottom:132px;z-index:2147483646;width:300px;box-sizing:border-box;
       font:15px/1.45 "Iowan Old Style",Palatino,Georgia,serif;color:#2b2118;padding:16px 18px 14px}
@@ -91,7 +99,7 @@
     h2{font:700 24px/1.1 "Firsthand Gaegu","Chalkboard SE","Comic Sans MS",cursive;margin:0 22px 6px 0}
     p{margin:0 0 10px}
     .row{display:flex;gap:8px;flex-wrap:wrap}
-    button{font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer;color:#2b2118;background:#fffaf0;border:1.8px solid #2b2118;
+    button{font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer;color:#2b2118;background:#fafdf6;border:1.8px solid #2b2118;
       border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:7px 12px}
     button.p{background:#e8603c;color:#fffaf0}
     .x{position:absolute;top:6px;right:10px;border:0;background:none;font-size:18px;padding:4px}
@@ -134,19 +142,42 @@
     } catch (e) {}
   }
 
-  function show(skill, onChoice) {
+  // The note's words. Kept here because content scripts can't import modules.
+  const WORDS = {
+    en: { close: "Close", start: "Start 2 minutes", notNow: "Not now", title: "Try first?", before: "This looks like ", after: ", one of the skills you want to keep. Give it 2 minutes on your own first?",
+      yours: "Your 2 minutes", jot: "Jot your own first attempt. You can send whenever you like.", up: "Time's up", nice: "Nice. If you still want help, send it. Asking after a try is how you keep the skill." },
+    ko: { close: "닫기", start: "2분 시작", notNow: "다음에", title: "먼저 해볼까요?", before: "", after: "처럼 보여요. 직접 지키고 싶은 실력이죠. 먼저 2분만 혼자 해볼까요?",
+      yours: "나만의 2분", jot: "먼저 직접 해본 것을 적어보세요. 보내는 건 언제든 괜찮아요.", up: "시간 끝", nice: "잘했어요. 그래도 도움이 필요하면 보내세요. 해보고 나서 묻는 게 실력을 지키는 방법이에요." },
+  };
+
+  // Korean letters for the note's hand-drawn font, loaded only when needed.
+  let koFontLoaded = false;
+  function loadKoFont() {
+    if (koFontLoaded || typeof FontFace === "undefined") return;
+    koFontLoaded = true;
+    try {
+      fetch(chrome.runtime.getURL("shared/fonts/gaegu-ko-700.woff2")).then((r) => r.arrayBuffer())
+        .then((buf) => new FontFace("Firsthand Gaegu", buf, { weight: "700", unicodeRange: "U+AC00-D7A3,U+3131-318E,U+3000-303F,U+FF01-FF5E" }).load())
+        .then((face) => document.fonts.add(face)).catch(() => {});
+    } catch (e) {}
+  }
+
+  /** `skill` is the name to show (already in the note's language); `lang` is "en" or "ko". */
+  function show(skill, onChoice, lang = "en") {
+    const w = WORDS[lang] || WORDS.en;
     loadFont();
+    if (lang === "ko") loadKoFont();
     const host = document.createElement("div");
     host.setAttribute("data-firsthand", "try-first");
     const root = host.attachShadow({ mode: "closed" });
     const style = document.createElement("style");
     style.textContent = STYLE;
-    const xBtn = h("button", { class: "x", "aria-label": "Close" }, "✕");
-    const go = h("button", { class: "p go" }, "Start 2 minutes");
-    const no = h("button", { class: "no" }, "Not now");
-    const box = h("div", { class: "n", role: "dialog", "aria-label": "Try first?" },
-      h("div", { class: "bg" }), xBtn, h("h2", {}, "Try first?"),
-      h("p", {}, "This looks like ", h("b", {}, skill), ", one of the skills you want to keep. Give it 2 minutes on your own first?"),
+    const xBtn = h("button", { class: "x", "aria-label": w.close }, "✕");
+    const go = h("button", { class: "p go" }, w.start);
+    const no = h("button", { class: "no" }, w.notNow);
+    const box = h("div", { class: "n", role: "dialog", "aria-label": w.title, lang },
+      h("div", { class: "bg" }), xBtn, h("h2", {}, w.title),
+      h("p", {}, w.before, h("b", {}, skill), w.after),
       h("div", { class: "row" }, go, no));
     root.append(style, waterFilter(), box);
 
@@ -159,18 +190,18 @@
     go.addEventListener("click", () => {
       choose("accepted");
       let left = 120;
-      const x2 = h("button", { class: "x", "aria-label": "Close" }, "✕");
+      const x2 = h("button", { class: "x", "aria-label": w.close }, "✕");
       const t = h("div", { class: "t", "aria-live": "polite" }, "2:00");
-      const note = h("p", {}, "Jot your own first attempt. You can send whenever you like.");
-      box.replaceChildren(h("div", { class: "bg" }), x2, h("h2", {}, "Your 2 minutes"), t, note);
+      const note = h("p", {}, w.jot);
+      box.replaceChildren(h("div", { class: "bg" }), x2, h("h2", {}, w.yours), t, note);
       x2.addEventListener("click", close);
       timer = setInterval(() => {
         left -= 1;
         t.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
         if (left <= 0) {
           clearInterval(timer);
-          t.textContent = "Time's up";
-          note.textContent = "Nice. If you still want help, send it. Asking after a try is how you keep the skill.";
+          t.textContent = w.up;
+          note.textContent = w.nice;
           setTimeout(close, 12000);
         }
       }, 1000);

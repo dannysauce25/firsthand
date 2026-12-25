@@ -6,8 +6,9 @@
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
 body{width:360px;padding:14px 16px 16px}
-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-header h1{font-size:30px;margin:0}
+header{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+header h1{font-size:30px;margin:0;white-space:nowrap}
+#today-label{white-space:nowrap}
 .today{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;align-items:center}
 .today svg{width:120px;height:auto;display:block}
 .temp{font:700 42px/1 var(--hand)}
@@ -17,37 +18,49 @@ header h1{font-size:30px;margin:0}
 .tab-ok{font-size:14px;color:var(--mute);margin:0 0 8px}.tab-ok.bad{color:#a3402a}
 nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
 .pause{text-align:center;margin:10px 0 0}
+.first-week h2{font-size:24px;margin:0 0 2px}.first-week p{margin:0}
+.days{display:flex;gap:7px;margin:8px 0 4px}
+.days span{width:16px;height:16px;border:1.6px solid var(--ink);border-radius:60% 40% 55% 45%/45% 60% 40% 55%;background:var(--panel)}
+.days span.done{background:var(--teal)}.days span.today{background:var(--mustard)}
+.feedback{text-align:center;margin:2px 0 0}
 .paused-banner{font:700 18px var(--hand);background:var(--teal);padding:4px 12px;border-radius:var(--wobble);margin:0 0 10px;text-align:center}
 </style>
 </head>
 <body>
-<header><h1>firsthand, <span class="byline">by daniel</span></h1><span class="note" id="today-label"></span></header>
+<header><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span class="note" id="today-label"></span></header>
 <p class="tab-ok" id="tab-status" hidden></p>
 <div class="card" id="off-card" hidden>
-  <p><b>Firsthand is off.</b> It saves nothing until you see what it keeps and turn it on.</p>
-  <button class="primary" id="turn-on">See what it saves</button>
+  <p data-i18n><b>Firsthand is off.</b> It saves nothing until you see what it keeps and turn it on.</p>
+  <button class="primary" id="turn-on" data-i18n>See what it saves</button>
 </div>
-<p class="paused-banner" id="paused" hidden>Paused until tomorrow. Nothing is being recorded.</p>
+<p class="paused-banner" id="paused" hidden data-i18n>Paused until tomorrow. Nothing is being recorded.</p>
+<div class="card first-week" id="first-week" hidden>
+  <h2 id="fw-title">The water's still cool.</h2>
+  <p id="fw-text">Your first week starts now.</p>
+  <div class="days" id="fw-days" role="img"></div>
+  <p class="note" id="fw-day"></p>
+</div>
 <div class="card">
   <div class="today">
     <div id="pot"></div>
     <div>
-      <div class="label">Your water</div>
+      <div class="label" data-i18n>Your water</div>
       <div class="temp" id="temp">–</div>
-      <div class="amount" id="today-detail">No chats yet today.</div>
+      <div class="amount" id="today-detail"></div>
     </div>
   </div>
 </div>
 <div class="card" id="checkin-card">
-  <h2 style="font-size:24px">Yesterday, a quick check-in</h2>
+  <h2 style="font-size:24px" data-i18n>Yesterday, a quick <span style="white-space:nowrap">check-in</span></h2>
   <div id="checkin"></div>
 </div>
 <div class="card" id="setup-card" hidden>
-  <p><b>Pick your keep-list first.</b> Choose up to 3 skills you want to keep doing yourself.</p>
-  <button class="primary" id="setup">Set up</button>
+  <p data-i18n><b>Pick your keep-list first.</b> Choose up to 3 skills you want to keep doing yourself.</p>
+  <button class="primary" id="setup" data-i18n>Set up</button>
 </div>
-<nav><button id="open-report">This week</button><button id="open-settings">Settings</button></nav>
+<nav><button id="open-report" data-i18n>This week</button><button id="open-settings" data-i18n>Settings</button></nav>
 <p class="pause"><button class="link" id="pause">Pause for today</button> <span class="note" id="pause-note"></span></p>
+<p class="feedback"><button class="link" id="feedback" data-i18n>How's it going? Tell daniel</button></p>
 <script type="module" src="popup.js"></script>
 </body>
 </html>

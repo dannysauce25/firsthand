@@ -44,14 +44,14 @@ test("chats outside the keep-list count less", () => {
   assert.ok(outsideHanded.temp < inside.temp);
 });
 
-test("lots of evidence gives a plain number; some gives ≈", () => {
+test("the number is always plain; approx only marks a wide range", () => {
   const many = temperature(repeat(60, (_, i) => mk(i % 2, 1 - (i % 2))), asOf);
   assert.equal(many.warmingUp, false);
   assert.equal(many.approx, false);
   assert.equal(formatTemp(many), `${many.temp}°`);
   const some = temperature(repeat(6, (_, i) => mk(i % 2, 1 - (i % 2))), asOf);
   assert.equal(some.approx, true);
-  assert.match(formatTemp(some), /^≈\d+°$/);
+  assert.match(formatTemp(some), /^\d+°$/, "no ≈ sign");
   assert.equal(tempChange(many, some), many.temp - some.temp);
   assert.equal(tempChange(many, temperature([mk(1, 0)], asOf)), null);
 });

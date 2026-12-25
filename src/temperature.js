@@ -14,7 +14,8 @@
 // are in the design doc linked from the README. Every constant below is a
 // first guess, to be refit with pilot data.
 
-import { TAGS, classify, fitWeights } from "./classify.js";
+import { TAGS, classify, fitWeights, skillLabel } from "./classify.js";
+import { t } from "./i18n.js";
 
 export const HALF_LIFE_DAYS = 7;  // last week counts half as much as yesterday
 export const KAPPA = 0.3;         // a chat outside the keep-list counts 0.3 of one inside it (a value judgment)
@@ -95,11 +96,11 @@ export function temperature(classified, asOf) {
   };
 }
 
-/** "–", "Warming up", "≈40°" or "40°" for a temperature() result. */
-export function formatTemp(t) {
-  if (!t) return "–";
-  if (t.warmingUp) return "Warming up";
-  return `${t.approx ? "≈" : ""}${t.temp}°`;
+/** "–", "Warming up" or "40°" for a temperature() result. Always a plain number (no "≈"). */
+export function formatTemp(temp) {
+  if (!temp) return "–";
+  if (temp.warmingUp) return t("Warming up");
+  return `${temp.temp}°`;
 }
 
 /** Degrees of change between two temperatures, or null if either can't be read yet. */
@@ -155,15 +156,16 @@ export function pickCheckinChats(chats, settings, day, max = 3) {
 }
 
 const CAUSE_WORDS = {
-  offload: "were handed over without a first try",
-  reflex: "were asked out of habit",
-  defer: "handed a decision to AI",
+  offload: "{n} of {total} chats were handed over without a first try.",
+  reflex: "{n} of {total} chats were asked out of habit.",
+  defer: "{n} of {total} chats handed a decision to AI.",
 };
 
 const NUDGES = {
-  offload: (skill) => `Today: give your next ${skill || "keep-list"} task five minutes on your own before you ask.`,
-  reflex: () => "Today: before opening a chat, guess the answer first. Ask only if your guess feels shaky.",
-  defer: () => "Today: write down your own answer to the decision before asking anyone, AI included.",
+  offload: (skill) => (skill ? t("Today: give your next {skill} task five minutes on your own before you ask.", { skill: skillLabel(skill) })
+    : t("Today: give your next keep-list task five minutes on your own before you ask.")),
+  reflex: () => t("Today: before opening a chat, guess the answer first. Ask only if your guess feels shaky."),
+  defer: () => t("Today: write down your own answer to the decision before asking anyone, AI included."),
 };
 
 /** The text of the morning notice about `day`, or null if there were no chats. */
@@ -174,20 +176,20 @@ export function morningNotice(chats, settings, day) {
   const before = summarizeDay(chats, settings, previousDay(day), all);
 
   const diff = tempChange(today.temp, before.temp);
-  const change = diff == null ? "" : diff === 0 ? " (same as the day before)" : diff < 0 ? ` (down ${-diff}°)` : ` (up ${diff}°)`;
-  const title = `Yesterday's water: ${today.temp.warmingUp ? "warming up" : formatTemp(today.temp)}${change}`;
+  const change = diff == null ? "" : diff === 0 ? t(" (same as the day before)") : diff < 0 ? t(" (down {n}°)", { n: -diff }) : t(" (up {n}°)", { n: diff });
+  const title = t("Yesterday's water: {temp}", { temp: today.temp.warmingUp ? t("warming up") : formatTemp(today.temp) }) + change;
 
   let cause;
   if (today.topSkill) {
     const [skill, n] = today.topSkill;
-    cause = `${n} ${skill} chat${n > 1 ? "s" : ""} with no first try.`;
+    cause = t(n === 1 ? "{n} {skill} chat with no first try." : "{n} {skill} chats with no first try.", { n, skill: skillLabel(skill) });
   } else if (today.mainCause) {
     const n = today.counts[today.mainCause];
-    cause = `${n} of ${today.count} chats ${CAUSE_WORDS[today.mainCause]}.`;
+    cause = t(CAUSE_WORDS[today.mainCause], { n, total: today.count });
   } else {
-    cause = `${today.count} chat${today.count > 1 ? "s" : ""}, none handed over. Cool water.`;
+    cause = t(today.count === 1 ? "{n} chat, none handed over. Cool water." : "{n} chats, none handed over. Cool water.", { n: today.count });
   }
-  const nudge = today.mainCause ? NUDGES[today.mainCause](today.topSkill && today.topSkill[0]) : "Keep it up.";
+  const nudge = today.mainCause ? NUDGES[today.mainCause](today.topSkill && today.topSkill[0]) : t("Keep it up.");
   return { title, message: `${cause} ${nudge}` };
 }
 

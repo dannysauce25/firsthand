@@ -1,6 +1,6 @@
 # Firsthand
 
-A Chrome extension that notices how you use ChatGPT, Claude and Gemini.ai, guesses whether each chat was
+A Chrome extension that notices how you use ChatGPT, Claude, Gemini and Grok, guesses whether each chat was
 **augment, delegate, reflex, offload** (or **defer**, off by default), asks you about at most 3 of
 yesterday's chats each morning, and shows the frog's water temperature. Cooler is better.
 
@@ -16,7 +16,7 @@ type, never the AI's replies.
 5. A 30-second tour opens over an example week (skip it any time). Then pick up to 3 skills for your keep-list.
 6. Pin the frog icon (puzzle-piece menu → pin).
 
-Then use ChatGPT, Claude or Gemini as usual. After your first message, click the frog icon: the site's dot
+Then use ChatGPT, Claude, Gemini or Grok as usual. After your first message, click the frog icon: the site's dot
 should be green. **If it stays grey after you send a message, capture is broken on that site.**
 Tell whoever gave you the extension, and include the site name.
 
@@ -77,11 +77,11 @@ No build step. Plain JavaScript; edit a file, then press the reload arrow on `ch
 | `src/temperature.js` | Temperature, daily and weekly summaries, notice text (pure, tested) |
 | `shared/` | Styles, the check-in component, small helpers |
 | `popup/`, `report/`, `options/` | The three pages |
-| `tests/` | `npm test`: unit tests (Node 20+, no installs). `npm run test:e2e`: loads the real extension in Chromium against stand-in ChatGPT, Claude and Gemini pages (needs Playwright) |
+| `tests/` | `npm test`: unit tests (Node 20+, no installs). `npm run test:e2e`: loads the real extension in Chromium against stand-in ChatGPT, Claude, Gemini and Grok pages (needs Playwright) |
 
 ## Known limits of v0.1
 
-- Tested end to end in Chrome against stand-in pages shaped like ChatGPT, Claude and Gemini.ai, **not yet on
+- Tested end to end in Chrome against stand-in pages shaped like ChatGPT, Claude, Gemini and Grok, **not yet on
   the live sites**. The first real-world check is the green dots.
 - Only chats where you send a message in this browser are counted. Phone apps and other browsers
   are invisible, so treat the numbers as a lower bound.

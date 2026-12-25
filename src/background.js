@@ -6,8 +6,10 @@
 //   3. Show how many check-in questions are waiting on the toolbar icon.
 //   4. Open the setup page the first time the extension is installed.
 
-import { applyUpdate, mergeChats, isRecording, getSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
+import { applyUpdate, mergeChats, isRecording, getSettings, saveSettings, getChats, updateChats, updateChat, sanitizeUpdate, validKey, fromChatTab, fromExtensionPage, pruneOldText } from "./store.js";
 import { dayKey, previousDay, morningNotice, pickCheckinChats } from "./temperature.js";
+import { t, setLang, resolveUiLang } from "./i18n.js";
+import { withKoreanKeywords } from "./classify.js";
 
 // ---- 1. Saving --------------------------------------------------------------
 // Who may send what: chat tabs may only report observations; only our own
@@ -81,8 +83,10 @@ async function handleMessage(msg) {
       return { ok: true };
     }
     case "delete-everything": {
+      // Everything: chats, answers, keep-list, settings and consent. Like a fresh install.
       await updateChats(() => ({}));
-      await chrome.storage.local.remove("health");
+      await chrome.storage.local.clear();
+      await scheduleMorningAlarm();
       await refreshBadge();
       return { ok: true };
     }
@@ -117,6 +121,7 @@ async function scheduleMorningAlarm() {
 
 async function showMorningNotice(force = false) {
   const [chats, settings] = await Promise.all([getChats(), getSettings()]);
+  setLang(resolveUiLang(settings.uiLang));
   const yesterday = previousDay(dayKey(Date.now()));
   const notice = morningNotice(chats, settings, yesterday);
   const isSunday = new Date().getDay() === 0;
@@ -127,15 +132,15 @@ async function showMorningNotice(force = false) {
       type: "basic",
       iconUrl: chrome.runtime.getURL("icons/icon128.png"),
       title: notice.title,
-      message: notice.message + (waiting ? ` Tap for ${waiting} quick question${waiting > 1 ? "s" : ""}.` : "") + (isSunday ? " Your weekly card is ready." : ""),
+      message: notice.message + (waiting ? " " + t(waiting === 1 ? "Tap for 1 quick question." : "Tap for {n} quick questions.", { n: waiting }) : "") + (isSunday ? " " + t("Your weekly card is ready.") : ""),
       priority: 1,
     });
   } else if (force) {
     chrome.notifications.create("morning", {
       type: "basic",
       iconUrl: chrome.runtime.getURL("icons/icon128.png"),
-      title: "No chats yesterday",
-      message: "Nothing to report. The water is cool.",
+      title: t("No chats yesterday"),
+      message: t("Nothing to report. The water is cool."),
     });
   }
 }
@@ -170,6 +175,10 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await scheduleMorningAlarm();
   await refreshBadge();
   const settings = await getSettings();
+  if (!settings.koKeywords) {
+    // Korean support arrived: give saved preset skills their Korean keywords, once.
+    await saveSettings({ ...settings, keepList: withKoreanKeywords(settings.keepList), choreList: withKoreanKeywords(settings.choreList), koKeywords: true });
+  }
   if (details.reason === "install") {
     chrome.tabs.create({ url: chrome.runtime.getURL("report/report.html?tour=1") });
   } else if (!settings.consentAt) {

@@ -102,3 +102,11 @@ test("real timestamps (today's date) are kept; nonsense times are dropped", () =
   assert.equal(bad.set, undefined, "far future dropped");
   assert.equal(bad.setOnce, undefined, "1970 dropped");
 });
+
+test("runs on exactly four AI chat sites", () => {
+  const m = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
+  const hosts = ["https://chatgpt.com/*", "https://claude.ai/*", "https://gemini.google.com/*", "https://grok.com/*"];
+  assert.deepEqual(m.content_scripts.flatMap((c) => c.matches).sort(), hosts.sort());
+  assert.deepEqual(m.web_accessible_resources.flatMap((w) => w.matches).sort(), hosts.sort());
+  assert.equal(m.host_permissions, undefined);
+});

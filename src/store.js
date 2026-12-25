@@ -10,6 +10,7 @@
 //     firstMsg, firstMsgLen, firstPasteChars, msgCount, pasteChars, copyChars,
 //     activeMs, nudge,
 //     self: { skill, triedFirst, glad, at } | undefined, checkinSkipped }
+import { defaultChatLangs, resolveUiLang } from "./i18n.js";
 
 export const DEFAULT_SETTINGS = {
   keepList: [],
@@ -21,7 +22,24 @@ export const DEFAULT_SETTINGS = {
   pausedUntil: 0,   // while Date.now() < this, nothing is recorded
   tryFirst: false,  // the optional "Try first?" note
   consentAt: 0,     // when you said yes on the welcome page; nothing is recorded before that
+  uiLang: "auto",   // "auto" (the computer's language), "en" or "ko"
+  chatLangs: null,  // languages your chats are in, e.g. ["ko", "en"]; null = from uiLang
+  koKeywords: false, // preset skills have their Korean keywords (added once, on update)
+  startedAt: 0,     // the first time you turned it on: day 1 of your first week
 };
+
+/** Where "How's it going?" in the popup goes. Replace before sharing the store link. */
+export const FEEDBACK_URL = "https://forms.gle/REPLACE-WITH-FIRSTHAND-FEEDBACK-FORM";
+
+/** Day 1 to 7 of your first week, or 0 once it's over (or before you turn it on). */
+export function firstWeekDay(settings, now = Date.now()) {
+  const start = settings.startedAt || settings.consentAt;
+  if (!start) return 0;
+  const a = new Date(start); a.setHours(0, 0, 0, 0);
+  const b = new Date(now); b.setHours(0, 0, 0, 0);
+  const day = Math.round((b - a) / 86400000) + 1;
+  return day >= 1 && day <= 7 ? day : 0;
+}
 
 /** Midnight tonight, local time: "pause for today" lasts until then. */
 export function endOfToday(now = Date.now()) {
@@ -70,7 +88,10 @@ export function mergeChats(older, newer) {
 
 export async function getSettings() {
   const { settings } = await chrome.storage.local.get("settings");
-  return { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  const merged = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  // Not chosen yet: listen for the languages that go with Firsthand's own.
+  if (!Array.isArray(merged.chatLangs) || !merged.chatLangs.length) merged.chatLangs = defaultChatLangs(resolveUiLang(merged.uiLang));
+  return merged;
 }
 
 export async function saveSettings(settings) {
@@ -111,9 +132,10 @@ export function updateChat(key, fn) {
 
 /** The chat sites and their hosts. Must match src/sites.js (a test checks). */
 export const SITE_HOSTS = {
-  chatgpt: ["chatgpt.com", "chat.openai.com"],
+  chatgpt: ["chatgpt.com"],
   claude: ["claude.ai"],
   gemini: ["gemini.google.com"],
+  grok: ["grok.com"],
 };
 
 export const TEXT_RETENTION_DAYS = 60; // after this, message text and titles are deleted; counts stay
