@@ -2,6 +2,7 @@
   "name": "firsthand",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Firsthand Chrome extension. No build step: load this folder in chrome://extensions.",
   "scripts": {

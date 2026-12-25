@@ -19,10 +19,13 @@ The question behind every label is: **whose thinking is in the message?**
 
 - `examples.jsonl`: 602 made-up messages. `batch1` labels were corrected by hand; `batch2` ones
   follow the same rules but nobody has checked them.
-- `web-examples.jsonl`: 364 real first messages that people sent to ChatGPT, cut to 300 characters,
+- `web-examples.jsonl`: 350 real first messages that people sent to ChatGPT, cut to 300 characters,
   with rules picked by Claude and not checked by a person. They come from
   [WildChat-1M](https://huggingface.co/datasets/allenai/WildChat-1M) by the Allen Institute for AI,
   under the [ODC-BY licence](https://opendatacommons.org/licenses/by/1-0/), so keep this credit.
+  The model in `src/model-data.js`, and every test result reported for it, used 364. Another 14 were
+  then taken out because they include details about people, so training again gives a slightly
+  different model.
 - `rules.json`: which label each rule gives.
 - `set-aside.jsonl`: messages whose label wasn't clear. Not used.
 - `real/`: private, ignored by git. Never train on it.
