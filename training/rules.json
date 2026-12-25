@@ -1,0 +1,23 @@
+{
+ "check": "mine",
+ "hint": "mine",
+ "think": "mine",
+ "practice": "mine",
+ "explain": "mine",
+ "argue": "outsourced",
+ "write": "outsourced",
+ "solve": "outsourced",
+ "codebig": "outsourced",
+ "polish": "outsourced",
+ "summary": "outsourced",
+ "head": "outsourced",
+ "personal": "outsourced",
+ "decide": "outsourced",
+ "ideas": "outsourced",
+ "codesmall": "chore",
+ "email": "chore",
+ "convert": "chore",
+ "grammar": "chore",
+ "fact": "mine",
+ "admin": "chore"
+}

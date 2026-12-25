@@ -39,6 +39,7 @@ function keys() {
   const classify = fs.readFileSync(path.join(ROOT, "src/classify.js"), "utf8");
   for (const m of classify.matchAll(/(?:label|example|meaning): ("(?:[^"\\]|\\.)*")/g)) out.add(unq(m[1]));
   for (const m of classify.matchAll(/rules\("\w+", [\d.]+, ("(?:[^"\\]|\\.)*")\)/g)) out.add(unq(m[1]));
+  for (const m of classify.matchAll(/found\([^"]*(?:"\w+"[^"]*)+, ("(?:[^"\\]|\\.)*")\)/g)) out.add(unq(m[1]));
   for (const m of classify.matchAll(/why: chat\.self\.override \? ("(?:[^"\\]|\\.)*") : ("(?:[^"\\]|\\.)*")/g)) { out.add(unq(m[1])); out.add(unq(m[2])); }
   for (const m of classify.matchAll(/(\w+) && ("(?:[^"\\]|\\.)*")/g)) if (/^(doIt|bigPaste|quick)$/.test(m[1])) out.add(unq(m[2]));
   out.add(" and ");
