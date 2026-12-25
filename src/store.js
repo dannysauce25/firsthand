@@ -25,7 +25,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 /** The feedback form behind "How's it going?" in the popup. Empty = the link is hidden. */
-export const FEEDBACK_URL = "";
+export const FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSedG7bMASu_1D_5ByMj4wCNlDgZ2GfX9QuozaD19x5IIBC5VA/viewform";
 
 /** Day 1 to 7 of your first week, or 0 once it's over (or before you turn it on). */
 export function firstWeekDay(settings, now = Date.now()) {

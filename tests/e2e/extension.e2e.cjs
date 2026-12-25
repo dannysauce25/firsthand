@@ -826,8 +826,11 @@ test("popup: first-week card and feedback link; settings: delete asks first, the
   await popup.waitForSelector("#first-week:not([hidden])");
   assert.equal(await popup.textContent("#fw-day"), "Day 3 of 7");
   assert.equal(await popup.locator("#fw-days span.done").count(), 2);
-  assert.ok(await popup.isHidden("#feedback"), "no form link set, so no dead link");
-  await popup.close();
+  await context.route(/^https:\/\/docs\.google\.com\//, (r) => r.fulfill({ contentType: "text/html", body: "<title>form</title>" }));
+  const [form] = await Promise.all([context.waitForEvent("page"), popup.click("#feedback")]);
+  await form.waitForURL(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/); // nothing added to the address
+  await form.close();
+  if (!popup.isClosed()) await popup.close();
 
   const opts = await context.newPage();
   await opts.goto(`chrome-extension://${extId}/options/options.html`);
