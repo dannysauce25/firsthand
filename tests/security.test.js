@@ -9,10 +9,10 @@ test("only known, well-typed fields from a chat tab are kept", () => {
   const clean = sanitizeUpdate({
     type: "chat-update", key: "claude:abc-1", site: "claude",
     set: { title: "Hi", url: "https://claude.ai/chat/abc-1", self: { skill: "Math", triedFirst: true, glad: "yes" } },
-    setOnce: { firstMsg: "x".repeat(501), firstMsgLen: 501, thinkMs: null },
+    setOnce: { firstMsg: "x".repeat(501), firstSendAt: 1766000000000, thinkMs: 900 },
     inc: { msgCount: 1, activeMs: -5, copyChars: Infinity, wordsTyped: 3, evil: 1 },
   });
-  assert.deepEqual(clean, { set: { title: "Hi", url: "https://claude.ai/chat/abc-1" }, setOnce: { firstMsgLen: 501, thinkMs: null }, inc: { msgCount: 1 } });
+  assert.deepEqual(clean, { set: { title: "Hi", url: "https://claude.ai/chat/abc-1" }, setOnce: { firstSendAt: 1766000000000 }, inc: { msgCount: 1 } });
 });
 
 test("a chat tab can't forge a check-in answer or rename fields", () => {
@@ -94,10 +94,9 @@ test("the shareable card escapes user text and never includes chat titles", () =
 
 test("real timestamps (today's date) are kept; nonsense times are dropped", () => {
   const now = Date.now();
-  const clean = sanitizeUpdate({ key: "chatgpt:x", site: "chatgpt", set: { lastSendAt: now }, setOnce: { openedAt: now - 5000, firstSendAt: now } });
+  const clean = sanitizeUpdate({ key: "chatgpt:x", site: "chatgpt", set: { lastSendAt: now }, setOnce: { firstSendAt: now } });
   assert.equal(clean.set.lastSendAt, now, "a send today is saved (this was silently dropped before)");
   assert.equal(clean.setOnce.firstSendAt, now);
-  assert.equal(clean.setOnce.openedAt, now - 5000);
   const bad = sanitizeUpdate({ key: "chatgpt:x", site: "chatgpt", set: { lastSendAt: now + 30 * 864e5 }, setOnce: { firstSendAt: 5 } });
   assert.equal(bad.set, undefined, "far future dropped");
   assert.equal(bad.setOnce, undefined, "1970 dropped");

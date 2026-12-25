@@ -2,9 +2,7 @@
 //
 // It watches YOUR side of the conversation only:
 //   - the message you type, at the moment you press send
-//   - how much you paste into the message box, and how much you copy out
 //   - the chat's title and address
-//   - how long you spent on a new chat before your first send ("think time")
 //   - how long the chat tab was in front of you and in use ("active time")
 //
 // It never reads the AI's replies, and it never sends anything over the
@@ -28,9 +26,7 @@
   // ---- State for the chat that is open in this tab ----------------------
   let chatId = Sites.chatIdFromPath(siteId, location.pathname);
   let pendingKey = null;          // used for a new chat until it gets an id
-  let openedAt = Date.now();      // when this (new) chat page was opened
   let sentInThisChat = 0;         // sends since this chat was opened in this tab
-  let pasteSinceLastSend = 0;     // characters pasted into the box before sending
   let lastSendHandledAt = 0;      // so Enter + button click don't count twice
 
   /** Storage key for the current chat. */
@@ -47,12 +43,6 @@
     } catch (e) {
       // The extension was reloaded while this tab stayed open. Nothing to do.
     }
-  }
-
-  function reportHealth(ok, detail) {
-    try {
-      chrome.runtime.sendMessage({ type: "health", site: siteId, ok, detail, at: Date.now() });
-    } catch (e) {}
   }
 
   // ---- Finding the message box -------------------------------------------
@@ -170,28 +160,10 @@
     closeNudgeIfIdle();
     snoozed = false; // sent: the next message gets a fresh look
 
-    const isFirstSendOfNewChat = sentInThisChat === 0 && !chatId;
     sentInThisChat += 1;
 
-    const update = { inc: { msgCount: 1, pasteChars: pasteSinceLastSend }, set: { lastSendAt: now, url: location.href } };
-    if (isFirstSendOfNewChat) {
-      const thinkMs = now - openedAt;
-      update.setOnce = {
-        openedAt,
-        firstSendAt: now,
-        // Over 30 minutes means the tab was just left open; don't trust it.
-        thinkMs: thinkMs <= 30 * 60 * 1000 ? thinkMs : null,
-        firstMsg: text.slice(0, 500),
-        firstMsgLen: text.length,
-        firstPasteChars: pasteSinceLastSend,
-      };
-    } else {
-      // An existing chat: only fill these if this is the first send we've seen.
-      update.setOnce = { firstSendAt: now, firstMsg: text.slice(0, 500), firstMsgLen: text.length, firstPasteChars: pasteSinceLastSend };
-    }
-    pasteSinceLastSend = 0;
-    report(update);
-    reportHealth(true, `captured a send (${via})`);
+    // firstSendAt and firstMsg are kept only from the first send we see in a chat.
+    report({ inc: { msgCount: 1 }, set: { lastSendAt: now, url: location.href }, setOnce: { firstSendAt: now, firstMsg: text.slice(0, 500) } });
     debug("send recorded via", via, "chat", currentKey());
   }
 
@@ -230,7 +202,7 @@
     }
     const composer = findComposer(button);
     if (!composer) {
-      if (e.type === "click") reportHealth(false, "send button clicked but no message box found");
+      if (e.type === "click") debug("send button clicked but no message box found");
       return;
     }
     handleSend(composer, null, "button");
@@ -271,20 +243,6 @@
     handleSend(box, saved, "box emptied");
   }, 400);
 
-  // Pasting into the message box.
-  window.addEventListener("paste", (e) => {
-    if (!isComposer(e.target) && !isComposer(document.activeElement)) return;
-    const pasted = (e.clipboardData && e.clipboardData.getData("text")) || "";
-    pasteSinceLastSend += pasted.length;
-  }, true);
-
-  // Copying text out of the page (usually the AI's answer). We count
-  // characters only; we don't keep what was copied.
-  window.addEventListener("copy", () => {
-    const copied = String(window.getSelection() || "");
-    if (copied.length > 0) report({ inc: { copyChars: copied.length } });
-  }, true);
-
   // ---- Watching the address and title ------------------------------------
   // Both sites are single-page apps: the URL changes without a page load.
   // Checking once a second is simple and survives site redesigns.
@@ -308,9 +266,7 @@
         flushActive();
         chatId = newId;
         pendingKey = null;
-        openedAt = Date.now();
         sentInThisChat = 0;
-        pasteSinceLastSend = 0;
         lastTitle = null;
         lastText = "";
         snoozed = false;
@@ -377,10 +333,8 @@
       return;
     }
     if (!skill || snoozed) return;
-    const keyAtShow = currentKey();
     nudge = globalThis.FirsthandNudge.show(skillName(skill, lang), (choice) => {
       if (choice === "dismissed") { nudge = null; snoozed = true; }
-      try { chrome.runtime.sendMessage({ type: "chat-update", key: keyAtShow, site: siteId, setOnce: { nudge: choice } }); } catch (err) {}
     }, lang);
   }
 
@@ -428,15 +382,12 @@
     });
   } catch (e) {}
 
-  // Capture health: a few seconds after the page loads, make sure the message
-  // box can be found. If not, the popup shows a red warning for this site.
+  // A few seconds after the page loads, find the message box so the first
+  // keystroke is recognised. Nothing is saved; the popup asks this tab live.
   const checkHealth = () => setTimeout(() => {
     debug("health check:", findComposer() ? "message box found " + describe(findComposer()) : "no message box found");
-    if (findComposer()) reportHealth(true, "message box found");
-    else {
-      const box = [...document.querySelectorAll("textarea, [contenteditable]")].map(editableRoot).find((b) => b && b.offsetParent && composerFor(b));
-      if (box) reportHealth(true, "message box found");
-      else if (!location.pathname.match(/login|signin|auth/i)) reportHealth(false, "can't find the message box");
+    if (!findComposer()) {
+      [...document.querySelectorAll("textarea, [contenteditable]")].map(editableRoot).find((b) => b && b.offsetParent && composerFor(b));
     }
   }, 6000);
   if (document.readyState === "complete") checkHealth();
