@@ -75,7 +75,10 @@ encrypted, so anyone who can use your Chrome profile can see it.
 
 ## Try it
 
-The Chrome Web Store version isn't out yet. To run it from here:
+**[Add Firsthand to Chrome](https://chromewebstore.google.com/detail/firsthand/dfpioelnakmflckljfaplhbbchcdnnao)**
+from the Chrome Web Store.
+
+To run the code yourself instead:
 
 1. Press **Code → Download ZIP** above and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
