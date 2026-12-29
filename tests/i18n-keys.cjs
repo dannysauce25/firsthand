@@ -48,7 +48,9 @@ function keys() {
   for (const f of html) {
     const src = fs.readFileSync(f, "utf8");
     for (const inner of i18nElements(src)) out.add(inner.trim().replace(/\s+/g, " "));
-    for (const m of src.matchAll(/placeholder="([^"]+)"[^>]*data-i18n-attr/g)) out.add(m[1]);
+    for (const [tag, attrs] of src.matchAll(/<[^>]*\sdata-i18n-attr="([^"]+)"[^>]*>/g)) {
+      for (const a of attrs.split(",")) out.add(tag.match(new RegExp(`\\s${a}="([^"]+)"`))[1]);
+    }
   }
   return [...out].filter(Boolean).sort();
 }

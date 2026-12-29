@@ -335,7 +335,7 @@
     if (!skill || snoozed) return;
     nudge = globalThis.FirsthandNudge.show(skillName(skill, lang), (choice) => {
       if (choice === "dismissed") { nudge = null; snoozed = true; }
-    }, lang);
+    }, lang, !!s.dark);
   }
 
   let explained = null;

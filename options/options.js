@@ -3,9 +3,12 @@ import { getSettings, saveSettings, getChats } from "../src/store.js";
 import { SKILL_PRESETS, CHORE_PRESETS, skillLabel, keywordsFor } from "../src/classify.js";
 import { t, initLang, setLang, resolveUiLang, applyI18n, defaultChatLangs, locale, systemLang } from "../src/i18n.js";
 import { el } from "../shared/checkin.js";
+import { initTheme } from "../shared/theme.js";
 import { installFilters, frogPot } from "../shared/art.js";
 
-initLang(await getSettings());
+const saved = await getSettings();
+initTheme(saved);
+initLang(saved);
 installFilters();
 document.getElementById("welcome-pot").append(frogPot(15, { title: t("A frog relaxing in cool water") }));
 
@@ -13,6 +16,10 @@ const $ = (id) => document.getElementById(id);
 const MAX_SKILLS = 3;
 const MAX_CHORES = 6;
 let settings;
+// Dark mode is saved by its own button; keep this page's copy of the settings in step.
+chrome.storage.onChanged.addListener((changes) => {
+  if (settings && changes.settings) settings.dark = !!(changes.settings.newValue && changes.settings.newValue.dark);
+});
 
 function flash(id, text = t("Saved")) {
   $(id).textContent = text;

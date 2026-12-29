@@ -781,6 +781,42 @@ test("Save image downloads a 1080 x 1920 PNG of the weekly card", async () => {
   await page.close();
 });
 
+test("dark mode: one button switches every page, is remembered, and other settings survive", async () => {
+  const theme = (p) => p.evaluate(() => document.documentElement.dataset.theme || "light");
+  const paper = (p) => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const settingsPage = await context.newPage();
+  await settingsPage.goto(`chrome-extension://${extId}/options/options.html`);
+  await settingsPage.waitForSelector("#theme svg");
+  const report = await context.newPage();
+  await report.goto(`chrome-extension://${extId}/report/report.html`);
+  await report.waitForSelector("#theme svg");
+  assert.equal(await theme(report), "light", "light unless you choose dark");
+  const lightPaper = await paper(report);
+  await report.click("#theme");
+  assert.ok(await waitFor(async () => (await theme(report)) === "dark"));
+  assert.equal(await report.getAttribute("#theme", "aria-checked"), "true");
+  assert.notEqual(await paper(report), lightPaper);
+  assert.ok(await waitFor(async () => (await theme(settingsPage)) === "dark"), "an open page follows");
+  // Changing something else on that already-open page must not undo it.
+  const { settings: before } = await storage();
+  await settingsPage.click("#store-msg");
+  assert.ok(await waitFor(async () => (await storage()).settings.storeFirstMsg === false));
+  assert.equal((await storage()).settings.dark, true);
+  await settingsPage.click("#store-msg");
+  assert.ok(await waitFor(async () => (await storage()).settings.storeFirstMsg === true));
+  assert.deepEqual((await storage()).settings.keepList, before.keepList);
+  // A page opened later is dark before its own script runs, so it never flashes white.
+  const popup = await context.newPage();
+  await popup.route("**/popup.js", (r) => r.abort());
+  await popup.goto(`chrome-extension://${extId}/popup/popup.html`);
+  assert.equal(await theme(popup), "dark");
+  await popup.close();
+  await settingsPage.click("#theme");
+  assert.ok(await waitFor(async () => (await theme(report)) === "light"));
+  await report.close();
+  await settingsPage.close();
+});
+
 test("first-time tour: opens on install, steps through, saves nothing, can be skipped", async () => {
   assert.equal(tourOpenedOnInstall, true);
   const before = JSON.stringify((await storage()).chats);

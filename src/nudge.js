@@ -103,6 +103,10 @@
       border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:7px 12px}
     button.p{background:#e8603c;color:#fffaf0}
     .x{position:absolute;top:6px;right:10px;border:0;background:none;font-size:18px;padding:4px}
+    .dark{color:#ece6d6}
+    .dark .bg{background:radial-gradient(ellipse 120% 120% at 50% 50%,#2c402d 40%,#355238 100%);border-color:#ece6d6;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+    .dark button:not(.p,.x){background:#242c23;color:#ece6d6;border-color:#ece6d6}
+    .dark .p{border-color:#ece6d6}.dark .x{color:#ece6d6}
     .t{font:700 36px/1 "Firsthand Gaegu","Chalkboard SE","Comic Sans MS",cursive;margin:4px 0 8px}
     button:focus-visible{outline:2.5px dashed #e8603c;outline-offset:2px}`;
 
@@ -162,8 +166,8 @@
     } catch (e) {}
   }
 
-  /** `skill` is the name to show (already in the note's language); `lang` is "en" or "ko". */
-  function show(skill, onChoice, lang = "en") {
+  /** `skill` is the name to show (already in the note's language); `lang` is "en" or "ko"; `dark` follows Firsthand's dark mode. */
+  function show(skill, onChoice, lang = "en", dark = false) {
     const w = WORDS[lang] || WORDS.en;
     loadFont();
     if (lang === "ko") loadKoFont();
@@ -175,7 +179,7 @@
     const xBtn = h("button", { class: "x", "aria-label": w.close }, "✕");
     const go = h("button", { class: "p go" }, w.start);
     const no = h("button", { class: "no" }, w.notNow);
-    const box = h("div", { class: "n", role: "dialog", "aria-label": w.title, lang },
+    const box = h("div", { class: dark ? "n dark" : "n", role: "dialog", "aria-label": w.title, lang },
       h("div", { class: "bg" }), xBtn, h("h2", {}, w.title),
       h("p", {}, w.before, h("b", {}, skill), w.after),
       h("div", { class: "row" }, go, no));

@@ -7,12 +7,15 @@ const pill = (outcome) => el("span", { class: "tag", style: `background:${PLAIN[
 import { dayKey, previousDay, summarizeWeek, pickCheckinChats, classifyAll, formatTemp, tempChange } from "../src/temperature.js";
 import { usage, formatMinutes, conversationEquivalent, waterMood, skillTally } from "../src/quantity.js";
 import { renderCheckin, el, tagPill, labelChoices } from "../shared/checkin.js";
-import { installFilters, summaryCardMarkup, inlineFontCss, downloadCardPng, waterColor } from "../shared/art.js";
+import { installFilters, summaryCardMarkup, inlineFontCss, cardColorCss, downloadCardPng, waterColor } from "../shared/art.js";
+import { initTheme } from "../shared/theme.js";
 import { timeOfDay, siteLabel } from "../shared/format.js";
 import { startTour } from "../shared/tour.js";
 import { demoChats, demoSettings } from "../src/demo.js";
 
-initLang(await getSettings());
+const saved = await getSettings();
+initTheme(saved);
+initLang(saved);
 installFilters();
 const $ = (id) => document.getElementById(id);
 const dayName = (key, opts) => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(locale(), opts); };
@@ -170,7 +173,7 @@ $("save").addEventListener("click", async () => {
   const button = $("save");
   button.disabled = true;
   try {
-    await downloadCardPng(summaryCardMarkup(cardData, await inlineFontCss()), `firsthand-${dayKey(Date.now())}.png`);
+    await downloadCardPng(summaryCardMarkup(cardData, cardColorCss() + await inlineFontCss()), `firsthand-${dayKey(Date.now())}.png`);
   } finally {
     button.disabled = false;
   }

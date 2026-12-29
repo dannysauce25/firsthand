@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n>Firsthand · your week</title>
+<script src="../shared/theme-boot.js"></script>
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
 main{max-width:1000px;margin:0 auto;padding:28px 20px 72px}
 .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .top h1{font-size:34px;margin:0}
+.right{display:flex;align-items:center;gap:8px}
 .hero{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center;margin:12px 0 40px}
 #card svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(60,40,20,.14))}
 .story p{font:700 clamp(24px,3vw,32px)/1.2 var(--hand);max-width:22ch;margin-bottom:.7em}
@@ -38,7 +40,7 @@ th{font-weight:400;color:var(--mute)}
 </head>
 <body>
 <main>
- <div class="top"><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span class="note" id="range"></span></div>
+ <div class="top"><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span class="right"><span class="note" id="range"></span><button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" data-i18n-attr="aria-label,title"></button></span></div>
 
  <div class="hero">
   <div>

@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <title>Firsthand</title>
+<script src="../shared/theme-boot.js"></script>
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
 body{width:360px;padding:14px 16px 16px}
 header{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 header h1{font-size:30px;margin:0;white-space:nowrap}
-#today-label{white-space:nowrap}
+.right{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .today{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;align-items:center}
 .today svg{width:120px;height:auto;display:block}
 .temp{font:700 42px/1 var(--hand)}
 .temp.small{font-size:26px}
 .amount{font-size:14px;color:var(--mute);margin-top:4px}
-.problem{font-size:14px;color:#a3402a;margin:0 0 10px}
-.tab-ok{font-size:14px;color:var(--mute);margin:0 0 8px}.tab-ok.bad{color:#a3402a}
+.problem{font-size:14px;color:var(--bad);margin:0 0 10px}
+.tab-ok{font-size:14px;color:var(--mute);margin:0 0 8px}.tab-ok.bad{color:var(--bad)}
 nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
 .pause{text-align:center;margin:10px 0 0}
 .first-week h2{font-size:24px;margin:0 0 2px}.first-week p{margin:0}
@@ -23,11 +24,11 @@ nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
 .days span{width:16px;height:16px;border:1.6px solid var(--ink);border-radius:60% 40% 55% 45%/45% 60% 40% 55%;background:var(--panel)}
 .days span.done{background:var(--teal)}.days span.today{background:var(--mustard)}
 .feedback{text-align:center;margin:2px 0 0}
-.paused-banner{font:700 18px var(--hand);background:var(--teal);padding:4px 12px;border-radius:var(--wobble);margin:0 0 10px;text-align:center}
+.paused-banner{color:var(--on-color);font:700 18px var(--hand);background:var(--teal);padding:4px 12px;border-radius:var(--wobble);margin:0 0 10px;text-align:center}
 </style>
 </head>
 <body>
-<header><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span class="note" id="today-label"></span></header>
+<header><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span class="right"><span class="note" id="today-label"></span><button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" data-i18n-attr="aria-label,title"></button></span></header>
 <p class="tab-ok" id="tab-status" hidden></p>
 <div class="card" id="off-card" hidden>
   <p data-i18n><b>Firsthand is off.</b> It saves nothing until you see what it keeps and turn it on.</p>

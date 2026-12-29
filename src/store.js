@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS = {
   consentAt: 0,     // when you said yes on the welcome page; nothing is recorded before that
   uiLang: "auto",   // "auto" (the computer's language), "en" or "ko"
   chatLangs: null,  // languages your chats are in, e.g. ["ko", "en"]; null = from uiLang
+  dark: false,      // dark mode, for Firsthand's own pages and note
   startedAt: 0,     // the first time you turned it on: day 1 of your first week
 };
 

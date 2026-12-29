@@ -4,10 +4,13 @@ import { dayKey, previousDay, summarizeDay, pickCheckinChats, formatTemp } from 
 import { usage, formatMinutes } from "../src/quantity.js";
 import { renderCheckin } from "../shared/checkin.js";
 import { installFilters, frogPot } from "../shared/art.js";
+import { initTheme } from "../shared/theme.js";
 import { SITES_FOR_UI, ago } from "../shared/format.js";
-import { t, initLang, locale, getLang } from "../src/i18n.js";
+import { t, initLang, locale } from "../src/i18n.js";
 
-initLang(await getSettings());
+const saved = await getSettings();
+initTheme(saved);
+initLang(saved);
 
 installFilters();
 checkThisTab();
@@ -22,7 +25,7 @@ async function render() {
 
   // Today so far.
   const s = summarizeDay(chats, settings, today);
-  document.getElementById("today-label").textContent = new Date().toLocaleDateString(locale(), { weekday: getLang() === "ko" ? "short" : "long", month: "short", day: "numeric" });
+  document.getElementById("today-label").textContent = new Date().toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" });
   showTemp(s.temp);
   const u = usage(s.chats);
   document.getElementById("today-detail").textContent = s.count === 0 ? t("No chats yet today.") :

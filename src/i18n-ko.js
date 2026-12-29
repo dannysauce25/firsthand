@@ -187,6 +187,7 @@ export const KO = {
   "Morning notice": "아침 알림",
   "Show yesterday's notice now": "어제 알림 지금 보기",
   "If you don't see it, check that Chrome is allowed to show notifications in your computer's settings.": "알림이 안 보이면 컴퓨터 설정에서 Chrome 알림이 허용돼 있는지 확인하세요.",
+  "Dark mode": "다크 모드",
   "Language": "언어",
   "Firsthand's language": "Firsthand 언어",
   "Same as my computer ({lang})": "내 컴퓨터와 같게 ({lang})",

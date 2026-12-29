@@ -42,8 +42,11 @@ export function installFilters(doc = document) {
 }
 
 // ---- Colours -----------------------------------------------------------------
-export const INK = "#2b2118";
-export const PAPER = "#eef5e8";
+// Lines and paper follow the page's theme (ui.css); a saved image has no page,
+// so cardColorCss() writes the current colours into it.
+export const INK = "#2b2118";              // on the frog, water and flames: same in the dark
+const LINE = "var(--ink,#2b2118)";         // on the paper: turns to chalk in the dark
+const PAPER = "var(--paper,#eef5e8)";
 const COOL = [140, 195, 189];   // teal
 const MID = [233, 185, 73];     // mustard
 const HOT = [232, 96, 60];      // tomato
@@ -118,11 +121,11 @@ export function frogPotMarkup(temp) {
   <!-- soft wash behind everything -->
   <ellipse cx="150" cy="150" rx="140" ry="105" fill="${water}" opacity=".28" filter="url(#fh-wash)"/>
   <!-- burner and flames -->
-  <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round">
+  <g filter="url(#fh-ink)" stroke="${LINE}" stroke-width="1.6" fill="none" stroke-linecap="round">
     <path d="M50 240 q100 22 200 0" /><path d="M64 249 q86 15 172 0" opacity=".6"/>
   </g>
   <!-- back of the pot's rim, behind the frog -->
-  <path d="M46 103 A104 17 0 0 1 254 103" filter="url(#fh-ink)" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M46 103 A104 17 0 0 1 254 103" filter="url(#fh-ink)" stroke="${LINE}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
   <!-- frog head, sitting in the water (higher when panicking, so you see its face) -->
   <g transform="translate(0 ${stage === "boiling" ? -18 : -12})">
   <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -147,7 +150,7 @@ export function frogPotMarkup(temp) {
   ${bayLeaf}
   <!-- the pot -->
   <path d="M46 104 Q50 176 66 214 Q150 232 234 214 Q250 176 254 104 Q150 126 46 104Z" fill="#8d7d6f" opacity=".62" filter="url(#fh-wash)"/>
-  <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g filter="url(#fh-ink)" stroke="${LINE}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="M46 104 Q50 176 66 214 Q150 232 234 214 Q250 176 254 104"/>
     <path d="M46 103 A104 17 0 0 0 254 103"/>
     <path d="M47 116 q-26 -2 -28 12 q2 12 30 8"/><path d="M253 116 q26 -2 28 12 q-2 12 -30 8"/>
@@ -155,7 +158,7 @@ export function frogPotMarkup(temp) {
     <path d="M226 142 q-2 28 -9 52" stroke-width="1.2" opacity=".55"/>
   </g>
   ${flameXs.map((x) => `<g filter="url(#fh-ink)"><path d="M${x} 244 q-10 -12 -2 -24 q3 8 7 6 q-1 -10 6 -16 q4 14 4 22 q0 10 -15 12z" fill="#f2a65a" fill-opacity=".85" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/></g>`).join("")}
-  <g filter="url(#fh-ink)" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7">${steam}</g>
+  <g filter="url(#fh-ink)" stroke="${LINE}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7">${steam}</g>
 </g>`;
 }
 
@@ -197,7 +200,7 @@ export function fitText(text, width, size) {
  * The weekly card as SVG markup, 360 × 640 (a phone-story shape).
  * data: { range, temp (temperature() result or null), mood, minutesText,
  *         equivalent, busiest, usage: {chats, turns}, skills: [{name, chats, kept}], other }
- * fontCss: optional @font-face rules, inlined so the saved image keeps the fonts.
+ * fontCss: optional extra CSS (fonts and colours), inlined so the saved image keeps them.
  */
 export function summaryCardMarkup(data, fontCss = "") {
   const tempText = !data.temp ? "–" : data.temp.warmingUp ? (data.warmingText || tr("warming up")) : `${data.temp.temp}°`;
@@ -225,18 +228,18 @@ export function summaryCardMarkup(data, fontCss = "") {
   const fit = (text, width, max) => Math.min(max, Math.floor((max * width) / Math.max(1, textWidth(text, max))));
   return `<svg xmlns="${NS}" class="fh-card" viewBox="0 0 360 640" width="360" height="640" role="img" aria-label="${esc(tr("Your Firsthand week: {temp}, {time} with AI", { temp: tempText, time: data.minutesText }))}">
 <defs>${FILTER_DEFS}<style>${fontCss}
- .fh-card text{font-family:Georgia,"Iowan Old Style",serif;font-size:14px;fill:${INK}}
+ .fh-card text{font-family:Georgia,"Iowan Old Style",serif;font-size:14px;fill:${LINE}}
  .fh-card .c-hand{font-family:Gaegu,"Comic Sans MS",cursive;font-weight:700}
- .fh-card .c-label{font-size:12px;letter-spacing:.04em;fill:#6b5b4d}
- .fh-card .c-dim{fill:#7a6a5e}
+ .fh-card .c-label{font-size:12px;letter-spacing:.04em;fill:var(--card-label,#6b5b4d)}
+ .fh-card .c-dim{fill:var(--card-dim,#7a6a5e)}
 </style></defs>
 <rect width="360" height="640" fill="${PAPER}"/>
-<path d="M14 18 Q180 10 346 16 Q352 320 345 624 Q180 632 15 625 Q8 320 14 18Z" fill="none" stroke="${INK}" stroke-width="2" filter="url(#fh-ink)"/>
+<path d="M14 18 Q180 10 346 16 Q352 320 345 624 Q180 632 15 625 Q8 320 14 18Z" fill="none" stroke="${LINE}" stroke-width="2" filter="url(#fh-ink)"/>
 <text x="28" y="50" class="c-label">${esc(tr("THIS WEEK'S WATER"))}</text>
 <text x="332" y="50" class="c-label" text-anchor="end">${esc(data.range)}</text>
 <g transform="translate(30 64)">${frogPotMarkup(data.temp && !data.temp.warmingUp ? data.temp.temp : null)}</g>
 ${tempSvg}
-<path d="M28 344 Q180 338 332 343" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
+<path d="M28 344 Q180 338 332 343" stroke="${LINE}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
 <text x="28" y="362" class="c-label">${esc(tr("TOP SKILLS"))}</text>
 <text x="182" y="362" class="c-label" text-anchor="end">${esc(tr("KEPT"))}</text>
 ${skillRows.join("\n")}
@@ -249,10 +252,16 @@ ${skillRows.join("\n")}
 <text x="196" y="488" class="c-label">${esc(tr("WATER"))}</text>
 <text x="196" y="524" class="c-hand" style="font-size:${fit(data.mood, 140, 36)}px">${esc(data.mood)}</text>
 <text x="28" y="560" class="c-dim" font-style="italic">${esc(tr("That's {what}.", { what: data.equivalent }))}</text>
-<path d="M28 584 Q180 579 332 583" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
+<path d="M28 584 Q180 579 332 583" stroke="${LINE}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
 <text x="28" y="610" class="c-hand" style="font-size:24px">firsthand<tspan class="c-dim" style="font-size:16px;font-weight:400">, ${esc(tr("by daniel"))}</tspan></text>
 <text x="332" y="608" class="c-label" text-anchor="end">${esc(tr("cooler is better"))}</text>
 </svg>`;
+}
+
+/** The page's current colours as CSS, so a saved image matches the card on screen. */
+export function cardColorCss() {
+  const page = getComputedStyle(document.documentElement);
+  return `:root{${["--ink", "--paper", "--card-label", "--card-dim"].map((v) => `${v}:${page.getPropertyValue(v).trim()}`).join(";")}}`;
 }
 
 /** Fonts as @font-face rules with the files inlined, for the saved image. */

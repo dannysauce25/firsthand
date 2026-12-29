@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n>Firsthand · settings</title>
+<script src="../shared/theme-boot.js"></script>
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
 main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
-main>h1{font-size:36px;margin-bottom:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.top h1{font-size:36px;margin:0}
 section{margin-bottom:24px}
 .skillcard{padding:10px 0}
 .skillcard textarea{width:100%;min-height:52px;margin-top:6px;field-sizing:content}
@@ -17,17 +19,17 @@ label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18
 label.line.pick{align-items:center}
 #welcome .inner{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
 #welcome-pot svg{width:150px;height:auto;display:block}
-#consent-box{border-top:1.5px dashed var(--ink,#2b2118);margin-top:14px;padding-top:12px}
+#consent-box{border-top:1.5px dashed var(--ink);margin-top:14px;padding-top:12px}
 #consent-box h3{font:700 22px/1.2 var(--hand);margin:0 0 6px}
 #consent-box ul{margin:4px 0 10px;padding-left:20px}#consent-box li{margin:3px 0}
-.saved{color:#4f7a3c;font-size:14px;min-height:1.2em}
+.saved{color:var(--good);font-size:14px;min-height:1.2em}
 .sendoff{font:700 22px/1.3 var(--hand);text-align:center;margin:28px auto 0;color:var(--mute)}
 @media(max-width:560px){#welcome .inner{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <main>
- <h1>firsthand, <span class="byline" data-i18n>by daniel</span> · <span data-i18n>settings</span></h1>
+ <div class="top"><h1>firsthand, <span class="byline" data-i18n>by daniel</span> · <span data-i18n>settings</span></h1><button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" data-i18n-attr="aria-label,title"></button></div>
  <section class="card" id="welcome" hidden>
   <div class="inner"><div id="welcome-pot"></div><div>
   <h2 data-i18n>Welcome to Firsthand</h2>
