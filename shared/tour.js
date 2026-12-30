@@ -82,7 +82,7 @@ export function startTour(steps, onDone) {
     const step = steps[i];
     const first = i === 0, last = i === steps.length - 1;
     const progress = el("div", { class: "tour-progress", "aria-label": t("Step {n} of {total}", { n: i + 1, total: steps.length }) }, el("i", { style: `width:${(100 * (i + 1)) / steps.length}%` }));
-    const buttons = el("div", { class: "row tour-buttons" });
+    const buttons = el("div", { class: `row tour-buttons${first ? " start" : ""}` });
     if (!first) buttons.append(el("button", { type: "button", onclick: () => go(-1) }, t("Back")));
     buttons.append(el("button", { type: "button", class: "primary", onclick: () => go(1) }, step.next || (last ? t("Done") : t("Next"))));
     const close = el("button", { type: "button", class: "tour-close link", "aria-label": t("Skip the tour"), onclick: () => end(true) }, "✕");

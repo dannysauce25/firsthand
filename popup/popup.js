@@ -40,7 +40,7 @@ async function render() {
   const paused = isPaused(settings);
   document.getElementById("paused").hidden = !paused;
   document.getElementById("pause").textContent = paused ? t("Resume now") : t("Pause for today");
-  document.getElementById("pause-note").textContent = paused ? "" : t("Stops recording until midnight.");
+  document.getElementById("pause-note").textContent = paused ? "" : `: ${t("stops recording until midnight.")}`;
 
   // Setup or check-in.
   document.getElementById("setup-card").hidden = off || settings.keepList.length > 0;

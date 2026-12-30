@@ -81,7 +81,7 @@ html.touring,html.touring body{overflow:hidden;overscroll-behavior:none}
 .tour-art{margin:0 auto 14px;width:210px}
 .tour-progress{height:6px;margin:14px 0;background:#dcdcd7;overflow:hidden}
 .tour-progress i{display:block;height:100%;background:#d92419;transition:width .25s}
-.tour-buttons{justify-content:flex-end}
+.tour-buttons{justify-content:flex-end}.tour-buttons.start{justify-content:center}
 .demo-ribbon{display:inline-block;font:400 24px/1 var(--hand);letter-spacing:0;background:#f6cd26;padding:5px 12px 1px;margin-left:12px;transform:rotate(-2deg)}
 .tag+.tag{margin-left:0}
 @media (prefers-reduced-motion:reduce){.tour-spot,.tour-progress i{transition:none}}

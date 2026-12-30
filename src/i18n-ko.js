@@ -154,7 +154,7 @@ export const KO = {
   "Pause for today": "오늘은 쉬기",
   "Paused until tomorrow. Nothing is being recorded.": "내일까지 쉬는 중이에요. 아무것도 기록하지 않아요.",
   "Resume now": "지금 다시 켜기",
-  "Stops recording until midnight.": "자정까지 기록을 멈춰요.",
+  "stops recording until midnight.": "자정까지 기록을 멈춰요.",
   "Settings": "설정",
   "This week": "이번 주",
   "How's it going? Tell daniel": "써보니 어때요? 동호에게 알려주세요",
