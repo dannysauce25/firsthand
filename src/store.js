@@ -103,13 +103,15 @@ export async function getChats() {
 // can't overwrite each other's changes.
 let queue = Promise.resolve();
 export function updateChats(fn) {
-  queue = queue.then(async () => {
+  const write = queue.then(async () => {
     const chats = await getChats();
     const next = fn(chats);
     await chrome.storage.local.set({ chats: next });
     return next;
   });
-  return queue;
+  // The caller hears about a failed write, but the next one still runs.
+  queue = write.catch(() => {});
+  return write;
 }
 
 export function updateChat(key, fn) {
