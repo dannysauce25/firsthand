@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-<rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="#fff" stroke="#111" stroke-width="1"/>
-<g fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round" stroke-width="1">
-<path d="M2.5 9 A5.5 1.6 0 0 1 13.5 9"/>
-<path d="M4.5 10 Q4.6 5.6 8 5.4 Q11.4 5.6 11.5 10" fill="#fff"/>
-<circle cx="6.1" cy="5" r="1.7" fill="#fff"/><circle cx="9.9" cy="5" r="1.7" fill="#fff"/>
-<path d="M2.5 9 Q2.7 12.8 4.4 13.7 Q8 14.6 11.6 13.7 Q13.3 12.8 13.5 9 A5.5 1.6 0 0 1 2.5 9Z" fill="#fff"/>
-</g>
-<circle cx="6.3" cy="5.2" r=".85" fill="#111"/><circle cx="10.1" cy="5.2" r=".85" fill="#111"/>
+<rect width="16" height="16" rx="3" fill="#d92419"/>
+<path d="M3 9 V4 a2.5 2.5 0 0 1 4.5 -1.4 V4 h1 V2.6 A2.5 2.5 0 0 1 13 4 V9Z" fill="#faf9f6"/>
+<path d="M3 4 a2 2 0 0 1 4 0Z M9 4 a2 2 0 0 1 4 0Z" fill="#8f8d8a"/>
+<path d="M4 4 h2 v1 h-2z M10 4 h2 v1 h-2z" fill="#161415"/><path d="M5 7 h1 v1 h4 v-1 h1 v2 h-6z" fill="#8f8d8a"/><path d="M6 7h4v1h-4z" fill="#faf9f6"/>
+<path d="M1 9 H15 V10 Q15 15 10.5 15 H5.5 Q1 15 1 10Z" fill="#faf9f6"/>
+<path d="M1.4 11 H14.6 L14 13 H2Z" fill="#2c4c9c"/><path d="M1 9 h14 v1 h-14z" fill="#161415"/>
 </svg>

@@ -4,7 +4,7 @@
 
 It works on ChatGPT, Claude, Gemini and Grok, in English and Korean. Everything it saves stays on your computer.
 
-![The weekly page: a cartoon frog in a pot of warm water at 56 degrees, with the week's skills and time spent with AI (example data)](store/screenshots/1-weekly.png)
+![Three weekly cards side by side: a photo-style frog in a china bowl, calm at 18 degrees, worried at 56 and alarmed at 82, each with the week's skills and time spent with AI (example data)](store/screenshots/1-weekly.png)
 
 ## The problem
 
