@@ -620,7 +620,7 @@ test("Try first?: after ✕ it comes back once you clear the box and type a matc
   await page.waitForSelector("[data-firsthand=try-first]", { state: "attached", timeout: 1500 });
   // ✕ is inside a closed shadow root: press Escape-free route, click by position.
   const vp = page.viewportSize();
-  await page.mouse.click(vp.width - 24 - 18, vp.height - 132 - 150);
+  await page.mouse.click(vp.width - 24 - 28, vp.height - 132 - 172);
   await page.waitForTimeout(200);
   const closedByX = !(await page.$("[data-firsthand=try-first]"));
   await page.click("#prompt-textarea");
@@ -925,7 +925,7 @@ test("Korean: every page speaks Korean, Korean chats match the keep-list, Try fi
   await opts.goto(`chrome-extension://${extId}/options/options.html`);
   await opts.selectOption("#ui-lang", "en");
   await opts.waitForFunction(() => document.documentElement.lang === "en");
-  assert.match(await opts.textContent("h1"), /settings/);
+  assert.match(await opts.textContent("h1"), /Settings/);
   assert.equal((await storage()).settings.uiLang, "en");
   await opts.selectOption("#ui-lang", "ko");
   await opts.waitForFunction(() => document.documentElement.lang === "ko");

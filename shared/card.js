@@ -7,7 +7,11 @@
 // packed inside it first, because a picture can't load files of its own.
 import { t as tr, locale } from "../src/i18n.js";
 import { lookFor } from "../src/look.js";
-import { esc } from "./art.js";
+
+/** Escape text for markup (skill names are your own words). */
+export function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
 const ART = "../shared/look/"; // from popup/ and report/
 const INK = "#161415", WHITE = "#faf9f6", RED = "#d92419", YELLOW = "#f6cd26", BLUE = "#2c4c9c", PLUM = "#4a3440", CREAM = "#fcf8f4";
@@ -49,7 +53,7 @@ const box = (css, inner = "", attrs = "") => `<div style="position:absolute;${cs
 const art = (name, l, t, w, rot = 0, css = "") => `<img alt="" src="${ART}${name}.webp" style="position:absolute;left:${l}px;top:${t}px;width:${w}px;height:auto;${rot ? `transform:rotate(${rot}deg);` : ""}${css}"/>`;
 const line = (d, color, w) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const drawing = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960" viewBox="0 0 540 960" style="position:absolute;left:0;top:0">${inner}</svg>`;
-const flame = (l, t, color, edge, core) => `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="74" viewBox="0 0 44 74" style="position:absolute;left:${l}px;top:${t}px;overflow:visible"><path d="M23 1 C27 18 42 28 40 49 C39 65 31 73 21 73 C10 73 3 64 4 50 C5 37 14 33 14 19 C19 23 21 27 22 31 C25 22 25 12 23 1Z" fill="${color}" stroke="${edge}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"/><path d="M22 44 C24 52 30 55 28 63 C27 68 17 68 16 62 C15 56 21 52 22 44Z" fill="${core}"/></svg>`;
+export const flame = (l, t, color, edge, core) => `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="74" viewBox="0 0 44 74" style="position:absolute;left:${l}px;top:${t}px;overflow:visible"><path d="M23 1 C27 18 42 28 40 49 C39 65 31 73 21 73 C10 73 3 64 4 50 C5 37 14 33 14 19 C19 23 21 27 22 31 C25 22 25 12 23 1Z" fill="${color}" stroke="${edge}" stroke-width="5" paint-order="stroke" stroke-linejoin="round"/><path d="M22 44 C24 52 30 55 28 63 C27 68 17 68 16 62 C15 56 21 52 22 44Z" fill="${core}"/></svg>`;
 const SHADOW = "filter:drop-shadow(1px 4px 3px rgba(20,18,16,.4));";
 
 const degrees = (temp) => (temp && !temp.warmingUp ? temp.temp : null);
@@ -215,6 +219,17 @@ export function popupArt(temp, look) {
   if (look === "soft") return art("plate", -46, -14, 252) + art("flower1", -22, 150, 74, 0, SHADOW) + art("flower3", 36, 176, 50, 20, SHADOW) + art(frog, -8, 34, 206, 0, SHADOW);
   if (look === "original") return art("burst", -28, -22, 262) + art(frog, -4, 30, 212, 0, SHADOW);
   return art("torn-yellow", 186, -66, 240, 4, SHADOW) + art("burst", -24, -10, 248, 9, "filter:grayscale(1) brightness(.25);") + art("burst", -30, -16, 248, 9) + art(frog, -10, 26, 224, -5, SHADOW);
+}
+
+/** The frog at ease on its plate, 210 × 210: for the welcome card and the tour. */
+export function calmFrog() {
+  return `<div style="position:relative;width:210px;height:210px">${art("plate", 0, 0, 210)}${art("frog-soft-calm", 14, 40, 182, 0, SHADOW)}${art("flower1", -10, 148, 62, 0, SHADOW)}${art("flower3", 38, 168, 42, 20, SHADOW)}</div>`;
+}
+
+/** One day's candle on the weekly page: taller means hotter. No reading: a stub, not lit. */
+export function dayCandle(deg) {
+  const lit = deg != null;
+  return `${lit ? `<div style="position:relative;width:26px;height:44px">${flame(-9, -15, RED, WHITE, WHITE).replace("overflow:visible", "overflow:visible;transform:scale(.6)")}</div>` : ""}<div style="width:34px;height:${lit ? Math.round(14 + deg * 1.6) : 12}px;background:url(${ART}wax.webp) center top/38px auto ${WHITE}"></div><div style="width:54px;height:7px;background:${INK};border-radius:1px 1px 8px 8px"></div>`;
 }
 
 // ---- Saving it as a picture ----------------------------------------------------------------

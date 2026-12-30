@@ -4,52 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n>Firsthand · your week</title>
-<link rel="stylesheet" href="../shared/ui.css">
-<link rel="stylesheet" href="../shared/look-fonts.css">
+<link rel="stylesheet" href="../shared/look.css">
 <style>
-main{max-width:1000px;margin:0 auto;padding:28px 20px 72px}
-.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-.top h1{font-size:34px;margin:0}
-.hero{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center;margin:12px 0 40px}
-#card>svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(60,40,20,.14))}
-.story p{font:700 clamp(24px,3vw,32px)/1.2 var(--hand);max-width:22ch;margin-bottom:.7em}
-.story em{font-style:normal;color:var(--heat)}
-section{margin:0 0 36px}
-.bars{display:flex;align-items:flex-end;gap:10px;height:150px;margin:28px 0 6px}
-.bars .b{flex:1;position:relative;height:100%;display:flex;align-items:flex-end}
-.bars .fill{width:100%;border-radius:46% 54% 8px 8px/20px 20px 8px 8px;filter:url(#fh-wash);opacity:.85}
-.bars .v{position:absolute;left:0;right:0;text-align:center;font:700 17px var(--hand)}
-.bl{display:flex;gap:10px;font-size:13px;color:var(--mute)}.bl span{flex:1;text-align:center}
-.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,44px)}
-.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;align-items:center}
-.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50% 45% 55% 50%;border:1.4px solid var(--ink);background:transparent}
-.day h3{font-size:20px;margin:20px 0 4px;color:var(--mute)}
-.chat{display:grid;grid-template-columns:70px 96px minmax(0,1fr);gap:2px 12px;padding:7px 0;align-items:baseline}
+main{max-width:1060px;padding:30px 24px 56px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:22px}
+#range{font-weight:600;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(28px,5vw,60px);align-items:center;margin-bottom:56px}
+#card{transform:rotate(-1.5deg)}
+#card>svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(20,18,16,.3))}
+.story p{max-width:none}
+.story p:nth-child(n+3){font-size:19px;line-height:29px;margin-bottom:0;max-width:44ch}
+.story em{font-style:normal;white-space:nowrap}
+.story p:first-child{font:var(--head);font-stretch:115%;font-size:clamp(34px,4.9vw,54px);line-height:1.02;letter-spacing:-.035em;margin-bottom:22px}
+.story p:nth-child(2){display:table;font:400 clamp(25px,2.8vw,32px)/1.1 var(--hand);background:var(--panel);padding:9px 18px 4px;margin-bottom:22px;transform:rotate(-2deg)}
+.save{display:flex;align-items:center;gap:18px;margin-top:26px}
+.save .note{max-width:230px;font-size:14px;line-height:20px;margin:0}
+#save{background:#d92419;box-shadow:none;min-height:52px;padding:0 26px;font-size:17px;clip-path:var(--cut);flex:none}
+#save:focus-visible{clip-path:none}
+section{margin-bottom:48px}
+.bars{display:flex;align-items:flex-end;gap:4px;margin-top:20px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;line-height:17px;color:var(--mute)}
+.bars .v{font-weight:800;font-size:17px;line-height:22px;color:var(--ink)}
+.bl{display:flex;gap:4px;margin-top:9px;font-size:13px;line-height:18px;color:var(--mute)}.bl span{flex:1;text-align:center}.bl b{display:block;font-size:14px;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mute);margin-bottom:18px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i,.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #8a8683;flex:none}
+.dots i{width:26px;height:26px}
+.kept,.handover{border-color:transparent!important}.none{border-color:var(--ink)!important}
+.ask{border:1.5px dashed var(--ink)!important}
+.skill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:13px 0;align-items:center;border-top:1.5px solid var(--ink);font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.skill small{display:block;font-size:14px;line-height:19px;font-weight:500;color:var(--mute)}
+.dots{display:flex;gap:7px}
+.fold{margin:0;border-top:2px solid var(--ink)}
+.fold summary{font-size:18px;font-weight:800;padding:18px 0}
+.day h3{margin:20px 0 4px}
+.chat{display:grid;grid-template-columns:76px 112px minmax(0,1fr);gap:2px 12px;padding:9px 0;align-items:baseline}
 .chat time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
-.chat .t{font-weight:700}
-.label-btn{padding:0;border:0;background:none;min-height:0;cursor:pointer}
-.label-btn:hover{transform:rotate(-2deg)}
-.dots i.ask{border-style:dashed;border-color:var(--mute)}
-.chat .label-choices{grid-column:3;margin:4px 0 6px}.chat .label-choices button{font-size:16px;min-height:32px;padding:3px 12px 4px}.chat .w{grid-column:3;font-size:14px;color:var(--mute)}
+.chat .t{font-weight:700;overflow-wrap:anywhere}
+.label-btn{padding:0;background:none;box-shadow:none;min-height:0;justify-self:start}
+.chat .label-choices{grid-column:3;margin:6px 0 8px}.chat .label-choices button{min-height:38px}
+.chat .w{grid-column:3;font-size:14px;color:var(--mute)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0}
-th{font-weight:400;color:var(--mute)}
-@media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.chat{grid-template-columns:60px minmax(0,1fr)}.chat .tag,.chat .t,.chat .w,.chat .label-choices{grid-column:2}}
+th{font-weight:500;color:var(--mute)}
+.end{height:80px;background:url(../shared/look/zebra.webp) 0 0/540px 125px repeat-x}
+@media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.chat{grid-template-columns:70px minmax(0,1fr)}.chat .tag,.chat .label-btn,.chat .t,.chat .w,.chat .label-choices{grid-column:2}.dots{gap:5px}.dots i{width:20px;height:20px}}
 </style>
 </head>
-<body>
+<body class="wide">
 <main>
- <div class="top"><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span class="note" id="range"></span></div>
+ <div class="top"><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span id="range"></span></div>
 
  <div class="hero">
   <div>
    <div id="card"></div>
-   <div class="row" style="margin-top:14px;justify-content:center">
-    <button class="primary" id="save" data-i18n>Save image</button>
-   </div>
-   <p class="note" style="text-align:center;margin:8px auto 0" data-i18n>Made on your computer. Shows no chat titles or messages.</p>
   </div>
-  <div class="story" id="story"></div>
+  <div>
+   <div class="story" id="story"></div>
+   <div class="save"><button class="primary" id="save" data-i18n>Save image</button>
+    <p class="note" data-i18n>Made on your computer. Shows no chat titles or messages.</p></div>
+  </div>
  </div>
 
  <section id="checkin-section" hidden>
@@ -61,20 +76,18 @@ th{font-weight:400;color:var(--mute)}
  <section class="grid2">
   <div>
    <h2 data-i18n>Day by day</h2>
-   <p class="note" data-i18n>The water at the end of each day, and your minutes with AI.</p>
+   <p class="note" data-i18n>Taller candle, hotter water. Minutes with AI are underneath.</p>
    <div class="bars" id="bars"></div>
    <div class="bl" id="bar-labels"></div>
   </div>
   <div>
    <h2 data-i18n>Your keep-list</h2>
-   <p class="note" data-i18n>One circle a day. Blue: you did it, with AI's help. Red: outsourced. Yellow: a chore. Dashed: not labelled yet. Empty: no AI that day.</p>
+   <div class="key" id="key"></div>
    <div id="skills"></div>
   </div>
  </section>
 
- <div class="squiggle"></div>
-
- <section>
+ <section class="fold">
   <details id="all-chats">
    <summary id="all-chats-label">Every chat this week</summary>
    <p class="note" style="margin-top:10px" data-i18n>Tap to label a chat, or tap a label to change it. Only you can see this list.</p>
@@ -82,7 +95,7 @@ th{font-weight:400;color:var(--mute)}
   </details>
  </section>
 
- <section>
+ <section class="fold">
   <details>
    <summary data-i18n>How the temperature works</summary>
    <div style="margin-top:10px">
@@ -94,6 +107,7 @@ th{font-weight:400;color:var(--mute)}
   <p class="note" style="margin-top:20px;max-width:none" data-i18n>Everything on this page was worked out on your computer, from data that never left it.</p>
  </section>
 </main>
+<div class="end" aria-hidden="true"></div>
 <script type="module" src="report.js"></script>
 </body>
 </html>

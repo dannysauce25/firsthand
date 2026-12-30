@@ -1,7 +1,7 @@
-/* look.css — the flea market look for the popup: cut-out paper, heavy type,
-   handwriting. <body data-look> is soft, original or messy (src/look.js).
-   Only the top part and the paper change; everything you press stays put.
-   The report, settings and tour still use ui.css. */
+/* look.css — the flea market look, shared by every page: cut-out paper, heavy
+   type, handwriting. In the popup <body data-look> is soft, original or messy
+   (src/look.js); only the top part and the paper change, everything you press
+   stays put. The weekly page, settings and tour always wear the original. */
 @import url(look-fonts.css);
 :root{color-scheme:light;
 --paper:#e7e7e3;--panel:#fbfaf8;--ink:#161415;--mute:#55514f;--dark:#161415;--bad:#a3261a;
@@ -42,5 +42,48 @@ body:not([data-look=soft]) .label-choices button:nth-child(3){transform:rotate(-
 .checkin-chat .link{display:block;margin:8px auto -8px!important;padding:8px 12px;min-height:40px;font-weight:500;font-size:14px;color:var(--mute)}
 span.tag{display:inline-block;font-weight:700;padding:1px 9px;border-radius:var(--round)}
 .done{font-weight:700}
+
+/* ---- The full pages: weekly page and settings ---- */
+.wide{font-size:16px;line-height:24px}
+.wide main{margin:0 auto}
+.wide h1{font-size:34px;line-height:40px}
+.wide h2{font-size:25px;line-height:32px;margin-bottom:6px}
+.wide h3{font:700 17px/24px var(--sans);margin:0}
+.wide p{margin:0 0 12px;max-width:66ch}
+.wide .note{font-size:15px;line-height:22px}
+.wide .byline{font-size:16px;white-space:nowrap}
+.wide a{color:inherit;text-underline-offset:3px}
+.wide .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wide .card{padding:24px 28px}
+.wide .label-choices{display:flex;flex-wrap:wrap}
+.wide .label-choices button{flex:0 0 auto;padding:6px 18px}
+.wide .checkin-chat .link{margin:8px 0 -8px -12px!important}
+button.danger{color:#b81d13;box-shadow:inset 0 0 0 2px #b81d13}
+input,textarea,select{font:500 16px/22px var(--sans);color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:0;padding:10px 12px}
+input[type=checkbox]{accent-color:var(--ink);width:22px;height:22px;margin:1px 0 0;flex:none}
+input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #2c4c9c;outline-offset:2px}
+details>summary{cursor:pointer;font-weight:700;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";display:inline-block;width:1.1em;font-weight:900}
+details[open]>summary::before{content:"–"}
+.saved{color:#2c4c9c;font-weight:700;font-size:14px;line-height:20px;min-height:20px;margin:8px 0 0!important}
+
+/* ---- First-time tour (shared/tour.js) ---- */
+html.touring,html.touring body{overflow:hidden;overscroll-behavior:none}
+.tour-shade{position:fixed;inset:0;z-index:50;pointer-events:auto}
+.tour-shade.dim{background:rgba(22,20,21,.62)}
+.tour-spot{position:fixed;z-index:51;outline:4px solid #f6cd26;box-shadow:0 0 0 9999px rgba(22,20,21,.62);pointer-events:none;transition:all .25s ease}
+.wide .tour-note{position:fixed;z-index:52;width:min(350px,calc(100vw - 32px));padding:22px 24px 20px;box-shadow:0 10px 30px rgba(22,20,21,.35)}
+.wide .tour-note.center{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px))}
+.wide .tour-note h3{font:var(--head);font-stretch:115%;letter-spacing:-.7px;font-size:24px;line-height:28px;margin:0 20px 8px 0}
+.wide .tour-note p{font-size:15px;line-height:22px}
+.wide .tour-close{position:absolute;top:6px;right:8px;width:40px;height:40px;font-size:17px;text-decoration:none}
+.tour-art{margin:0 auto 14px;width:210px}
+.tour-progress{height:6px;margin:14px 0;background:#dcdcd7;overflow:hidden}
+.tour-progress i{display:block;height:100%;background:#d92419;transition:width .25s}
+.tour-buttons{justify-content:flex-end}
+.demo-ribbon{display:inline-block;font:400 24px/1 var(--hand);letter-spacing:0;background:#f6cd26;padding:5px 12px 1px;margin-left:12px;transform:rotate(-2deg)}
+.tag+.tag{margin-left:0}
+@media (prefers-reduced-motion:reduce){.tour-spot,.tour-progress i{transition:none}}
 
 :lang(ko){word-break:keep-all;overflow-wrap:break-word}

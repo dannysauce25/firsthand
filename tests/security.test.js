@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { sanitizeUpdate, validKey, urlOnSite, fromChatTab, fromExtensionPage, pruneOldText, SITE_HOSTS } from "../src/store.js";
-import { esc } from "../shared/art.js";
-import { summaryCardMarkup } from "../shared/card.js";
+import { summaryCardMarkup, esc } from "../shared/card.js";
 
 test("only known, well-typed fields from a chat tab are kept", () => {
   const clean = sanitizeUpdate({

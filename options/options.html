@@ -4,30 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n>Firsthand · settings</title>
-<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/look.css">
 <style>
-main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
-main>h1{font-size:36px;margin-bottom:18px}
-section{margin-bottom:24px}
-.skillcard{padding:10px 0}
-.skillcard textarea{width:100%;min-height:52px;margin-top:6px;field-sizing:content}
+main{max-width:720px;padding:34px 20px 64px}
+.top{position:relative;height:96px}
+.top h1{font-size:38px;line-height:46px;letter-spacing:-1.2px}
+.top p{font-weight:600;font-size:15px;line-height:20px}
+.top div{position:absolute;right:0;top:-34px;width:250px;height:130px;overflow:hidden;pointer-events:none}
+.top img{position:absolute}
+section{margin-bottom:16px}
+section>.row{margin-top:12px}
+#presets button[aria-pressed=true],#chore-presets button[aria-pressed=true]{position:relative;background:#f6cd26;box-shadow:none;padding-left:30px;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 72%,0 28%)}
+#presets button[aria-pressed=true]::before,#chore-presets button[aria-pressed=true]::before{content:"";position:absolute;left:12px;top:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:var(--ink)}
+#presets button[aria-pressed=true]:focus-visible,#chore-presets button[aria-pressed=true]:focus-visible{clip-path:none}
+.skillcard{padding:16px 0 0}
+.skillcard textarea{display:block;width:100%;min-height:52px;margin-top:6px;field-sizing:content}
+.skillcard .row button{min-height:36px;font-size:14px}
 #custom-name,#chore-name{flex:1 1 260px;max-width:340px}
-label.line{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
-label.line input[type=checkbox]{margin-top:5px;accent-color:var(--heat);width:18px;height:18px}
-label.line.pick{align-items:center}
-#welcome .inner{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
-#welcome-pot svg{width:150px;height:auto;display:block}
-#consent-box{border-top:1.5px dashed var(--ink,#2b2118);margin-top:14px;padding-top:12px}
-#consent-box h3{font:700 22px/1.2 var(--hand);margin:0 0 6px}
-#consent-box ul{margin:4px 0 10px;padding-left:20px}#consent-box li{margin:3px 0}
-.saved{color:#4f7a3c;font-size:14px;min-height:1.2em}
-.sendoff{font:700 22px/1.3 var(--hand);text-align:center;margin:28px auto 0;color:var(--mute)}
-@media(max-width:560px){#welcome .inner{grid-template-columns:minmax(0,1fr)}}
+label.line{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+label.line.pick{align-items:center;flex-wrap:wrap}
+#welcome .inner{display:grid;grid-template-columns:210px minmax(0,1fr);gap:26px;align-items:center}
+#consent-box{border-top:2px solid var(--ink);margin-top:22px;padding-top:18px}
+#consent-box h3{margin:0 0 6px}
+#consent-box ul{margin:4px 0 12px;padding-left:20px}#consent-box li{margin:3px 0}
+#consent{background:#d92419;box-shadow:none}
+#test-notice{margin-bottom:12px}
+.sendoff{font:400 27px/1.2 var(--hand);text-align:center;margin:34px auto 0!important}
+@media(max-width:600px){#welcome .inner{grid-template-columns:minmax(0,1fr)}.top div{right:-20px;width:190px}.wide .card{padding:20px 18px}}
 </style>
 </head>
-<body>
+<body class="wide">
 <main>
- <h1>firsthand, <span class="byline" data-i18n>by daniel</span> · <span data-i18n>settings</span></h1>
+ <div class="top"><div aria-hidden="true"><img alt="" src="../shared/look/burst.webp" style="left:0;top:-46px;width:250px"><img alt="" src="../shared/look/frog-worried.webp" style="left:26px;top:8px;width:192px;transform:rotate(4deg)"></div>
+  <h1 data-i18n>Settings</h1><p>firsthand, <span data-i18n>by daniel</span></p></div>
  <section class="card" id="welcome" hidden>
   <div class="inner"><div id="welcome-pot"></div><div>
   <h2 data-i18n>Welcome to Firsthand</h2>
@@ -88,7 +97,7 @@ label.line.pick{align-items:center}
 
  <section class="card">
   <h2 data-i18n>Morning notice</h2>
-  <label class="line"><span data-i18n>Time</span> <input type="time" id="notice-time"></label>
+  <label class="line pick"><span data-i18n>Time</span> <input type="time" id="notice-time"></label>
   <button id="test-notice" data-i18n>Show yesterday's notice now</button>
   <p class="note" data-i18n>If you don't see it, check that Chrome is allowed to show notifications in your computer's settings.</p>
  </section>
@@ -99,7 +108,7 @@ label.line.pick{align-items:center}
   <p class="saved" id="saved-privacy" aria-live="polite"></p>
  </section>
 
- <section class="card green-wash">
+ <section class="card">
   <h2 data-i18n>Try first?</h2>
   <label class="line"><input type="checkbox" id="try-first"> <span data-i18n>When I start a new chat about a keep-list skill, offer me 2 minutes to try it myself first. It never stops me sending.</span></label>
   <p class="saved" id="saved-try" aria-live="polite"></p>
@@ -108,7 +117,7 @@ label.line.pick{align-items:center}
  <section class="card" id="your-data">
   <h2 data-i18n>Your data</h2>
   <p><span data-i18n>Everything stays on this computer, in this browser. Nothing is ever sent anywhere.</span> <span class="note" id="data-count"></span></p>
-  <div class="row"><button id="export" data-i18n>Export my data</button><button class="danger" id="delete" data-i18n>Delete everything</button></div>
+  <div class="row"><button class="primary" id="export" data-i18n>Export my data</button><button class="danger" id="delete" data-i18n>Delete everything</button></div>
   <div id="delete-confirm" style="margin-top:12px" hidden>
    <p data-i18n><b>Delete everything?</b> This erases your saved chats, check-in answers, keep-list and settings, and turns Firsthand off. It can't be undone.</p>
    <div class="row"><button class="danger" id="delete-yes" data-i18n>Yes, delete everything</button><button id="delete-no" data-i18n>Cancel</button></div>
