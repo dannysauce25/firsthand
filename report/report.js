@@ -3,11 +3,13 @@
 import { getChats, getSettings } from "../src/store.js";
 import { TAGS, PLAIN, skillLabel, explainWhy } from "../src/classify.js";
 import { t, initLang, locale, getLang } from "../src/i18n.js";
-const pill = (outcome) => el("span", { class: "tag", style: `background:${PLAIN[outcome].color}` }, t(PLAIN[outcome].label));
+const pill = (outcome) => el("span", { class: "tag", style: labelStyle(outcome) }, t(PLAIN[outcome].label));
 import { dayKey, previousDay, summarizeWeek, pickCheckinChats, classifyAll, formatTemp, tempChange } from "../src/temperature.js";
 import { usage, formatMinutes, conversationEquivalent, waterMood, skillTally } from "../src/quantity.js";
-import { renderCheckin, el, tagPill, labelChoices } from "../shared/checkin.js";
-import { installFilters, summaryCardMarkup, inlineFontCss, downloadCardPng, waterColor } from "../shared/art.js";
+import { renderCheckin, el, tagPill, labelChoices, labelStyle } from "../shared/checkin.js";
+import { installFilters, waterColor } from "../shared/art.js";
+import { summaryCardMarkup, downloadCardPng } from "../shared/card.js";
+import { morningLook } from "../src/look.js";
 import { timeOfDay, siteLabel } from "../shared/format.js";
 import { startTour } from "../shared/tour.js";
 import { demoChats, demoSettings } from "../src/demo.js";
@@ -34,7 +36,7 @@ async function render() {
   const range = `${dayName(week.days[0].day, { month: "short", day: "numeric" })} – ${dayName(today, { month: "short", day: "numeric" })}`;
   $("range").textContent = range;
 
-  renderHero(week, lastWeek, settings, range);
+  renderHero(week, lastWeek, settings, range, morningLook(chats, settings));
 
   // ---- Check-in for yesterday
   const waiting = pickCheckinChats(chats, settings, previousDay(today));
@@ -45,11 +47,14 @@ async function render() {
   renderBody(week, settings);
 }
 
-function renderHero(week, lastWeek, settings, range) {
+function renderHero(week, lastWeek, settings, range, look) {
   const u = usage(week.chats);
   const tally = skillTally(week.chats, settings.keepList);
+  // The card has less room than the page: "12.24 – 12.30" in Korean.
+  const short = (day) => { const [, m, d] = day.split("-").map(Number); return `${m}.${d}`; };
   cardData = {
-    range,
+    look,
+    range: getLang() === "ko" ? `${short(week.days[0].day)} – ${short(week.days.at(-1).day)}` : range,
     temp: week.temp,
     mood: waterMood(week.temp),
     minutesText: formatMinutes(u.minutes),
@@ -108,7 +113,7 @@ function renderBody(week, settings) {
       const outcomes = touched.filter((c) => c.result.tag).map((c) => TAGS[c.result.tag].outcome);
       const outcome = ["handover", "kept", "none"].find((o) => outcomes.includes(o));
       const says = outcome ? t(PLAIN[outcome].label) : touched.length ? t("not labelled yet") : t("no AI");
-      dots.append(el("i", { class: touched.length && !outcome ? "ask" : "", style: outcome ? `background:${PLAIN[outcome].color}` : "", title: `${d.day}: ${says}` }));
+      dots.append(el("i", { class: touched.length && !outcome ? "ask" : "", style: outcome ? labelStyle(outcome) : "", title: `${d.day}: ${says}` }));
     }
     return el("div", { class: "skill" }, el("span", {}, skillLabel(skill.name)), dots);
   }));
@@ -161,7 +166,7 @@ async function renderNumbersOnly() {
   const today = dayKey(Date.now());
   const all = classifyAll(chats, settings);
   const week = summarizeWeek(chats, settings, today, all);
-  renderHero(week, summarizeWeek(chats, settings, previousDay(today, 7), all), settings, $("range").textContent);
+  renderHero(week, summarizeWeek(chats, settings, previousDay(today, 7), all), settings, $("range").textContent, morningLook(chats, settings));
   renderBody(week, settings);
 }
 
@@ -170,7 +175,7 @@ $("save").addEventListener("click", async () => {
   const button = $("save");
   button.disabled = true;
   try {
-    await downloadCardPng(summaryCardMarkup(cardData, await inlineFontCss()), `firsthand-${dayKey(Date.now())}.png`);
+    await downloadCardPng(summaryCardMarkup(cardData), `firsthand-${dayKey(Date.now())}.png`);
   } finally {
     button.disabled = false;
   }

@@ -18,16 +18,19 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+/** A label's colours: blue for cool, red for hot, yellow for neither. A page can soften them (see look.css). */
+export const labelStyle = (outcome) => `background:var(--${outcome},${PLAIN[outcome].color});color:${PLAIN[outcome].ink}`;
+
 export function tagPill(tag) {
   const plain = PLAIN[TAGS[tag].outcome];
-  return el("span", { class: "tag", style: `background:${plain.color}`, title: `${t(TAGS[tag].label)}: ${t(TAGS[tag].meaning)}` }, t(plain.label));
+  return el("span", { class: "tag", style: labelStyle(TAGS[tag].outcome), title: `${t(TAGS[tag].label)}: ${t(TAGS[tag].meaning)}` }, t(plain.label));
 }
 
 /** The three labels as buttons: one tap picks one. onPick gets the tag to save. */
 export function labelChoices(onPick) {
   return el("div", { class: "row label-choices", role: "group", "aria-label": t("Choose a label") },
     ...[["augment", "kept"], ["offload", "handover"], ["delegate", "none"]].map(([tag, outcome]) => el("button", {
-      type: "button", class: "tag", style: `background:${PLAIN[outcome].color}`, title: t(PLAIN[outcome].example), onclick: () => onPick(tag),
+      type: "button", class: "tag", style: labelStyle(outcome), title: t(PLAIN[outcome].example), onclick: () => onPick(tag),
     }, t(PLAIN[outcome].label))));
 }
 

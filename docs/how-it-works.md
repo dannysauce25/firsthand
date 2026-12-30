@@ -76,6 +76,7 @@ No build step. Plain JavaScript; edit a file, then press the reload arrow on `ch
 | `training/` | Example messages, the Python training script and the real-message test for that model |
 | `src/temperature.js` | Temperature, daily and weekly summaries, notice text (pure, tested) |
 | `shared/` | Styles, the check-in component, small helpers |
+| `src/look.js`, `shared/card.js`, `shared/look/` | The flea market look: which version today, the weekly card and popup art, the pictures |
 | `popup/`, `report/`, `options/` | The three pages |
 | `tests/` | `npm test`: unit tests (Node 20+, no installs). `npm run test:e2e`: loads the real extension in Chromium against stand-in ChatGPT, Claude, Gemini and Grok pages (needs Playwright) |
 

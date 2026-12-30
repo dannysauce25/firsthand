@@ -3,31 +3,45 @@
 <head>
 <meta charset="utf-8">
 <title>Firsthand</title>
-<link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/look.css">
 <style>
-body{width:360px;padding:14px 16px 16px}
-header{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-header h1{font-size:30px;margin:0;white-space:nowrap}
-#today-label{white-space:nowrap}
-.today{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;align-items:center}
-.today svg{width:120px;height:auto;display:block}
-.temp{font:700 42px/1 var(--hand)}
-.temp.small{font-size:26px}
-.amount{font-size:14px;color:var(--mute);margin-top:4px}
-.problem{font-size:14px;color:#a3402a;margin:0 0 10px}
-.tab-ok{font-size:14px;color:var(--mute);margin:0 0 8px}.tab-ok.bad{color:#a3402a}
-nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
-.pause{text-align:center;margin:10px 0 0}
-.first-week h2{font-size:24px;margin:0 0 2px}.first-week p{margin:0}
-.days{display:flex;gap:7px;margin:8px 0 4px}
-.days span{width:16px;height:16px;border:1.6px solid var(--ink);border-radius:60% 40% 55% 45%/45% 60% 40% 55%;background:var(--panel)}
-.days span.done{background:var(--teal)}.days span.today{background:var(--mustard)}
-.feedback{text-align:center;margin:2px 0 0}
-.paused-banner{font:700 18px var(--hand);background:var(--teal);padding:4px 12px;border-radius:var(--wobble);margin:0 0 10px;text-align:center}
+body{width:360px;padding:12px 16px 12px}
+body>*{position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+header h1{white-space:nowrap;font-size:23px}
+#today-label{white-space:nowrap;font-size:13px}
+.water{z-index:0;min-height:212px;margin:8px -16px 0;padding:10px 8px 14px 208px}
+#pot{position:absolute;left:0;top:0;width:360px;height:100%;overflow-x:clip;pointer-events:none}
+.water>:not(#pot){position:relative}
+.temp{font-size:82px;line-height:1;font-weight:900;font-stretch:106%;letter-spacing:-.07em;white-space:nowrap}
+.temp.small{font-size:31px;letter-spacing:-.03em;line-height:1.05;white-space:normal;padding:14px 0 10px 10px}
+.temp.long{font-size:66px}
+[data-look=soft] .temp{font-family:Gloock,AppleMyungjo,Batang,Georgia,serif;font-weight:400;color:var(--dark);letter-spacing:-.05em;padding-left:10px}
+[data-look=soft] .temp:not(.small,.long){font-size:92px}
+.temp i{font-style:normal}
+[data-look=messy] .temp i{display:inline-block;transform:rotate(4deg)}
+[data-look=messy] .temp i:first-child{transform:rotate(-5deg);color:var(--panel);background:url(../shared/look/torn-red.webp) center/100% 100%;padding:4px 10px 4px 8px;margin:-4px 0 -4px -8px}
+.mood{display:inline-block;font:400 27px/1 var(--hand);text-transform:lowercase;white-space:nowrap;background:var(--panel);padding:4px 11px 0;margin:8px 0 8px -4px;transform:rotate(-3deg);border-radius:calc(var(--round)/2)}
+[data-look=soft] .mood{box-shadow:0 1px 4px rgba(80,40,46,.25)}
+[data-look=messy] .mood{transform:rotate(-5deg);font-size:32px}
+.amount{font-size:13px;line-height:18px;padding-left:12px}
+.card{margin-bottom:12px}.card p+button{margin-top:12px}
+#checkin>.note:first-child:not(:last-child){position:absolute;right:16px;top:19px}
+#checkin-card h2{font-size:20px;padding-right:56px;margin-bottom:10px}
+.tab-ok{position:relative;font-size:13px;color:var(--mute);margin:2px 0 0}.tab-ok.bad{color:var(--bad);font-weight:700}
+nav{display:flex;gap:8px;margin-top:12px}nav button{flex:1}
+.pause{text-align:center;margin-top:12px;line-height:20px}
+.first-week{margin-top:12px}
+.days{display:flex;gap:7px;margin:10px 0 4px}
+.days span{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.days span.done{background:#2c4c9c;box-shadow:none}.days span.today{background:var(--none,#f6cd26)}
+.feedback{text-align:center;margin-top:4px}
+#off-card{margin-top:12px}
+.paused-banner{position:relative;font-weight:700;background:var(--dark);color:#fff;padding:7px 12px;margin:10px 0 0;text-align:center;border-radius:var(--round)}
 </style>
 </head>
-<body>
-<header><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span class="note" id="today-label"></span></header>
+<body data-look="soft">
+<header><h1>firsthand, <span class="byline" data-i18n>by daniel</span></h1><span id="today-label"></span></header>
 <p class="tab-ok" id="tab-status" hidden></p>
 <div class="card" id="off-card" hidden>
   <p data-i18n><b>Firsthand is off.</b> It saves nothing until you see what it keeps and turn it on.</p>
@@ -40,25 +54,21 @@ nav{display:flex;gap:8px;margin-top:4px}nav button{flex:1}
   <div class="days" id="fw-days" role="img"></div>
   <p class="note" id="fw-day"></p>
 </div>
-<div class="card">
-  <div class="today">
-    <div id="pot"></div>
-    <div>
-      <div class="label" data-i18n>Your water</div>
-      <div class="temp" id="temp">–</div>
-      <div class="amount" id="today-detail"></div>
-    </div>
-  </div>
+<div class="water">
+  <div id="pot"></div>
+  <div class="temp" id="temp">–</div>
+  <div class="mood" id="mood" hidden></div>
+  <div class="amount" id="today-detail"></div>
 </div>
 <div class="card" id="checkin-card">
-  <h2 style="font-size:24px" data-i18n>Yesterday, a quick <span style="white-space:nowrap">check-in</span></h2>
+  <h2 data-i18n>Yesterday’s check-in</h2>
   <div id="checkin"></div>
 </div>
 <div class="card" id="setup-card" hidden>
   <p data-i18n><b>Pick your keep-list first.</b> Choose up to 3 skills you want to keep doing yourself.</p>
   <button class="primary" id="setup" data-i18n>Set up</button>
 </div>
-<nav><button id="open-report" data-i18n>This week</button><button id="open-settings" data-i18n>Settings</button></nav>
+<nav><button class="primary" id="open-report" data-i18n>This week</button><button id="open-settings" data-i18n>Settings</button></nav>
 <p class="pause"><button class="link" id="pause">Pause for today</button> <span class="note" id="pause-note"></span></p>
 <p class="feedback" id="feedback-line" hidden><button class="link" id="feedback" data-i18n>How's it going? Tell daniel</button></p>
 <script type="module" src="popup.js"></script>

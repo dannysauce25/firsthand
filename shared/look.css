@@ -1,0 +1,46 @@
+/* look.css — the flea market look for the popup: cut-out paper, heavy type,
+   handwriting. <body data-look> is soft, original or messy (src/look.js).
+   Only the top part and the paper change; everything you press stays put.
+   The report, settings and tour still use ui.css. */
+@import url(look-fonts.css);
+:root{color-scheme:light;
+--paper:#e7e7e3;--panel:#fbfaf8;--ink:#161415;--mute:#55514f;--dark:#161415;--bad:#a3261a;
+--sans:Archivo,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;--hand:"Nanum Pen Script",Gaegu,cursive;
+--head:900 21px/26px var(--sans);--round:0;--cut:polygon(1% 4%,99% 0,100% 95%,0 100%)}
+[data-look=soft]{--paper:#f3dcd7;--panel:#fdf9f6;--ink:#43303b;--mute:#6d5561;--dark:#2c4c9c;
+--handover:#b83a30;--none:#f0c878;--head:400 23px/27px Gloock,AppleMyungjo,Batang,Georgia,serif;--round:6px;--cut:none}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 14px/20px var(--sans);position:relative;overflow-x:hidden}
+body:not([data-look=soft]){background:var(--paper) url(look/paper.webp) 0 0/360px 360px}
+h1,h2,p{margin:0}
+h1,h2{font:var(--head);font-stretch:115%;letter-spacing:-.7px}
+[data-look=soft] h1,[data-look=soft] h2{letter-spacing:-.3px}
+.byline{font:500 13px/20px var(--sans);font-stretch:100%;letter-spacing:0}
+.note{font-size:13px;color:var(--mute)}
+.card{position:relative;background:var(--panel);padding:16px;border-radius:var(--round);box-shadow:0 2px 6px rgba(20,18,16,.22)}
+
+button{font:700 15px/20px var(--sans);color:var(--ink);background:var(--panel);border:0;border-radius:var(--round);box-shadow:inset 0 0 0 2px var(--dark);min-height:46px;padding:6px 14px;cursor:pointer}
+button.primary{background:var(--dark);color:#fff}
+button.link{background:none;box-shadow:none;padding:0;min-height:0;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:active{transform:translateY(1px)}
+
+/* The check-in (shared/checkin.js) */
+.checkin-chat .t{font-weight:700;font-size:16px;line-height:22px;overflow-wrap:anywhere}
+.checkin-chat .note,.q{display:inline;font-size:14px;color:var(--mute)}
+.checkin-chat .note:not(p)::after{content:". "}
+.label-choices{display:flex;gap:8px;margin-top:12px}
+.label-choices button{flex:1 1 auto;box-shadow:none;padding:6px 4px;white-space:nowrap;clip-path:var(--cut)}
+.label-choices button:focus-visible{clip-path:none}
+body:not([data-look=soft]) .label-choices button:nth-child(1){transform:rotate(-1.5deg)}
+body:not([data-look=soft]) .label-choices button:nth-child(2){transform:rotate(1deg)}
+body:not([data-look=soft]) .label-choices button:nth-child(3){transform:rotate(-1deg)}
+[data-look=messy] .label-choices button:nth-child(1){transform:rotate(-4deg)!important}
+[data-look=messy] .label-choices button:nth-child(2){transform:rotate(3deg)!important}
+[data-look=messy] .label-choices button:nth-child(3){transform:rotate(-2.5deg)!important}
+.checkin-chat .link{display:block;margin:8px auto -8px!important;padding:8px 12px;min-height:40px;font-weight:500;font-size:14px;color:var(--mute)}
+span.tag{display:inline-block;font-weight:700;padding:1px 9px;border-radius:var(--round)}
+.done{font-weight:700}
+
+:lang(ko){word-break:keep-all;overflow-wrap:break-word}

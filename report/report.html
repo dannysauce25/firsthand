@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n>Firsthand · your week</title>
 <link rel="stylesheet" href="../shared/ui.css">
+<link rel="stylesheet" href="../shared/look-fonts.css">
 <style>
 main{max-width:1000px;margin:0 auto;padding:28px 20px 72px}
 .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .top h1{font-size:34px;margin:0}
 .hero{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center;margin:12px 0 40px}
-#card svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(60,40,20,.14))}
+#card>svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 14px rgba(60,40,20,.14))}
 .story p{font:700 clamp(24px,3vw,32px)/1.2 var(--hand);max-width:22ch;margin-bottom:.7em}
 .story em{font-style:normal;color:var(--heat)}
 section{margin:0 0 36px}
@@ -66,7 +67,7 @@ th{font-weight:400;color:var(--mute)}
   </div>
   <div>
    <h2 data-i18n>Your keep-list</h2>
-   <p class="note" data-i18n>One circle a day. Orange: outsourced. Green: you did it, with AI's help. Blue: a chore. Dashed: not labelled yet. Empty: no AI that day.</p>
+   <p class="note" data-i18n>One circle a day. Blue: you did it, with AI's help. Red: outsourced. Yellow: a chore. Dashed: not labelled yet. Empty: no AI that day.</p>
    <div id="skills"></div>
   </div>
  </section>

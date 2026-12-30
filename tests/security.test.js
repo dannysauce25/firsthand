@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { sanitizeUpdate, validKey, urlOnSite, fromChatTab, fromExtensionPage, pruneOldText, SITE_HOSTS } from "../src/store.js";
-import { summaryCardMarkup, esc } from "../shared/art.js";
+import { esc } from "../shared/art.js";
+import { summaryCardMarkup } from "../shared/card.js";
 
 test("only known, well-typed fields from a chat tab are kept", () => {
   const clean = sanitizeUpdate({
@@ -83,12 +84,16 @@ test("the manifest stays minimal: no network hosts, no incognito, strict page po
 });
 
 test("the shareable card escapes user text and never includes chat titles", () => {
-  const markup = summaryCardMarkup({
-    range: "Dec 14 – 20", temp: { temp: 40 }, mood: "Lukewarm", minutesText: "1 h", equivalent: "about 2 coffee chats",
-    usage: { chats: 1, turns: 2 }, busiest: "Monday", skills: [{ name: '<img src=x onerror="alert(1)">', chats: 1, kept: 1 }], other: 0,
-  });
-  assert.ok(!markup.includes("<img"));
-  assert.ok(markup.includes("&lt;img"));
+  for (const look of ["soft", "original", "messy"]) {
+    const markup = summaryCardMarkup({
+      look, range: "Dec 14 – 20", temp: { temp: 40 }, mood: "Lukewarm", minutesText: "1 h", equivalent: "about 2 coffee chats",
+      usage: { chats: 1, turns: 2 }, busiest: "Monday", skills: [{ name: '<img src=x onerror="alert(1)">', chats: 1, kept: 1 }], other: 0,
+    });
+    assert.ok(!markup.includes("<img src=x"));
+    assert.ok(markup.includes("&lt;img"));
+    // Every picture on the card is one of ours, by a fixed relative address.
+    for (const [, src] of markup.matchAll(/<img[^>]* src="([^"]*)"/g)) assert.match(src, /^\.\.\/shared\/look\/[a-z0-9-]+\.webp$/);
+  }
   assert.equal(esc(`"'&<>`), "&quot;&#39;&amp;&lt;&gt;");
 });
 

@@ -19,9 +19,9 @@ import { guess } from "./model.js";
  */
 // `label` is the research name (fine print); `plain` is what people see.
 export const PLAIN = {
-  kept: { label: "I did it", color: "#9dbb84", example: "\"Why is my proof wrong?\" You did the thinking; AI helped." },
-  handover: { label: "Outsourced", color: "#e8603c", example: "\"Write my essay intro.\" A skill you want to keep, handed over without a try." },
-  none: { label: "Chore", color: "#9cc5d6", example: "\"Format my references.\" Fine to hand off. Doesn't change your water." },
+  kept: { label: "I did it", color: "#2c4c9c", ink: "#fff", example: "\"Why is my proof wrong?\" You did the thinking; AI helped." },
+  handover: { label: "Outsourced", color: "#d92419", ink: "#fff", example: "\"Write my essay intro.\" A skill you want to keep, handed over without a try." },
+  none: { label: "Chore", color: "#f6cd26", ink: "#161415", example: "\"Format my references.\" Fine to hand off. Doesn't change your water." },
 };
 
 export const TAGS = {

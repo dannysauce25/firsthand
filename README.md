@@ -95,6 +95,8 @@ The code is under the [MIT licence](LICENSE). These parts keep their own:
   by the Allen Institute for AI, under the
   [ODC-BY licence](https://opendatacommons.org/licenses/by/1-0/). 350 of them are in this repo.
   [Details](training/README.md).
-- The handwriting font is [Gaegu](shared/fonts/OFL-gaegu.txt), under the SIL Open Font License.
+- The fonts are [Gaegu](shared/fonts/OFL-gaegu.txt), [Archivo](shared/fonts/OFL-archivo.txt),
+  [Gloock](shared/fonts/OFL-gloock.txt) and [Nanum Pen Script](shared/fonts/OFL-nanum-pen.txt),
+  all under the SIL Open Font License.
 
 Firsthand is independent and not affiliated with OpenAI, Anthropic, Google or xAI.

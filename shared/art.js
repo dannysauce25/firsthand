@@ -1,13 +1,10 @@
 // art.js — Firsthand's hand-drawn look: ink lines that wobble, watercolour
 // washes, and the frog in its pot. Everything is drawn here as SVG, on your
-// computer, so the same picture appears in the pages and in the saved image.
+// computer. The weekly card and the popup have their own look: see card.js.
 //
 // installFilters() adds the "wobble" and "wash" filters to a page; the pages'
 // cards and buttons use them through CSS (see ui.css).
-import { t as tr, locale } from "../src/i18n.js";
-
-// Hangul and Korean punctuation: the range the Korean Gaegu file covers.
-const KO_RANGE = "U+AC00-D7A3,U+3131-318E,U+3000-303F,U+FF01-FF5E";
+import { t as tr } from "../src/i18n.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -166,128 +163,4 @@ export function frogPot(temp, { title = tr("A frog in a pot of water") } = {}) {
   svg.setAttribute("role", "img");
   svg.innerHTML = `<title>${esc(title)}</title>${frogPotMarkup(temp)}`;
   return svg;
-}
-
-// ---- The weekly summary card (Wrapped-style) -----------------------------------
-/**
- * Width of `text` at `size` px, estimated on the wide side (serif Latin about
- * 0.6 em a letter, Korean a full em), so text cut to fit never spills over.
- */
-export function textWidth(text, size) {
-  let em = 0;
-  for (const ch of String(text)) {
-    if (/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3\u3000-\u9fff]/.test(ch)) em += 1;
-    else if (/[A-Z@%&MWmw]/.test(ch)) em += 0.8;
-    else if (/[ .,:;'!|il1]/.test(ch)) em += 0.32;
-    else em += 0.6;
-  }
-  return em * size;
-}
-
-/** `text`, cut with "…" so it fits in `width` px at `size` px. */
-export function fitText(text, width, size) {
-  const s = String(text);
-  if (textWidth(s, size) <= width) return s;
-  const chars = [...s];
-  while (chars.length > 1 && textWidth(chars.join("") + "…", size) > width) chars.pop();
-  return chars.join("").trimEnd() + "…";
-}
-
-/**
- * The weekly card as SVG markup, 360 × 640 (a phone-story shape).
- * data: { range, temp (temperature() result or null), mood, minutesText,
- *         equivalent, busiest, usage: {chats, turns}, skills: [{name, chats, kept}], other }
- * fontCss: optional @font-face rules, inlined so the saved image keeps the fonts.
- */
-export function summaryCardMarkup(data, fontCss = "") {
-  const tempText = !data.temp ? "–" : data.temp.warmingUp ? (data.warmingText || tr("warming up")) : `${data.temp.temp}°`;
-  // The temperature sits top right, in the space clear of the frog's head
-  // (x 232 to 332): sized down, or split over two lines, to fit there.
-  const TEMP_RIGHT = 332, TEMP_ROOM = 100;
-  const handWidth = (s) => [...String(s)].reduce((w, ch) => w + (/[\uac00-\ud7a3\u3130-\u318f]/.test(ch) ? 0.85 : ch === "°" ? 0.4 : 0.52), 0);
-  // Words stack downward from below the header (first baseline 86); the
-  // number sits a little lower, beside the frog's head, never on it.
-  const tempLines = handWidth(tempText) * 24 > TEMP_ROOM && tempText.includes(" ") ? tempText.split(/\s+/) : [tempText];
-  const tempSize = Math.min(data.temp && !data.temp.warmingUp ? 54 : 28, ...tempLines.map((l) => Math.floor(TEMP_ROOM / handWidth(l))));
-  const firstBaseline = tempSize > 40 ? 108 : 86;
-  const tempSvg = tempLines.map((l, i) => `<text x="${TEMP_RIGHT}" y="${firstBaseline + i * Math.round(tempSize * 0.95)}" class="c-hand" text-anchor="end" style="font-size:${tempSize}px">${esc(l)}</text>`).join("");
-    // Each skill name gets the room left of its "kept" count (right edge x=182),
-  // measured on the generous side so a long name is cut, never overlapping.
-  const skillRows = data.skills.slice(0, 3).map((s, i) => {
-    const count = s.chats ? `${s.kept}/${s.chats}` : "–";
-    const room = 182 - 28 - textWidth(count, 14) - 10;
-    return `<text x="28" y="${383 + i * 22}">${esc(fitText(`${i + 1}  ${s.name}`, room, 14))}</text><text x="182" y="${383 + i * 22}" text-anchor="end" class="c-dim">${esc(count)}</text>`;
-  });
-  if (data.skills.length === 0) skillRows.push(`<text x="28" y="383" class="c-dim">${esc(tr("No keep-list yet"))}</text>`);
-  skillRows.push(`<text x="28" y="${383 + Math.min(Math.max(data.skills.length, 1), 3) * 22}" class="c-dim">${esc(tr(data.other === 1 ? "+ {n} other chat" : "+ {n} other chats", { n: data.other }))}</text>`);
-  const n = (v) => Number(v).toLocaleString(locale());
-  // Gaegu is about 0.52 em wide per letter; shrink long words to fit a column.
-  const fit = (text, width, max) => Math.min(max, Math.floor((max * width) / Math.max(1, textWidth(text, max))));
-  return `<svg xmlns="${NS}" class="fh-card" viewBox="0 0 360 640" width="360" height="640" role="img" aria-label="${esc(tr("Your Firsthand week: {temp}, {time} with AI", { temp: tempText, time: data.minutesText }))}">
-<defs>${FILTER_DEFS}<style>${fontCss}
- .fh-card text{font-family:Georgia,"Iowan Old Style",serif;font-size:14px;fill:${INK}}
- .fh-card .c-hand{font-family:Gaegu,"Comic Sans MS",cursive;font-weight:700}
- .fh-card .c-label{font-size:12px;letter-spacing:.04em;fill:#6b5b4d}
- .fh-card .c-dim{fill:#7a6a5e}
-</style></defs>
-<rect width="360" height="640" fill="${PAPER}"/>
-<path d="M14 18 Q180 10 346 16 Q352 320 345 624 Q180 632 15 625 Q8 320 14 18Z" fill="none" stroke="${INK}" stroke-width="2" filter="url(#fh-ink)"/>
-<text x="28" y="50" class="c-label">${esc(tr("THIS WEEK'S WATER"))}</text>
-<text x="332" y="50" class="c-label" text-anchor="end">${esc(data.range)}</text>
-<g transform="translate(30 64)">${frogPotMarkup(data.temp && !data.temp.warmingUp ? data.temp.temp : null)}</g>
-${tempSvg}
-<path d="M28 344 Q180 338 332 343" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
-<text x="28" y="362" class="c-label">${esc(tr("TOP SKILLS"))}</text>
-<text x="182" y="362" class="c-label" text-anchor="end">${esc(tr("KEPT"))}</text>
-${skillRows.join("\n")}
-<text x="196" y="362" class="c-label">${esc(tr("YOUR WEEK"))}</text>
-<text x="196" y="383">${esc(tr(data.usage.chats === 1 ? "{n} chat" : "{n} chats", { n: n(data.usage.chats) }))}</text>
-<text x="196" y="405">${esc(tr(data.usage.turns === 1 ? "{n} back-and-forth" : "{n} back-and-forths", { n: n(data.usage.turns) }))}</text>
-<text x="196" y="427">${esc(data.busiest ? tr("busiest on {day}", { day: data.busiest }) : tr("no chats yet"))}</text>
-<text x="28" y="488" class="c-label">${esc(tr("TIME WITH AI"))}</text>
-<text x="28" y="524" class="c-hand" style="font-size:${fit(data.minutesText, 160, 36)}px">${esc(data.minutesText)}</text>
-<text x="196" y="488" class="c-label">${esc(tr("WATER"))}</text>
-<text x="196" y="524" class="c-hand" style="font-size:${fit(data.mood, 140, 36)}px">${esc(data.mood)}</text>
-<text x="28" y="560" class="c-dim" font-style="italic">${esc(tr("That's {what}.", { what: data.equivalent }))}</text>
-<path d="M28 584 Q180 579 332 583" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".5" filter="url(#fh-ink)"/>
-<text x="28" y="610" class="c-hand" style="font-size:24px">firsthand<tspan class="c-dim" style="font-size:16px;font-weight:400">, ${esc(tr("by daniel"))}</tspan></text>
-<text x="332" y="608" class="c-label" text-anchor="end">${esc(tr("cooler is better"))}</text>
-</svg>`;
-}
-
-/** Fonts as @font-face rules with the files inlined, for the saved image. */
-export async function inlineFontCss() {
-  const toData = async (path) => {
-    const buf = await (await fetch(chrome.runtime.getURL(path))).arrayBuffer();
-    let bin = "";
-    const bytes = new Uint8Array(buf);
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return `data:font/woff2;base64,${btoa(bin)}`;
-  };
-  const latin = `@font-face{font-family:Gaegu;font-weight:700;src:url(${await toData("shared/fonts/gaegu-700.woff2")}) format("woff2")}`;
-  // The Korean letters are a separate, larger file: only added when the card is in Korean.
-  if (locale() !== "ko-KR") return latin;
-  return `${latin}@font-face{font-family:Gaegu;font-weight:700;src:url(${await toData("shared/fonts/gaegu-ko-700.woff2")}) format("woff2");unicode-range:${KO_RANGE}}`;
-}
-
-/** Turn card markup into a PNG download, 3× size (1080 × 1920). */
-export async function downloadCardPng(markup, filename = "firsthand-week.png") {
-  const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = 1080;
-    canvas.height = 1920;
-    canvas.getContext("2d").drawImage(img, 0, 0, 1080, 1920);
-    const png = await new Promise((r) => canvas.toBlob(r, "image/png"));
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(png);
-    a.download = filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
 }
