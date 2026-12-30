@@ -206,7 +206,7 @@ export const KO = {
   "<b>Delete everything?</b> This erases your saved chats, check-in answers, keep-list and settings, and turns Firsthand off. It can't be undone.": "<b>전부 지울까요?</b> 저장된 채팅, 체크인 답, 직접 할 것들, 설정이 모두 지워지고 Firsthand가 꺼져요. 되돌릴 수 없어요.",
   "Yes, delete everything": "네, 전부 지울게요",
   "Cancel": "취소",
-  "Replay the tour": "둘러보기 다시 보기",
+  "Replay the tour": "다시 둘러보기",
   "by daniel": "동호",
   "Here's to never ending up like the hoverchair people in <i>WALL-E</i>.": "<i>월-E</i>의 둥둥 의자 사람들처럼 되지 않기를.",
 
