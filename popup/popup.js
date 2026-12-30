@@ -1,15 +1,15 @@
 // popup.js — what you see when you click the Firsthand icon.
 import { getChats, getSettings, saveSettings, isPaused, endOfToday, SITE_HOSTS, FEEDBACK_URL, firstWeekDay } from "../src/store.js";
 import { dayKey, previousDay, summarizeDay, pickCheckinChats, formatTemp } from "../src/temperature.js";
-import { usage, formatMinutes } from "../src/quantity.js";
-import { renderCheckin } from "../shared/checkin.js";
-import { installFilters, frogPot } from "../shared/art.js";
+import { usage, formatMinutes, waterMood } from "../src/quantity.js";
+import { renderCheckin, el } from "../shared/checkin.js";
+import { popupArt } from "../shared/card.js";
+import { morningLook } from "../src/look.js";
 import { SITES_FOR_UI, ago } from "../shared/format.js";
 import { t, initLang, locale, getLang } from "../src/i18n.js";
 
 initLang(await getSettings());
 
-installFilters();
 checkThisTab();
 
 async function render() {
@@ -21,6 +21,7 @@ async function render() {
   // rather than from an old note that may be about another tab.
 
   // Today so far.
+  document.body.dataset.look = morningLook(chats, settings);
   const s = summarizeDay(chats, settings, today);
   document.getElementById("today-label").textContent = new Date().toLocaleDateString(locale(), { weekday: getLang() === "ko" ? "short" : "long", month: "short", day: "numeric" });
   showTemp(s.temp);
@@ -39,7 +40,7 @@ async function render() {
   const paused = isPaused(settings);
   document.getElementById("paused").hidden = !paused;
   document.getElementById("pause").textContent = paused ? t("Resume now") : t("Pause for today");
-  document.getElementById("pause-note").textContent = paused ? "" : t("Stops recording until midnight.");
+  document.getElementById("pause-note").textContent = paused ? "" : `: ${t("stops recording until midnight.")}`;
 
   // Setup or check-in.
   document.getElementById("setup-card").hidden = off || settings.keepList.length > 0;
@@ -69,10 +70,19 @@ function showFirstWeek(day) {
 // One number. "Warming up" until there's enough to go on; the likely range is in the tooltip.
 function showTemp(temp) {
   const node = document.getElementById("temp");
-  node.textContent = formatTemp(temp);
-  node.classList.toggle("small", !temp || temp.warmingUp);
+  const reading = !!temp && !temp.warmingUp;
+  const text = formatTemp(temp);
+  // Each digit is its own scrap of paper when the look is messy, so read it out as one number.
+  node.replaceChildren(...(reading ? [...text].map((d) => el("i", { "aria-hidden": "true" }, d)) : [text]));
+  node.setAttribute("role", "img");
+  node.setAttribute("aria-label", t("Your water: {temp}", { temp: text }));
+  node.classList.toggle("small", !reading);
+  node.classList.toggle("long", reading && temp.temp > 99);
   node.title = !temp ? "" : temp.warmingUp ? t("Label a few more chats and Firsthand can read your temperature.") : t("Likely between {low}° and {high}°.", { low: temp.low, high: temp.high });
-  document.getElementById("pot").replaceChildren(frogPot(temp && !temp.warmingUp ? temp.temp : null, { title: t("Your water: {temp}", { temp: formatTemp(temp) }) }));
+  const mood = document.getElementById("mood");
+  mood.hidden = !reading;
+  mood.textContent = waterMood(temp);
+  document.getElementById("pot").innerHTML = popupArt(temp, document.body.dataset.look); // our own drawings, no user text
 }
 
 // One line about the tab you're on: is Firsthand watching it?

@@ -4,7 +4,7 @@
 // (← → Esc) all work.
 
 import { el } from "./checkin.js";
-import { frogPot } from "./art.js";
+import { calmFrog } from "./card.js";
 import { t } from "../src/i18n.js";
 
 /**
@@ -82,11 +82,12 @@ export function startTour(steps, onDone) {
     const step = steps[i];
     const first = i === 0, last = i === steps.length - 1;
     const progress = el("div", { class: "tour-progress", "aria-label": t("Step {n} of {total}", { n: i + 1, total: steps.length }) }, el("i", { style: `width:${(100 * (i + 1)) / steps.length}%` }));
-    const buttons = el("div", { class: "row tour-buttons" });
+    const buttons = el("div", { class: `row tour-buttons${first ? " start" : ""}` });
     if (!first) buttons.append(el("button", { type: "button", onclick: () => go(-1) }, t("Back")));
     buttons.append(el("button", { type: "button", class: "primary", onclick: () => go(1) }, step.next || (last ? t("Done") : t("Next"))));
     const close = el("button", { type: "button", class: "tour-close link", "aria-label": t("Skip the tour"), onclick: () => end(true) }, "✕");
-    const art = step.art ? el("div", { class: "tour-art" }, frogPot(15, { title: t("A frog in cool water") })) : "";
+    const art = step.art ? el("div", { class: "tour-art" }) : "";
+    if (art) art.innerHTML = calmFrog(); // our own drawing, no user text
     note.replaceChildren(close, art, el("h3", { id: "tour-title" }, step.title), ...[].concat(step.body).map((p) => el("p", {}, p)), first ? "" : progress, buttons);
     if (first) note.append(el("button", { type: "button", class: "link", style: "display:block;margin:10px auto 0", onclick: () => end(true) }, t("Skip this short tour")));
     const target = step.target && document.querySelector(step.target);

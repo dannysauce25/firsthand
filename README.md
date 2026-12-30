@@ -4,7 +4,7 @@
 
 It works on ChatGPT, Claude, Gemini and Grok, in English and Korean. Everything it saves stays on your computer.
 
-![The weekly page: a cartoon frog in a pot of warm water at 56 degrees, with the week's skills and time spent with AI (example data)](store/screenshots/1-weekly.png)
+![Three weekly cards side by side: a photo-style frog in a china bowl, calm at 18 degrees, worried at 56 and alarmed at 82, each with the week's skills and time spent with AI (example data)](store/screenshots/1-weekly.png)
 
 ## The problem
 
@@ -95,6 +95,8 @@ The code is under the [MIT licence](LICENSE). These parts keep their own:
   by the Allen Institute for AI, under the
   [ODC-BY licence](https://opendatacommons.org/licenses/by/1-0/). 350 of them are in this repo.
   [Details](training/README.md).
-- The handwriting font is [Gaegu](shared/fonts/OFL-gaegu.txt), under the SIL Open Font License.
+- The fonts are [Gaegu](shared/fonts/OFL-gaegu.txt), [Archivo](shared/fonts/OFL-archivo.txt),
+  [Gloock](shared/fonts/OFL-gloock.txt) and [Nanum Pen Script](shared/fonts/OFL-nanum-pen.txt),
+  all under the SIL Open Font License.
 
 Firsthand is independent and not affiliated with OpenAI, Anthropic, Google or xAI.

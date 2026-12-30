@@ -90,21 +90,25 @@
     return best;
   }
 
+  // The flea market look (shared/look.css), on its own: chat pages have their own styles.
+  const FONT = '"Firsthand Archivo","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif';
   const STYLE = `.n:lang(ko){word-break:keep-all;overflow-wrap:break-word}
     :host{all:initial}
-    .n{position:fixed;right:24px;bottom:132px;z-index:2147483646;width:300px;box-sizing:border-box;
-      font:15px/1.45 "Iowan Old Style",Palatino,Georgia,serif;color:#2b2118;padding:16px 18px 14px}
-    .bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 70% at 70% 35%,rgba(255,255,240,.6),transparent 70%),radial-gradient(ellipse 120% 120% at 50% 50%,#d3ead0 40%,#b5d9ae 100%);border:1.8px solid #2b2118;
-      border-radius:18px 12px 20px 10px/12px 20px 10px 18px;box-shadow:0 8px 24px rgba(43,33,24,.18);filter:url(#w)}
-    h2{font:700 24px/1.1 "Firsthand Gaegu","Chalkboard SE","Comic Sans MS",cursive;margin:0 22px 6px 0}
-    p{margin:0 0 10px}
+    .n{position:fixed;right:24px;bottom:132px;z-index:2147483646;width:310px;box-sizing:border-box;transform:rotate(-1.5deg);
+      font:500 15px/22px ${FONT};color:#161415;padding:22px 20px 20px;filter:drop-shadow(0 8px 14px rgba(20,18,16,.3))}
+    .bg{position:absolute;inset:0;z-index:-1;background:#f6cd26;clip-path:polygon(0 1%,35% 0,99% 2%,100% 60%,98% 99%,50% 98%,1% 100%)}
+    canvas{position:absolute;pointer-events:none}
+    .frog{right:0;top:-76px;width:112px;height:91px;transform:rotate(5deg)}
+    .tape{left:18px;top:-12px;width:74px;height:24px;transform:rotate(-6deg)}
+    h2,.t{font-weight:900;font-stretch:115%;letter-spacing:-1px}
+    h2{font-size:28px;line-height:32px;margin:0 30px 8px 0}
+    p{margin:0 0 14px}
     .row{display:flex;gap:8px;flex-wrap:wrap}
-    button{font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer;color:#2b2118;background:#fafdf6;border:1.8px solid #2b2118;
-      border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:7px 12px}
-    button.p{background:#e8603c;color:#fffaf0}
-    .x{position:absolute;top:6px;right:10px;border:0;background:none;font-size:18px;padding:4px}
-    .t{font:700 36px/1 "Firsthand Gaegu","Chalkboard SE","Comic Sans MS",cursive;margin:4px 0 8px}
-    button:focus-visible{outline:2.5px dashed #e8603c;outline-offset:2px}`;
+    button{font:700 15px/20px ${FONT};cursor:pointer;color:#161415;background:none;border:0;box-shadow:inset 0 0 0 2px #161415;min-height:44px;padding:0 14px}
+    button.p{background:#161415;color:#fff}
+    .x{position:absolute;top:14px;right:8px;box-shadow:none;font-size:16px;width:40px;min-height:40px;padding:0}
+    .t{font-size:44px;line-height:48px;margin:0 0 8px}
+    button:focus-visible{outline:3px solid #2c4c9c;outline-offset:2px}`;
 
   // Built with createElement, never innerHTML: Gemini and Claude.ai enforce
   // "Trusted Types", which blocks innerHTML even from extensions.
@@ -114,30 +118,38 @@
     for (const kid of kids) el.append(kid);
     return el;
   }
-  function waterFilter() {
-    const NS = "http://www.w3.org/2000/svg";
-    const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
-    const svg = mk("svg", { width: "0", height: "0", style: "position:absolute" });
-    const filter = mk("filter", { id: "w" });
-    filter.append(mk("feTurbulence", { type: "fractalNoise", baseFrequency: "0.03", numOctaves: "2", seed: "5" }),
-      mk("feDisplacementMap", { in: "SourceGraphic", scale: "3.5", xChannelSelector: "R", yChannelSelector: "G" }));
-    svg.append(filter);
-    return svg;
+  /**
+   * One of our pictures, drawn on a canvas. Fetched as bytes and drawn, never
+   * set as an address, so the chat page's own rules can't block it. If it
+   * fails, the note simply has no picture.
+   */
+  function picture(name, cls, width, height) {
+    const canvas = h("canvas", { class: cls, width, height, "aria-hidden": "true" });
+    try {
+      fetch(chrome.runtime.getURL(`shared/look/${name}.webp`)).then((r) => r.blob()).then((b) => createImageBitmap(b))
+        .then((img) => {
+          const pen = canvas.getContext("2d");
+          pen.imageSmoothingQuality = "high";
+          pen.drawImage(img, 0, 0, width, height);
+        }).catch(() => {});
+    } catch (e) {}
+    return canvas;
   }
 
   /**
    * Show the note. `skill` is the keep-list skill's name (the person's own
    * text, set with textContent). `onChoice(choice)` gets "accepted" or "dismissed".
    */
-  // The hand-drawn font, loaded once from the extension (as bytes, so the
-  // page's own rules can't block it). Falls back to system fonts if it fails.
+  // The heavy font, loaded once from the extension (as bytes, so the page's
+  // own rules can't block it). Falls back to system fonts if it fails, and
+  // for Korean, which this font doesn't have.
   let fontLoaded = false;
   function loadFont() {
     if (fontLoaded || typeof FontFace === "undefined") return;
     fontLoaded = true;
     try {
-      fetch(chrome.runtime.getURL("shared/fonts/gaegu-700.woff2")).then((r) => r.arrayBuffer())
-        .then((buf) => new FontFace("Firsthand Gaegu", buf, { weight: "700" }).load())
+      fetch(chrome.runtime.getURL("shared/fonts/archivo.woff2")).then((r) => r.arrayBuffer())
+        .then((buf) => new FontFace("Firsthand Archivo", buf, { weight: "100 900", stretch: "62% 125%" }).load())
         .then((face) => document.fonts.add(face)).catch(() => {});
     } catch (e) {}
   }
@@ -150,23 +162,10 @@
       yours: "나만의 2분", jot: "먼저 직접 해본 것을 적어보세요. 보내는 건 언제든 괜찮아요.", up: "시간 끝", nice: "잘했어요. 그래도 도움이 필요하면 보내세요. 해보고 나서 묻는 게 실력을 지키는 방법이에요." },
   };
 
-  // Korean letters for the note's hand-drawn font, loaded only when needed.
-  let koFontLoaded = false;
-  function loadKoFont() {
-    if (koFontLoaded || typeof FontFace === "undefined") return;
-    koFontLoaded = true;
-    try {
-      fetch(chrome.runtime.getURL("shared/fonts/gaegu-ko-700.woff2")).then((r) => r.arrayBuffer())
-        .then((buf) => new FontFace("Firsthand Gaegu", buf, { weight: "700", unicodeRange: "U+AC00-D7A3,U+3131-318E,U+3000-303F,U+FF01-FF5E" }).load())
-        .then((face) => document.fonts.add(face)).catch(() => {});
-    } catch (e) {}
-  }
-
   /** `skill` is the name to show (already in the note's language); `lang` is "en" or "ko". */
   function show(skill, onChoice, lang = "en") {
     const w = WORDS[lang] || WORDS.en;
     loadFont();
-    if (lang === "ko") loadKoFont();
     const host = document.createElement("div");
     host.setAttribute("data-firsthand", "try-first");
     const root = host.attachShadow({ mode: "closed" });
@@ -176,10 +175,10 @@
     const go = h("button", { class: "p go" }, w.start);
     const no = h("button", { class: "no" }, w.notNow);
     const box = h("div", { class: "n", role: "dialog", "aria-label": w.title, lang },
-      h("div", { class: "bg" }), xBtn, h("h2", {}, w.title),
+      h("div", { class: "bg" }), picture("frog-worried", "frog", 336, 273), picture("tape", "tape", 222, 71), xBtn, h("h2", {}, w.title),
       h("p", {}, w.before, h("b", {}, skill), w.after),
       h("div", { class: "row" }, go, no));
-    root.append(style, waterFilter(), box);
+    root.append(style, box);
 
     const close = () => { clearInterval(timer); timer = null; host.remove(); };
     let timer = null, chose = false;
@@ -193,7 +192,7 @@
       const x2 = h("button", { class: "x", "aria-label": w.close }, "✕");
       const t = h("div", { class: "t", "aria-live": "polite" }, "2:00");
       const note = h("p", {}, w.jot);
-      box.replaceChildren(h("div", { class: "bg" }), x2, h("h2", {}, w.yours), t, note);
+      box.replaceChildren(box.querySelector(".bg"), box.querySelector(".frog"), box.querySelector(".tape"), x2, h("h2", {}, w.yours), t, note);
       x2.addEventListener("click", close);
       timer = setInterval(() => {
         left -= 1;

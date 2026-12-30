@@ -1,10 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-<rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="#fff" stroke="#111" stroke-width="1"/>
-<g fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round" stroke-width="1">
-<path d="M2.5 9 A5.5 1.6 0 0 1 13.5 9"/>
-<path d="M4.5 10 Q4.6 5.6 8 5.4 Q11.4 5.6 11.5 10" fill="#fff"/>
-<circle cx="6.1" cy="5" r="1.7" fill="#fff"/><circle cx="9.9" cy="5" r="1.7" fill="#fff"/>
-<path d="M2.5 9 Q2.7 12.8 4.4 13.7 Q8 14.6 11.6 13.7 Q13.3 12.8 13.5 9 A5.5 1.6 0 0 1 2.5 9Z" fill="#fff"/>
-</g>
-<circle cx="6.3" cy="5.2" r=".85" fill="#111"/><circle cx="10.1" cy="5.2" r=".85" fill="#111"/>
+<rect width="16" height="16" rx="3" fill="#faf9f6"/>
+<path d="M4 1h2v1h1v1h2v-1h1v-1h2v1h1v6H3V2h1z" fill="#a19f9b"/>
+<path d="M4 3h2v1h-2z M10 3h2v1h-2z M5 5h1v1h4v-1h1v1h-1v1H6V6H5z" fill="#161415"/>
+<path d="M1 8h14v3h-1v2h-1v1h-1v1H4v-1H3v-1H2v-2H1z" fill="#161415"/>
+<path d="M2 9h12v2h-1v2h-1v1H4v-1H3v-2H2z" fill="#faf9f6"/><path d="M2 10h12v1h-1v1H3v-1H2z" fill="#2c4c9c"/>
 </svg>

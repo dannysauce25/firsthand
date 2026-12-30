@@ -52,8 +52,9 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "shared/fonts/gaegu-700.woff2",
-        "shared/fonts/gaegu-ko-700.woff2"
+        "shared/fonts/archivo.woff2",
+        "shared/look/frog-worried.webp",
+        "shared/look/tape.webp"
       ],
       "matches": [
         "https://chatgpt.com/*",

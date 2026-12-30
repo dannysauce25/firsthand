@@ -1,0 +1,6 @@
+/* The flea market look's fonts. Bundled, so nothing is fetched from the web. */
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo.woff2) format("woff2")}
+@font-face{font-family:Gloock;src:url(fonts/gloock.woff2) format("woff2")}
+@font-face{font-family:"Nanum Pen Script";src:url(fonts/nanum-pen.woff2) format("woff2")}
+/* Korean handwriting for now; a heavy Korean display face comes later. */
+@font-face{font-family:Gaegu;font-weight:400 700;src:url(fonts/gaegu-ko-700.woff2) format("woff2");unicode-range:U+AC00-D7A3,U+3131-318E,U+3000-303F,U+FF01-FF5E}

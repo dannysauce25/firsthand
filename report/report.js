@@ -3,17 +3,17 @@
 import { getChats, getSettings } from "../src/store.js";
 import { TAGS, PLAIN, skillLabel, explainWhy } from "../src/classify.js";
 import { t, initLang, locale, getLang } from "../src/i18n.js";
-const pill = (outcome) => el("span", { class: "tag", style: `background:${PLAIN[outcome].color}` }, t(PLAIN[outcome].label));
+const pill = (outcome) => el("span", { class: "tag", style: labelStyle(outcome) }, t(PLAIN[outcome].label));
 import { dayKey, previousDay, summarizeWeek, pickCheckinChats, classifyAll, formatTemp, tempChange } from "../src/temperature.js";
 import { usage, formatMinutes, conversationEquivalent, waterMood, skillTally } from "../src/quantity.js";
-import { renderCheckin, el, tagPill, labelChoices } from "../shared/checkin.js";
-import { installFilters, summaryCardMarkup, inlineFontCss, downloadCardPng, waterColor } from "../shared/art.js";
+import { renderCheckin, el, tagPill, labelChoices, labelStyle } from "../shared/checkin.js";
+import { summaryCardMarkup, downloadCardPng, dayCandle } from "../shared/card.js";
+import { morningLook } from "../src/look.js";
 import { timeOfDay, siteLabel } from "../shared/format.js";
 import { startTour } from "../shared/tour.js";
 import { demoChats, demoSettings } from "../src/demo.js";
 
 initLang(await getSettings());
-installFilters();
 const $ = (id) => document.getElementById(id);
 const dayName = (key, opts) => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(locale(), opts); };
 let cardData = null;
@@ -34,7 +34,7 @@ async function render() {
   const range = `${dayName(week.days[0].day, { month: "short", day: "numeric" })} – ${dayName(today, { month: "short", day: "numeric" })}`;
   $("range").textContent = range;
 
-  renderHero(week, lastWeek, settings, range);
+  renderHero(week, lastWeek, settings, range, morningLook(chats, settings));
 
   // ---- Check-in for yesterday
   const waiting = pickCheckinChats(chats, settings, previousDay(today));
@@ -45,11 +45,14 @@ async function render() {
   renderBody(week, settings);
 }
 
-function renderHero(week, lastWeek, settings, range) {
+function renderHero(week, lastWeek, settings, range, look) {
   const u = usage(week.chats);
   const tally = skillTally(week.chats, settings.keepList);
+  // The card has less room than the page: "12.24 – 12.30" in Korean.
+  const short = (day) => { const [, m, d] = day.split("-").map(Number); return `${m}.${d}`; };
   cardData = {
-    range,
+    look,
+    range: getLang() === "ko" ? `${short(week.days[0].day)} – ${short(week.days.at(-1).day)}` : range,
     temp: week.temp,
     mood: waterMood(week.temp),
     minutesText: formatMinutes(u.minutes),
@@ -83,34 +86,45 @@ function renderHero(week, lastWeek, settings, range) {
 }
 
 function renderBody(week, settings) {
-  // ---- Day bars: height = water at the end of the day, colour = how warm.
+  // ---- A candle a day: height = water at the end of the day.
   $("bars").replaceChildren(...week.days.map((d) => {
     const readable = d.temp && !d.temp.warmingUp;
-    const h = readable ? Math.max(6, d.temp.temp) : 3;
     const mins = usage(d.chats).minutes;
-    const fill = el("div", { class: "fill", style: `height:${h}%;background:${readable ? waterColor(d.temp.temp) : "var(--rule)"}` });
-    const bar = el("div", { class: "b", title: `${d.day}: ${formatTemp(d.temp)}, ${t(d.count === 1 ? "{n} chat" : "{n} chats", { n: d.count })}, ${formatMinutes(mins)}` }, fill);
-    if (readable) bar.append(el("span", { class: "v", style: `bottom:calc(${h}% + 2px)` }, formatTemp(d.temp)));
-    return bar;
+    const candle = el("div", { "aria-hidden": "true" });
+    candle.innerHTML = dayCandle(readable ? d.temp.temp : null); // our own drawing and a number
+    candle.style = "display:flex;flex-direction:column;align-items:center;margin-top:4px";
+    return el("div", { class: "b", title: `${d.day}: ${formatTemp(d.temp)}, ${t(d.count === 1 ? "{n} chat" : "{n} chats", { n: d.count })}, ${formatMinutes(mins)}` },
+      el("span", { class: readable ? "v" : "" }, readable ? formatTemp(d.temp) : t("no reading")), candle);
   }));
   $("bar-labels").replaceChildren(...week.days.map((d) => {
     const mins = usage(d.chats).minutes;
-    return el("span", {}, dayName(d.day, { weekday: "short" }), el("br"), d.count ? t("{n}m", { n: mins }) : "");
+    return el("span", {}, el("b", {}, dayName(d.day, { weekday: "short" })), d.count ? t("{n}m", { n: mins }) : "");
   }));
 
   // ---- Keep-list skills
+  const dot = (outcome) => el("i", outcome ? { class: outcome, style: labelStyle(outcome) } : {});
+  $("key").replaceChildren(...["kept", "handover", "none"].map((o) => el("span", {}, dot(o), t(PLAIN[o].label))),
+    el("span", {}, el("i", { class: "ask" }), t("not labelled yet")), el("span", {}, dot(), t("no AI")));
+  $("key").hidden = settings.keepList.length === 0;
+  const tally = Object.fromEntries(skillTally(week.chats, settings.keepList).skills.map((s) => [s.name, s]));
   if (settings.keepList.length === 0) $("skills").replaceChildren(el("p", {}, t("No keep-list yet. Pick up to 3 skills in Settings.")));
   else $("skills").replaceChildren(...settings.keepList.map((skill) => {
-    const dots = el("div", { class: "dots", "aria-label": t("{skill}, last 7 days", { skill: skillLabel(skill.name) }) });
+    const dots = el("div", { class: "dots", role: "group", "aria-label": t("{skill}, last 7 days", { skill: skillLabel(skill.name) }) });
     for (const d of week.days) {
       const touched = d.chats.filter((c) => c.result.skill === skill.name);
       // The day's circle: outsourced beats "I did it", which beats a chore.
       const outcomes = touched.filter((c) => c.result.tag).map((c) => TAGS[c.result.tag].outcome);
       const outcome = ["handover", "kept", "none"].find((o) => outcomes.includes(o));
-      const says = outcome ? t(PLAIN[outcome].label) : touched.length ? t("not labelled yet") : t("no AI");
-      dots.append(el("i", { class: touched.length && !outcome ? "ask" : "", style: outcome ? `background:${PLAIN[outcome].color}` : "", title: `${d.day}: ${says}` }));
+      const says = `${d.day}: ${outcome ? t(PLAIN[outcome].label) : touched.length ? t("not labelled yet") : t("no AI")}`;
+      const circle = dot(outcome);
+      if (touched.length && !outcome) circle.className = "ask";
+      circle.title = says;
+      circle.setAttribute("role", "img");
+      circle.setAttribute("aria-label", says);
+      dots.append(circle);
     }
-    return el("div", { class: "skill" }, el("span", {}, skillLabel(skill.name)), dots);
+    const { kept, chats } = tally[skill.name];
+    return el("div", { class: "skill" }, el("div", {}, skillLabel(skill.name), chats ? el("small", {}, t("{kept} of {n} kept", { kept, n: chats })) : ""), dots);
   }));
 
   // ---- Every chat (folded away by default)
@@ -161,7 +175,7 @@ async function renderNumbersOnly() {
   const today = dayKey(Date.now());
   const all = classifyAll(chats, settings);
   const week = summarizeWeek(chats, settings, today, all);
-  renderHero(week, summarizeWeek(chats, settings, previousDay(today, 7), all), settings, $("range").textContent);
+  renderHero(week, summarizeWeek(chats, settings, previousDay(today, 7), all), settings, $("range").textContent, morningLook(chats, settings));
   renderBody(week, settings);
 }
 
@@ -170,7 +184,7 @@ $("save").addEventListener("click", async () => {
   const button = $("save");
   button.disabled = true;
   try {
-    await downloadCardPng(summaryCardMarkup(cardData, await inlineFontCss()), `firsthand-${dayKey(Date.now())}.png`);
+    await downloadCardPng(summaryCardMarkup(cardData), `firsthand-${dayKey(Date.now())}.png`);
   } finally {
     button.disabled = false;
   }

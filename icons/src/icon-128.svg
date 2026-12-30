@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<rect x="2" y="2" width="124" height="124" rx="24" fill="#faf9f6"/>
+<image href="frog-128.webp" x="6" y="25.9" width="116" height="76.2"/>
+<rect x="2" y="2" width="124" height="124" rx="24" fill="none" stroke="#161415" stroke-width="2.5"/>
+</svg>
